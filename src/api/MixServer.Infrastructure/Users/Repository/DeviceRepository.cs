@@ -12,6 +12,11 @@ public class DeviceRepository(MixServerDbContext context) : IDeviceRepository
         return context.Devices.SingleOrDefaultAsync(d => d.Id == deviceId, cancellationToken: cancellationToken);
     }
 
+    public Task<bool> ExistsAsync(Guid deviceId, CancellationToken cancellationToken)
+    {
+        return context.Devices.AnyAsync(d => d.Id == deviceId, cancellationToken);
+    }
+
     public async Task AddAsync(Device device, CancellationToken cancellationToken)
     {
         await context.Devices.AddAsync(device, cancellationToken);
