@@ -102,22 +102,11 @@ public sealed class SignalRDevice : IAsyncDisposable
     }
 
     /// <summary>Returns the next <paramref name="eventName"/> event, whatever it contains.</summary>
-    public async Task<T> NextAsync<T>(string eventName, CancellationToken ct)
-    {
-        using var timeout = StartTimeout(ct);
-        try
-        {
-            var element = await Queue(eventName).Reader.ReadAsync(timeout.Token);
-            return element.Deserialize<T>(JsonOptions)!;
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            throw TimedOut(eventName);
-        }
-    }
+    public async Task<T> NextAsync<T>(string eventName, CancellationToken ct) =>
+        (await ReadAsync(eventName, ct)).Deserialize<T>(JsonOptions)!;
 
-    /// <summary>Waits for a <paramref name="eventName"/> event (no payload, e.g. PauseRequested).</summary>
-    public Task NextAsync(string eventName, CancellationToken ct) => NextAsync<JsonElement>(eventName, ct);
+    /// <summary>Waits for the next <paramref name="eventName"/> event and ignores its payload (e.g. PauseRequested).</summary>
+    public async Task NextAsync(string eventName, CancellationToken ct) => await ReadAsync(eventName, ct);
 
     /// <summary>Skips <paramref name="eventName"/> events until one matches, e.g. the device state of one device.</summary>
     public async Task<T> WaitForAsync<T>(string eventName, Func<T, bool> predicate, CancellationToken ct)
@@ -155,6 +144,19 @@ public sealed class SignalRDevice : IAsyncDisposable
             while (queue.Reader.TryRead(out _))
             {
             }
+        }
+    }
+
+    private async Task<JsonElement> ReadAsync(string eventName, CancellationToken ct)
+    {
+        using var timeout = StartTimeout(ct);
+        try
+        {
+            return await Queue(eventName).Reader.ReadAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw TimedOut(eventName);
         }
     }
 
