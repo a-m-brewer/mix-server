@@ -5,22 +5,27 @@ TEST_RUNNER := mix-server-test-runner
 DOCKERFILE_TEST := Dockerfile.test
 CLIENT_DIR := src/clients/mix-server-client
 
-.PHONY: bootstrap lint verify-fast test-unit test-image test-all
+.PHONY: bootstrap client-deps lint verify-fast test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
 	./scripts/bootstrap.sh
 
-# Repo guards and .NET code style (same checks as CI). dotnet format style
-# needs restored projects (dotnet restore / make bootstrap).
-lint:
+# Fails early when the Angular client's dependencies are not installed.
+client-deps:
+	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
+
+# Repo guards, .NET code style and the Angular client's ESLint (same checks as
+# CI). dotnet format style needs restored projects (dotnet restore / make
+# bootstrap).
+lint: client-deps
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
 	dotnet format style MixServer.sln --verify-no-changes --no-restore
+	npm --prefix $(CLIENT_DIR) run lint
 
 # Host-native lint, backend and Angular unit tests (no Docker).
 verify-fast: lint
-	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
 

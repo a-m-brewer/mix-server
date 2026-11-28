@@ -68,8 +68,12 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Unit tests
         run: npm test -- --watch=false
 
       - name: Production build
         run: npx ng build --configuration production
+
