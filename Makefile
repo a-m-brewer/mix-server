@@ -4,7 +4,11 @@ PROD_IMAGE := mix-server
 TEST_RUNNER := mix-server-test-runner
 DOCKERFILE_TEST := Dockerfile.test
 
-.PHONY: test-unit test-image test-all
+.PHONY: bootstrap test-unit test-image test-all
+
+# Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
+bootstrap:
+	./scripts/bootstrap.sh
 
 # Runs Angular unit tests, then builds the backend and Angular production client
 # in an isolated container. MixServer.sln currently contains no backend test
