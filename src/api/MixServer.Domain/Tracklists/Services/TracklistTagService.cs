@@ -40,7 +40,7 @@ public class TracklistTagService(
             var customTags = (from track in cue.Tracks
                 let lines =
                     (from player in track.Players
-                        let urls = string.Join(",", player.Urls)
+                        let urls = string.Join(",", player.Urls.Select(EncodeUrl))
                         where urls.Length > 0
                         select $"{player.Type};{urls}").ToArray()
                 where lines.Length > 0
@@ -113,6 +113,12 @@ public class TracklistTagService(
     private static string PlayersDescription(string trackName, string artist) =>
         $"{Chapter.SanitiseTitle(trackName)};{artist};Players";
 
+    // URLs are joined with ",", so a "," inside a URL is stored as "%2C". Only "," is encoded (not "%"), so URLs
+    // written before this encoding read exactly as before unless they contained a literal "%2C".
+    private static string EncodeUrl(string url) => url.Replace(",", "%2C");
+
+    private static string DecodeUrl(string url) => url.Replace("%2C", ",");
+
     private List<ImportPlayerDto> ReadPlayers(IEnumerable<CustomTag> customTags, string description)
     {
         var players = new List<ImportPlayerDto>();
@@ -137,7 +143,7 @@ public class TracklistTagService(
             players.Add(new ImportPlayerDto
             {
                 Type = playerTypeEnum,
-                Urls = tagValue[(separatorIndex + 1)..].Split(",").ToList()
+                Urls = tagValue[(separatorIndex + 1)..].Split(",").Select(DecodeUrl).ToList()
             });
         }
 
