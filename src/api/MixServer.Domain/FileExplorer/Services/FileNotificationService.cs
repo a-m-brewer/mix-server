@@ -90,12 +90,15 @@ public class FileNotificationService(
         IFileExplorerNode node,
         CancellationToken cancellationToken = default)
     {
+        var userIds = callbackService.ConnectedUserIds;
         var sorts = await sp.GetRequiredService<IFolderSortRepository>()
-            .GetFolderSortsAsync(callbackService.ConnectedUserIds, parent.Node.Path, cancellationToken);
+            .GetFolderSortsAsync(userIds, parent.Node.Path, cancellationToken);
 
         var expectedIndexes = new Dictionary<string, int>();
-        foreach (var (userId, sort) in sorts)
+        foreach (var userId in userIds)
         {
+            // Users with no saved sort see the folder in the default sort, as the folder listing does.
+            var sort = sorts.GetValueOrDefault(userId) ?? FolderSortModel.Default;
             var list = parent.GenerateSortedChildren<IFileExplorerNode>(sort).ToList();
             var index = list.FindIndex(f => f.Path.RootPath == node.Path.RootPath && f.Path.RelativePath == node.Path.RelativePath);
             expectedIndexes[userId] = index;
