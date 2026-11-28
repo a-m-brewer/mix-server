@@ -107,6 +107,7 @@ Migrations live in `src/api/MixServer.Infrastructure/Migrations/`;
 `MixServerDesignTimeDbContextFactory` supplies the design-time context. Keep
 migrations and `MixServerDbContextModelSnapshot.cs` in sync; never hand-edit
 the snapshot.
+`MixServerDbContextTests` fails when the model has changes with no migration.
 
 ## Always
 - Run `dotnet build MixServer.sln` and `dotnet test --solution MixServer.sln`
