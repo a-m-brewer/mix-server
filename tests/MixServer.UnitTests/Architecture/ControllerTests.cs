@@ -85,4 +85,24 @@ public class ControllerTests
         // Assert
         missing.ShouldBeEmpty("controllers are [ApiController]");
     }
+
+    [Fact]
+    public void controller_actions_take_a_cancellation_token()
+    {
+        // Arrange
+        var actions = Controllers
+            .SelectMany(c => c.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .Where(m => !m.IsSpecialName && m.GetCustomAttribute<NonActionAttribute>() is null)
+            .ToList();
+        actions.ShouldNotBeEmpty();
+
+        // Act
+        var missing = actions
+            .Where(m => m.GetParameters().All(p => p.ParameterType != typeof(CancellationToken)))
+            .Select(m => $"{m.DeclaringType!.Name}.{m.Name}")
+            .ToList();
+
+        // Assert
+        missing.ShouldBeEmpty("controller actions take a CancellationToken and pass it to HandleAsync");
+    }
 }
