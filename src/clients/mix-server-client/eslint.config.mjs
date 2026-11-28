@@ -43,7 +43,7 @@ export default defineConfig([
         }
       ],
       // Components unsubscribe with takeUntil(this._unsubscribe$), completed in
-      // ngOnDestroy. Pre-existing exceptions are in eslint-suppressions.json.
+      // ngOnDestroy. The rule only looks at the pipe() call right before subscribe.
       'rxjs-angular-x/prefer-takeuntil': [
         'error',
         {
