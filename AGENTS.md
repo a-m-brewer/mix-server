@@ -177,8 +177,8 @@ the snapshot.
 ## Angular conventions
 `npm run lint` (in `make lint` and CI) enforces built-in control flow, `app`
 selector prefixes, `private _camelCase` constructor parameters, no redundant
-`standalone: true`, and `takeUntil` on component subscriptions
-(`eslint-suppressions.json` lists old exceptions; do not add to it). `ng build`
+`standalone: true`, and `takeUntil` on component subscriptions (in the
+`.pipe()` call directly before `.subscribe`; there is no baseline). `ng build`
 fails if a class declared in `app.module.ts` lacks `standalone: false`.
 TypeScript `strict` and Angular `strictTemplates` are on. Not checked:
 - Mixed app: classes declared in `app.module.ts` set `standalone: false`; newer
@@ -189,5 +189,6 @@ TypeScript `strict` and Angular `strictTemplates` are on. Not checked:
 - Specs use Vitest (`describe`/`it`, `vi.fn()` mocks), names like
   `method_Scenario_Expectation`, and `// Arrange`, `// Act`, `// Assert`
   sections; see
-  `src/app/services/repositories/history-repository.service.spec.ts` (the
-  only other spec is the CLI-generated `should create`).
+  `src/app/services/repositories/history-repository.service.spec.ts`, and
+  `src/app/history-page/history-page.component.spec.ts` for a TestBed
+  component spec with mocked services that checks unsubscription on destroy.
