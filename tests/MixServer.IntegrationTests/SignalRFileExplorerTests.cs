@@ -124,10 +124,15 @@ public sealed class SignalRFileExplorerTests : IAsyncDisposable
         }
     }
 
-    /// <summary>Caches the media folder, which starts its FileSystemWatcher before the response.</summary>
+    /// <summary>
+    /// Caches the media folder, which starts its FileSystemWatcher before the response, and waits for the background
+    /// read of mix.mp3's media info: removing it only announces media info that was already read.
+    /// </summary>
     private async Task LoadMediaFolderAsync(SignalRDevice device, CancellationToken ct)
     {
         (await device.Http.GetAsync($"api/node?rootPath={Uri.EscapeDataString(_factory.MediaDirectory)}&relativePath=", ct))
             .EnsureSuccessStatusCode();
+        await device.WaitForAsync<MediaInfoUpdatedEvent>(MediaInfoUpdated,
+            e => e.MediaInfo.Any(m => m.NodePath == InMedia("mix.mp3")), ct);
     }
 }
