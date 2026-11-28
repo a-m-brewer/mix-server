@@ -268,6 +268,44 @@ describe('AuthenticationService', () => {
     expect(router.navigate).toHaveBeenCalledWith([PageRoutes.Login]);
   });
 
+  it('performTokenRefreshAndScheduleRefresh_UnauthorizedAfterAnotherTabRotated_AdoptsStoredPairAndKeepsRefreshing', async () => {
+    // Arrange
+    storeTokens();
+    const otherTabToken = accessToken('user-1');
+    userClient.refresh.mockImplementationOnce(() => {
+      // Another tab of this device refreshed first, so the server already rotated refresh-1.
+      localStorage.setItem('accessToken', otherTabToken);
+      localStorage.setItem('refreshToken', 'refresh-other-tab');
+      return throwError(() => unauthorizedError());
+    });
+
+    // Act
+    const result = await service.performTokenRefreshAndScheduleRefresh();
+    userClient.refresh.mockReturnValue(of(refreshResponse()));
+    await vi.advanceTimersByTimeAsync(tokenLifetimeMs - 30 * 1000);
+
+    // Assert
+    expect(result.state).toBe(ServerConnectionState.Connected);
+    expect(userClient.refresh).toHaveBeenCalledTimes(2);
+    expect((userClient.refresh.mock.calls[1][0] as RefreshUserCommand).refreshToken).toBe('refresh-other-tab');
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalledWith([PageRoutes.Login]);
+  });
+
+  it('performTokenRefreshAndScheduleRefresh_UnauthorizedWithUnchangedStoredToken_IsUnauthorized', async () => {
+    // Arrange
+    storeTokens();
+    userClient.refresh.mockReturnValue(throwError(() => unauthorizedError()));
+
+    // Act
+    const result = await service.performTokenRefreshAndScheduleRefresh();
+
+    // Assert
+    expect(result.state).toBe(ServerConnectionState.Unauthorized);
+    expect(localStorage.getItem('refreshToken')).toBe('refresh-1');
+    expect(router.navigate).toHaveBeenCalledWith([PageRoutes.Login]);
+  });
+
   it('performTokenRefreshAndScheduleRefresh_ConcurrentCalls_ShareOneRefresh', async () => {
     // Arrange
     storeTokens();
