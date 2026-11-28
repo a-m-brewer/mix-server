@@ -135,6 +135,9 @@ public class SignalRCallbackService(
             {
                 DeviceId = deviceId
             });
+
+        // After telling the deleted device too, so its client can react before it is disconnected.
+        userManager.DisconnectDevice(deviceId);
     }
 
     public async Task PlaybackStateUpdated(IPlaybackState playbackState, AudioPlayerStateUpdateType type)
