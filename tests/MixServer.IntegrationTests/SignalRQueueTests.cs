@@ -3,7 +3,8 @@ using MixServer.SignalR;
 namespace MixServer.IntegrationTests;
 
 /// <summary>
-/// Queue changes made over HTTP by device A reach device B as CurrentQueueUpdated (A takes them from the response).
+/// Queue changes made over HTTP by device A reach device B as CurrentQueueUpdated (A takes them from the response),
+/// except a folder re-sort, which has no queue in its response and so reaches both.
 /// </summary>
 public sealed class SignalRQueueTests : IAsyncDisposable
 {
@@ -95,6 +96,39 @@ public sealed class SignalRQueueTests : IAsyncDisposable
         await deviceB.AssertNoEventAsync(SessionUpdated, ct);
         await deviceA.AssertNoEventAsync(QueueUpdated, ct);
         await deviceA.AssertNoEventAsync(SessionUpdated, ct);
+    }
+
+    [Fact]
+    public async Task re_sorting_the_queue_folder_on_a_sends_the_reordered_queue_and_folder_to_both_devices()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await deviceA.Device.PostAsync("api/session", new { nodePath = _first }, ct);
+        await deviceB.DrainAsync(ct);
+
+        // Act
+        await deviceA.Device.PostAsync("api/node/sort", new
+        {
+            nodePath = new { rootPath = _factory.MediaDirectory, relativePath = "" },
+            descending = true,
+            sortMode = "Name"
+        }, ct);
+
+        // Assert
+        (await deviceA.Device.GetAsync<QueueDto>("api/queue", ct)).Items.Select(FileName)
+            .ShouldBe(["c-third.mp3", "b-second.mp3", "a-first.mp3"]);
+        // The sort request returns nothing, so the sender also needs the events.
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var queue = await device.NextAsync<QueueDto>(QueueUpdated, ct);
+            queue.Items.Select(FileName).ShouldBe(["c-third.mp3", "b-second.mp3", "a-first.mp3"]);
+            var folder = await device.NextAsync<FolderEvent>(nameof(ISignalRCallbackClient.FolderSorted), ct);
+            folder.Node.Path.ShouldBe(new PathDto(_factory.MediaDirectory, ""));
+            folder.Sort.ShouldBe(new FolderSortEvent(true, "Name"));
+            await device.AssertNoEventAsync(QueueUpdated, ct);
+        }
     }
 
     private static string FileName(QueueItemDto item) => item.File.Path.RelativePath;
