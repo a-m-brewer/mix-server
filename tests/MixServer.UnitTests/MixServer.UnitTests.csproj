@@ -5,4 +5,8 @@
         <ProjectReference Include="..\..\src\api\MixServer.Infrastructure\MixServer.Infrastructure.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <None Include="Fixtures\*.mp3" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
