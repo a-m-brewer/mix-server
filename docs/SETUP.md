@@ -75,8 +75,11 @@ dotnet run --project src/api/MixServer/MixServer.csproj
 ### Backend (.NET)
 
 ```bash
-# Build solution (there are no backend test projects yet)
+# Build solution
 dotnet build MixServer.sln
+
+# Run backend unit tests
+dotnet test --solution MixServer.sln
 
 # Run API
 dotnet run --project src/api/MixServer/MixServer.csproj
@@ -106,7 +109,7 @@ npm test -- --watch=false
 ### Containerized Checks (Docker + Make)
 
 ```bash
-make test-unit   # Angular unit tests, then backend + Angular production build
+make test-unit   # Backend + Angular unit tests and builds
 make test-image  # Production Docker image build
 make test-all    # Both
 ```

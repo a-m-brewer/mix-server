@@ -115,7 +115,7 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
         foreach (var folder in _rootFolderSettings.Value.ChildrenSplit)
         {
             var directoryInfo = new DirectoryInfo(folder);
-            ChildNodes[directoryInfo.Name] = new FileExplorerFolderNode(new NodePath(directoryInfo.FullName, string.Empty),
+            ChildNodes[directoryInfo.FullName] = new FileExplorerFolderNode(new NodePath(directoryInfo.FullName, string.Empty),
                 FileExplorerNodeType.Folder, directoryInfo.Exists, directoryInfo.CreationTimeUtc, true, false, Node);
         }
     }

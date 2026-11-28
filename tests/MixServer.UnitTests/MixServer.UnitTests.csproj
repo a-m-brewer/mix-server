@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\api\MixServer.Domain\MixServer.Domain.csproj" />
+        <ProjectReference Include="..\..\src\api\MixServer.Infrastructure\MixServer.Infrastructure.csproj" />
+    </ItemGroup>
+
+</Project>
