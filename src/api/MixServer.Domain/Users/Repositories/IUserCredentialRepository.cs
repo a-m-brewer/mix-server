@@ -6,5 +6,7 @@ namespace MixServer.Domain.Users.Repositories;
 
 public interface IUserCredentialRepository : ITransientRepository
 {
+    Task<UserCredential?> SingleOrDefaultAsync(string userId, Guid deviceId, CancellationToken cancellationToken);
+
     Task<UserCredential> AddOrUpdateUserCredentialAsync(string userId, Guid deviceId, IToken token, CancellationToken cancellationToken);
 }
