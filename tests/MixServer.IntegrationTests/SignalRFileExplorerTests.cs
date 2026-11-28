@@ -70,13 +70,60 @@ public sealed class SignalRFileExplorerTests : IAsyncDisposable
         foreach (var device in new[] { deviceA, deviceB })
         {
             // The copy is also reported as changed (attributes), from a concurrent handler, so it may arrive first.
-            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
+            await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
                 e => e.Node.Path == InMedia("copy.mp3") && e.OldPath is null, ct);
-            // -1: the user has no saved sort for the folder, and the client then appends the node.
-            added.Index.ShouldBe(-1);
             var mediaInfo = await device.WaitForAsync<MediaInfoUpdatedEvent>(MediaInfoUpdated,
                 e => e.MediaInfo.Any(m => m.NodePath == InMedia("copy.mp3")), ct);
             mediaInfo.MediaInfo.Single(m => m.NodePath == InMedia("copy.mp3")).Bitrate.ShouldBeGreaterThan(0);
+        }
+    }
+
+    [Fact]
+    public async Task a_new_file_is_sent_with_its_index_in_the_default_sort_when_the_user_has_no_saved_sort()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        _factory.AddMediaFile("a.mp3");
+        _factory.AddMediaFile("b.mp3");
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await LoadMediaFolderAsync(deviceA, ct);
+
+        // Act
+        await CopyMixToAsync(deviceA, "c.mp3", ct);
+
+        // Assert
+        // The default sort is by name, ascending, folders first: Generated Folder, a, b, c, mix.
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
+                e => e.Node.Path == InMedia("c.mp3") && e.OldPath is null, ct);
+            added.Index.ShouldBe(3);
+        }
+    }
+
+    [Fact]
+    public async Task a_new_file_is_sent_with_its_index_in_the_users_saved_sort()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        _factory.AddMediaFile("a.mp3");
+        _factory.AddMediaFile("b.mp3");
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await LoadMediaFolderAsync(deviceA, ct);
+        await deviceA.Device.PostAsync("api/node/sort", new { nodePath = MediaFolder, descending = true, sortMode = "Name" }, ct);
+
+        // Act
+        await CopyMixToAsync(deviceA, "c.mp3", ct);
+
+        // Assert
+        // By name, descending, folders first: Generated Folder, mix, c, b, a.
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
+                e => e.Node.Path == InMedia("c.mp3") && e.OldPath is null, ct);
+            added.Index.ShouldBe(2);
         }
     }
 
@@ -125,6 +172,15 @@ public sealed class SignalRFileExplorerTests : IAsyncDisposable
             await device.WaitForAsync<MediaInfoRemovedEvent>(MediaInfoRemoved, e => e.NodePaths.Contains(InMedia("mix.mp3")), ct);
         }
     }
+
+    private Task CopyMixToAsync(SignalRDevice device, string fileName, CancellationToken ct) =>
+        device.Device.PostAsync("api/nodemanagement", new
+        {
+            sourcePath = InMedia("mix.mp3"),
+            destinationPath = InMedia(fileName),
+            move = false,
+            overwrite = false
+        }, ct);
 
     /// <summary>
     /// Caches the media folder, which starts its FileSystemWatcher before the response, and waits for the background
