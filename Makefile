@@ -20,6 +20,7 @@ lint:
 
 # Host-native lint, backend and Angular unit tests (no Docker).
 verify-fast: lint
+	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
 
