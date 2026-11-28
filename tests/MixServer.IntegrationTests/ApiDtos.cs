@@ -41,3 +41,9 @@ public sealed record MediaInfoEvent(PathDto NodePath, int Bitrate, string Durati
 public sealed record MediaInfoUpdatedEvent(List<MediaInfoEvent> MediaInfo);
 
 public sealed record MediaInfoRemovedEvent(List<PathDto> NodePaths);
+
+public sealed record UserEvent(string UserId, string Username, List<string> Roles);
+
+public sealed record UserDeletedEvent(string UserId);
+
+public sealed record DeviceDeletedEvent(Guid DeviceId);
