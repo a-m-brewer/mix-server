@@ -3,17 +3,25 @@
 PROD_IMAGE := mix-server
 TEST_RUNNER := mix-server-test-runner
 DOCKERFILE_TEST := Dockerfile.test
+CLIENT_DIR := src/clients/mix-server-client
 
-.PHONY: bootstrap verify-fast test-unit test-image test-all
+.PHONY: bootstrap lint verify-fast test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
 	./scripts/bootstrap.sh
 
-# Host-native backend and Angular unit tests (no Docker).
-verify-fast:
+# Repo guards and .NET code style (same checks as CI). dotnet format style
+# needs restored projects (dotnet restore / make bootstrap).
+lint:
+	./scripts/check-tracked-files.sh
+	./scripts/check-tracked-files.test.sh
+	dotnet format style MixServer.sln --verify-no-changes --no-restore
+
+# Host-native lint, backend and Angular unit tests (no Docker).
+verify-fast: lint
 	dotnet test --solution MixServer.sln
-	npm --prefix src/clients/mix-server-client test -- --watch=false
+	npm --prefix $(CLIENT_DIR) test -- --watch=false
 
 # Builds the backend and runs its unit tests, then runs the Angular unit tests
 # and production build, all in an isolated container.

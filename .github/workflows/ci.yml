@@ -24,12 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Tracked-file guard
+        run: |
+          ./scripts/check-tracked-files.sh
+          ./scripts/check-tracked-files.test.sh
+
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Restore
         run: dotnet restore MixServer.sln
+
+      # IDE rules from .editorconfig; dotnet build enforces the same ones.
+      - name: Format check
+        run: dotnet format style MixServer.sln --verify-no-changes --no-restore
 
       - name: Build
         run: dotnet build MixServer.sln -c Release --no-restore
