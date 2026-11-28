@@ -39,6 +39,7 @@ export class DeviceAdminComponent implements OnInit, OnDestroy {
       data: device
     })
       .afterClosed()
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe((value: boolean) => {
         if (value) {
           this._deviceRepository.delete(device);
