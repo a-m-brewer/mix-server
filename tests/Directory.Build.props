@@ -11,6 +11,8 @@
         <PackageReference Include="xunit.v3.mtp-v2" />
         <PackageReference Include="Shouldly" />
         <PackageReference Include="Moq" />
+        <!-- Coverage reports for make coverage and CI; no thresholds. -->
+        <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     </ItemGroup>
 
     <ItemGroup>

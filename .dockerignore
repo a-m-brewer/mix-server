@@ -10,3 +10,4 @@ src/api/MixServer.Infrastructure/mix-server.db
 **/dist/
 .angular/
 .git/
+**/coverage/

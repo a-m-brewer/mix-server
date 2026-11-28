@@ -4,7 +4,8 @@
 # current directory, so staged files count too.
 #
 # Forbidden: data/**, *.db, *.sqlite, *.sqlite3, *-wal, *-shm, *-journal,
-# appsettings.Local.json (any directory), *.mp3 outside tests/**/Fixtures/.
+# appsettings.Local.json (any directory), *.mp3 outside tests/**/Fixtures/,
+# coverage/** (any directory; make coverage output).
 # Test: scripts/check-tracked-files.test.sh
 
 set -euo pipefail
@@ -33,6 +34,7 @@ while IFS= read -r -d '' file; do
         data/*) reason="local data directory" ;;
         *.db | *.sqlite | *.sqlite3 | *-wal | *-shm | *-journal) reason="database file" ;;
         appsettings.Local.json | */appsettings.Local.json) reason="developer settings" ;;
+        coverage/* | */coverage/*) reason="coverage report" ;;
         tests/*/Fixtures/*.mp3) ;;
         *.mp3) reason="media file outside tests/**/Fixtures/" ;;
     esac

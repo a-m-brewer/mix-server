@@ -57,8 +57,26 @@ jobs:
       - name: Install ffmpeg
         run: command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
 
+      # Line coverage costs a few seconds here; it is reported (artifact and job
+      # summary), never enforced. Same settings as make coverage.
       - name: Test
-        run: dotnet test --solution MixServer.sln -c Release --no-build
+        run: >-
+          dotnet test --solution MixServer.sln -c Release --no-build
+          --coverage --coverage-output-format cobertura
+          --coverage-settings tests/CodeCoverage.config
+          --results-directory "$GITHUB_WORKSPACE/coverage/backend"
+
+      - name: Coverage summary
+        if: always()
+        run: ./scripts/coverage-summary.py --backend coverage/backend --markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-backend
+          path: coverage/backend/
+          retention-days: 14
 
   client:
     name: client
@@ -81,8 +99,21 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # With line coverage (lcov + HTML), reported but never enforced.
       - name: Unit tests
-        run: npm test -- --watch=false
+        run: npm test -- --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=text-summary
+
+      - name: Coverage summary
+        if: always()
+        run: ../../../scripts/coverage-summary.py --client coverage/mix-server-client/lcov.info --markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-client
+          path: src/clients/mix-server-client/coverage/mix-server-client/
+          retention-days: 14
 
       - name: Production build
         run: npx ng build --configuration production
