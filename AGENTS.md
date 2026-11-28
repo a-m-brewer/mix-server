@@ -162,16 +162,22 @@ the snapshot.
 - Dependencies come in through primary constructors, for example
   `public class AddToQueueCommandHandler(IFileService fileService, ...)
   : ICommandHandler<AddToQueueCommand, QueueSnapshotDto>`.
-- Controllers stay thin: `[ApiController]`, `[Route("api/[controller]")]`,
-  `[ProducesResponseType]` attributes, and each action calls one
-  `ICommandHandler<,>`/`IQueryHandler<,>` `HandleAsync` with a
-  `CancellationToken`.
+- `tests/MixServer.UnitTests/Architecture` (ArchUnitNET) enforces: Domain
+  depends on no other layer, Application not on the host, Infrastructure not
+  on Application or the host (Application → Infrastructure is allowed);
+  controllers in `MixServer.Controllers` take only `IHandler`
+  implementations, never touch Infrastructure, and have
+  `[Route("api/[controller]")]` and `[ApiController]` (except
+  `StreamController`); types in `*.Dtos` namespaces and
+  `MixServer.SignalR.Events` end with `Dto`; `[Fact]`/`[Theory]` names in
+  both test projects are lower snake_case.
+- Controller actions add `[ProducesResponseType]` attributes and call one
+  handler's `HandleAsync` with a `CancellationToken`.
 - Handlers validate first with FluentValidation
   (`await validator.ValidateAndThrowAsync(request, cancellationToken)`).
-- `Dto` suffix on transfer types, `Async` suffix on async methods (not
-  enforced; controller actions and SignalR hub methods have no suffix).
-- Tests are snake_case sentences, e.g. `removing_the_current_item_returns_400`,
-  with `// Arrange`, `// Act`, `// Assert` comments.
+- `Async` suffix on async methods (not enforced; controller actions and
+  SignalR hub methods have no suffix).
+- Tests use `// Arrange`, `// Act`, `// Assert` comments.
 - Reformat commits are listed in `.git-blame-ignore-revs`; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Angular conventions
