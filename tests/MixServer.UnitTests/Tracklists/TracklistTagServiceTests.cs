@@ -411,6 +411,68 @@ public sealed class TracklistTagServiceTests
         SeparateUrls(track).ShouldBe([(TracklistPlayerType.Youtube, "https://example.com/watch?v=a;t=10 | https://example.com/b")]);
     }
 
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_player_url_with_a_comma_round_trips_as_one_url(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/a?ids=1,2", "https://example.com/b"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        SeparateUrls(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a?ids=1,2 | https://example.com/b")]);
+    }
+
+    [Fact]
+    public void get_tracklist_reads_comma_joined_urls_written_by_the_old_code_as_separate_urls()
+    {
+        // Arrange: the old code joined URLs with a literal ",".
+        using var fixture = new TempFixture(Tagged);
+        using (var builder = _factory.Create(fixture.Path))
+        {
+            builder.AddChapter("ms-ch-00:00:10", "Track", [], ["Artist"], [
+                new CustomTag("Track;Artist;Players", ["Beatport;https://example.com/a,https://example.com/b?q=%20x%25"])
+            ]);
+            builder.Save();
+        }
+
+        // Act
+        var result = ReadTracklist(fixture.Path);
+
+        // Assert
+        var track = result.Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        SeparateUrls(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a | https://example.com/b?q=%20x%25")]);
+    }
+
+    // Documents the one known ambiguity: "%2C" is how a "," inside a URL is now stored, so an old URL that
+    // contained a literal "%2C" reads back with "," instead (an equivalent URL in practice).
+    [Fact]
+    public void get_tracklist_reads_a_literal_percent_2c_written_by_the_old_code_as_a_comma()
+    {
+        // Arrange
+        using var fixture = new TempFixture(Tagged);
+        using (var builder = _factory.Create(fixture.Path))
+        {
+            builder.AddChapter("ms-ch-00:00:10", "Track", [], ["Artist"], [
+                new CustomTag("Track;Artist;Players", ["Beatport;https://example.com/a%2Cb,https://example.com/c"])
+            ]);
+            builder.Save();
+        }
+
+        // Act
+        var result = ReadTracklist(fixture.Path);
+
+        // Assert
+        var track = result.Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        SeparateUrls(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a,b | https://example.com/c")]);
+    }
+
     [Fact]
     public void get_tracklist_reads_player_tags_written_by_the_old_code_unchanged()
     {
