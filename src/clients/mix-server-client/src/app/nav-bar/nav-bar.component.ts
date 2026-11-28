@@ -133,11 +133,11 @@ export class NavBarComponent implements OnInit, OnDestroy {
 
     this.setCurrentPage();
     this._router.events
-      .pipe(takeUntil(this._unsubscribe$))
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .pipe(map(() => {
         return this.pathname;
       }))
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(() => {
         this.setCurrentPage();
       });
