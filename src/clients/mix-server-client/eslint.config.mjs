@@ -3,7 +3,7 @@
 // codebase does not follow (see the comments), plus the project conventions
 // from AGENTS.md that tooling can check. Formatting is left to prettier.
 import eslint from '@eslint/js';
-import { defineConfig, globalIgnores } from 'eslint/config';
+import {defineConfig, globalIgnores} from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
 import rxjsAngular from 'eslint-plugin-rxjs-angular-x';
@@ -14,35 +14,24 @@ export default defineConfig([
   globalIgnores(['src/app/generated-clients/', 'dist/', '.angular/']),
   {
     files: ['**/*.ts'],
-    extends: [
-      eslint.configs.recommended,
-      tseslint.configs.recommended,
-      angular.configs.tsRecommended,
-      prettier,
-    ],
+    extends: [eslint.configs.recommended, tseslint.configs.recommended, angular.configs.tsRecommended, prettier],
     languageOptions: {
       // Typed linting, needed by rxjs-angular-x/prefer-takeuntil.
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {projectService: true, tsconfigRootDir: import.meta.dirname}
     },
-    plugins: { 'rxjs-angular-x': rxjsAngular },
+    plugins: {'rxjs-angular-x': rxjsAngular},
     processor: angular.processInlineTemplates,
     rules: {
-      // Not adopted: the codebase does not follow these (violations at
-      // adoption: files). Revisit as separate decisions.
+      // Not adopted: the codebase does not follow these (the number is the
+      // files in violation when ESLint was added). Revisit as separate decisions.
       '@angular-eslint/prefer-inject': 'off', // 77: DI is constructor-based by convention
       '@angular-eslint/prefer-on-push-component-change-detection': 'off', // 49
       '@angular-eslint/prefer-standalone': 'off', // 20: NgModule app (app.module.ts)
       '@typescript-eslint/no-unused-vars': 'off', // 38
       '@typescript-eslint/no-explicit-any': 'off', // 7
 
-      '@angular-eslint/component-selector': [
-        'error',
-        { type: 'element', prefix: 'app', style: 'kebab-case' },
-      ],
-      '@angular-eslint/directive-selector': [
-        'error',
-        { type: 'attribute', prefix: 'app', style: 'camelCase' },
-      ],
+      '@angular-eslint/component-selector': ['error', {type: 'element', prefix: 'app', style: 'kebab-case'}],
+      '@angular-eslint/directive-selector': ['error', {type: 'attribute', prefix: 'app', style: 'camelCase'}],
       // Constructor-injected dependencies are `private _camelCase`.
       '@typescript-eslint/naming-convention': [
         'error',
@@ -50,8 +39,8 @@ export default defineConfig([
           selector: 'parameterProperty',
           modifiers: ['private'],
           format: ['camelCase'],
-          leadingUnderscore: 'require',
-        },
+          leadingUnderscore: 'require'
+        }
       ],
       // Components unsubscribe with takeUntil(this._unsubscribe$), completed in
       // ngOnDestroy. Pre-existing exceptions are in eslint-suppressions.json.
@@ -61,21 +50,19 @@ export default defineConfig([
           alias: [],
           checkComplete: true,
           checkDestroy: true,
-          checkDecorators: ['Component', 'Directive', 'Pipe'],
-        },
+          checkDecorators: ['Component', 'Directive', 'Pipe']
+        }
       ],
       'no-restricted-syntax': [
         'error',
         {
           // Standalone is the default since Angular 19; only classes declared in
           // an NgModule set `standalone: false` (ng build enforces that part).
-          selector:
-            'Decorator[expression.callee.name=/^(Component|Directive|Pipe)$/] Property[key.name="standalone"][value.value=true]',
-          message:
-            '`standalone: true` is the default; omit it. Classes declared in an NgModule set `standalone: false`.',
-        },
-      ],
-    },
+          selector: 'Decorator[expression.callee.name=/^(Component|Directive|Pipe)$/] Property[key.name="standalone"][value.value=true]',
+          message: '`standalone: true` is the default; omit it. Classes declared in an NgModule set `standalone: false`.'
+        }
+      ]
+    }
   },
   {
     files: ['**/*.html'],
@@ -85,7 +72,7 @@ export default defineConfig([
       '@angular-eslint/template/prefer-control-flow': 'error',
       // Not adopted (3 files each): fixing them changes keyboard behaviour.
       '@angular-eslint/template/click-events-have-key-events': 'off',
-      '@angular-eslint/template/interactive-supports-focus': 'off',
-    },
-  },
+      '@angular-eslint/template/interactive-supports-focus': 'off'
+    }
+  }
 ]);
