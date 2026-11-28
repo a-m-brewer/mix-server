@@ -77,3 +77,11 @@ jobs:
       - name: Production build
         run: npx ng build --configuration production
 
+      # Fails when src/app/generated-clients is stale against the API.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Generated client is up to date
+        working-directory: .
+        run: make check-generated-client

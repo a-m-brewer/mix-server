@@ -4,8 +4,12 @@ PROD_IMAGE := mix-server
 TEST_RUNNER := mix-server-test-runner
 DOCKERFILE_TEST := Dockerfile.test
 CLIENT_DIR := src/clients/mix-server-client
+API_PROJECT := src/api/MixServer/MixServer.csproj
+GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
+# The nswag CLI must match the NSwag.AspNetCore package the API references.
+NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint verify-fast test-unit test-image test-all
+.PHONY: bootstrap client-deps lint verify-fast check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -28,6 +32,16 @@ lint: client-deps
 verify-fast: lint
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
+
+# Builds the API, regenerates the TypeScript API client from it with the
+# pinned nswag CLI (run through npx, nothing installed globally) and fails if
+# the result differs from the committed file. Slow, so not part of
+# verify-fast. nswag reads bin/Debug, so the build must be Debug.
+check-generated-client:
+	@test -n "$(NSWAG_VERSION)" || { echo "NSwag.AspNetCore version not found in $(API_PROJECT)" >&2; exit 1; }
+	dotnet build $(API_PROJECT) -c Debug
+	cd $(CLIENT_DIR)/nswag-configs && npx --yes nswag@$(NSWAG_VERSION) run mix-server-clients.nswag
+	@git diff --exit-code --stat -- $(GENERATED_CLIENT_DIR) || { echo "$(GENERATED_CLIENT_DIR) is out of date: regenerate it (AGENTS.md \"Regenerate API clients\") and commit the result." >&2; exit 1; }
 
 # Builds the backend and runs its unit tests, then runs the Angular unit tests
 # and production build, all in an isolated container.
