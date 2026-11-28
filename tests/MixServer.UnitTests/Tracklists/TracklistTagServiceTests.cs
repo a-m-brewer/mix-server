@@ -216,6 +216,143 @@ public sealed class TracklistTagServiceTests
         tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Primary A-B", "Artist One"), ("Secondary C-D", "Artist Two")]);
     }
 
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_track_name_without_a_slash_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Track A", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/a", "https://example.com/b"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        track.Name.ShouldBe("Track A");
+        Players(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a,https://example.com/b")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_track_name_with_a_slash_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Track A/B", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/a", "https://example.com/b"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        track.Name.ShouldBe("Track A-B");
+        Players(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a,https://example.com/b")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_secondary_track_name_with_a_slash_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Intro", "First Artist", Player(TracklistPlayerType.Spotify, "https://example.com/intro")),
+            Track("Track A/B", "Second Artist", Player(TracklistPlayerType.Youtube, "https://example.com/a", "https://example.com/b"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Intro", "First Artist"), ("Track A-B", "Second Artist")]);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/intro")]);
+        Players(tracks[1]).ShouldBe([(TracklistPlayerType.Youtube, "https://example.com/a,https://example.com/b")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void artists_without_a_slash_round_trip(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "First"),
+            Track("Two", "Second"),
+            Track("Three", "Third")));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("One", "First"), ("Two", "Second"), ("Three", "Third")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void an_artist_with_a_slash_round_trips(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "AC/DC"),
+            Track("Two", "Second")));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("One", "AC/DC"), ("Two", "Second")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void an_artist_with_a_slash_in_the_second_track_round_trips(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "First"),
+            Track("Two", "AC/DC"),
+            Track("Three", "Third")));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("One", "First"), ("Two", "AC/DC"), ("Three", "Third")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void an_artist_with_a_slash_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "AC/DC", Player(TracklistPlayerType.Beatport, "https://example.com/a"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        track.Artist.ShouldBe("AC/DC");
+        Players(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+    }
+
     [Fact]
     public void get_tracklist_ignores_chapters_whose_id_has_no_valid_timestamp()
     {
