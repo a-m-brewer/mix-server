@@ -25,3 +25,9 @@ public sealed record SessionUpdatedEvent(SessionDto? CurrentPlaybackSession);
 public sealed record PlaybackStateEvent(Guid? DeviceId, bool Playing, double CurrentTime, string UpdateType, bool? UseDeviceCurrentTime);
 
 public sealed record DeviceStateEvent(Guid DeviceId, bool Online, bool InteractedWith);
+
+public sealed record NodeEvent(PathDto Path);
+
+public sealed record FolderSortEvent(bool Descending, string SortMode);
+
+public sealed record FolderEvent(NodeEvent Node, List<NodeEvent> Children, FolderSortEvent Sort);
