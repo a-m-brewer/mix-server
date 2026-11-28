@@ -229,6 +229,7 @@ export class AuthenticationService {
 
   public async performTokenRefreshAndScheduleRefresh(): Promise<ServerConnectionStateEvent> {
     const status = await this.performTokenRefresh();
+    this.setServerConnectionStatus(status.state, status.reason);
 
     if (status.state !== ServerConnectionState.Unauthorized) {
       this.startScheduleRefresh();
