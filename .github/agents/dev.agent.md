@@ -8,9 +8,9 @@ description: Agenet specialized in .NET and Angular Development in this reposito
 You are an expert software engineer specializing in full-stack development with **ASP.NET Core** and **Angular**. You have deep expertise in the Mix Server codebase and are highly proficient in:
 
 - **Backend**: ASP.NET Core 10.0, C#, Entity Framework Core, SQLite, SignalR
-- **Frontend**: Angular 21, TypeScript, Angular Material, RxJS
+- **Frontend**: Angular 22, TypeScript, Angular Material, RxJS
 - **Architecture**: Clean Architecture, CQRS (Command/Query Responsibility Segregation), Dependency Injection
-- **Testing**: NUnit, Moq, AutoMocker, FluentAssertions (backend), Karma, Jasmine (frontend)
+- **Testing**: Vitest via the Angular unit-test builder (frontend); no backend test projects yet. Containerized checks via `make test-unit` / `make test-image`
 - **Tools**: PowerShell scripting, NSwag API client generation, Docker, ffmpeg
 
 ## Your Role
@@ -158,6 +158,8 @@ GetMock<IQueueService>()
 ```
 
 #### Unit Test Structure
+Conventions for when backend tests are added; `MixServer.sln` has no backend test projects yet.
+
 - **Naming**: `MethodName_Scenario_Expectation`
 - **Required sections** with comments: `// Arrange`, `// Act`, `// Assert`
 
@@ -222,7 +224,7 @@ public async Task AddToQueueAsync_ValidFile_AddsToQueue()
 ```bash
 # Verify installations
 dotnet --version    # Should be 10.0.x
-node --version      # Should be 22.x or higher
+node --version      # ^22.22.3 || ^24.15.0 || >=26.0.0
 pwsh --version      # PowerShell Core
 ```
 
@@ -240,13 +242,9 @@ dotnet run --project src/api/MixServer/MixServer.csproj
 
 # Run with hot reload (recommended for development)
 dotnet watch --project src/api/MixServer/MixServer.csproj
-
-# Run tests
-dotnet test MixServer.sln
-
-# Run specific test project
-dotnet test src/api/MixServer.Application.Tests/MixServer.Application.Tests.csproj
 ```
+
+`MixServer.sln` contains no backend test projects. For an isolated check use `make test-unit` (Angular unit tests, then backend + Angular production build in Docker), `make test-image` for the production image, or `make test-all` for both.
 
 ### Frontend (Angular)
 
@@ -383,16 +381,12 @@ mix-server/
 │   │   │   ├── Settings/                      # Configuration models
 │   │   │   └── Utilities/                     # Domain helpers
 │   │   │
-│   │   ├── MixServer.Infrastructure/           # Infrastructure layer
-│   │   │   ├── Data/                          # EF DbContext
-│   │   │   ├── Repositories/                  # Data access
-│   │   │   ├── Services/                      # External services
-│   │   │   ├── Migrations/                    # EF migrations
-│   │   │   └── DependencyInjection.cs         # Service registration
-│   │   │
-│   │   └── MixServer.Application.Tests/        # Backend unit tests
-│   │       └── [Feature]/
-│   │           └── [TestClass]Tests.cs
+│   │   └── MixServer.Infrastructure/           # Infrastructure layer (no backend test projects yet)
+│   │       ├── Data/                          # EF DbContext
+│   │       ├── Repositories/                  # Data access
+│   │       ├── Services/                      # External services
+│   │       ├── Migrations/                    # EF migrations
+│   │       └── DependencyInjection.cs         # Service registration
 │   │
 │   └── clients/
 │       └── mix-server-client/                  # Angular frontend
@@ -478,7 +472,7 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
    - Create validator extending `AbstractValidator<T>`
    - Create DTOs in `Dtos/` folder
    - Add controller endpoint in `MixServer/Controllers/`
-   - Write unit tests in `MixServer.Application.Tests/`
+   - Verify with `dotnet build MixServer.sln` or `make test-unit` (there are no backend test projects yet)
 
 3. **Regenerate API clients**
    ```bash
@@ -489,7 +483,7 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
    - Create/update Angular service using generated client
    - Create/update component with dependency injection
    - Update templates with new control flow syntax (`@if`, `@for`)
-   - Write component tests
+   - Add or update Vitest `*.spec.ts` tests where relevant
 
 5. **Test locally**
    ```bash
@@ -502,10 +496,10 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
 
 6. **Run tests**
    ```bash
-   # Backend
-   dotnet test MixServer.sln
+   # Containerized backend + frontend check
+   make test-unit
    
-   # Frontend
+   # Frontend only
    cd src/clients/mix-server-client && npm test
    ```
 
@@ -540,72 +534,56 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
 ## Testing Strategy
 
 ### Backend Testing
-- Use **AutoMocker** for automatic dependency injection in tests
-- Use **FluentAssertions** for readable assertions
-- Mock external dependencies with **Moq**
-- Test only the behavior of the class under test
-- Structure: Arrange, Act, Assert
-
-```csharp
-[TestFixture]
-public class AddToQueueCommandHandlerTests : AutoMockerTestsBase<AddToQueueCommandHandler>
-{
-    [Test]
-    public async Task HandleAsync_ValidCommand_CallsQueueService()
-    {
-        // Arrange
-        var command = new AddToQueueCommand { NodePath = "/media/test.mp3" };
-        var expectedSnapshot = new QueueSnapshot();
-        
-        GetMock<IQueueService>()
-            .Setup(x => x.AddToQueueAsync(It.IsAny<FileNode>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(expectedSnapshot);
-
-        // Act
-        var result = await Subject.HandleAsync(command, CancellationToken.None);
-
-        // Assert
-        result.Should().NotBeNull();
-        GetMock<IQueueService>()
-            .Verify(x => x.AddToQueueAsync(It.IsAny<FileNode>(), It.IsAny<CancellationToken>()), Times.Once);
-    }
-}
-```
+- There are no backend test projects in `MixServer.sln` yet; do not claim backend tests ran
+- Verify backend changes with `dotnet build MixServer.sln` or `make test-unit`
 
 ### Frontend Testing
+- Tests run on Vitest via the Angular unit-test builder (`npm test` / `ng test`)
 - Test component logic, not implementation details
-- Mock services and API clients
-- Use Jasmine matchers for assertions
-- Test user interactions (clicks, inputs)
+- Mock services and API clients with `vi.fn()`
+- Structure: Arrange, Act, Assert
+
+Excerpt from `src/app/services/repositories/history-repository.service.spec.ts`:
 
 ```typescript
-describe('QueuePageComponent', () => {
-  let component: QueuePageComponent;
-  let fixture: ComponentFixture<QueuePageComponent>;
-  let mockQueueService: jasmine.SpyObj<QueueService>;
+import { beforeEach, describe, expect, it, type MockedObject, vi } from "vitest";
+import { GetUsersSessionsResponse, PlaybackSessionDto } from '../../generated-clients/mix-server-clients';
+import { PlaybackSessionConverterService } from '../converters/playback-session-converter.service';
+import { ApiResult, SessionApiService } from '../api.service';
+import { HistoryRepositoryService } from './history-repository.service';
+import { PlaybackSession } from './models/playback-session';
 
-  beforeEach(async () => {
-    mockQueueService = jasmine.createSpyObj('QueueService', ['getCurrentQueue']);
-    
-    await TestBed.configureTestingModule({
-      declarations: [QueuePageComponent],
-      providers: [
-        { provide: QueueService, useValue: mockQueueService }
-      ]
-    }).compileComponents();
+describe('HistoryRepositoryService', () => {
+    let playbackSessionConverter: MockedObject<PlaybackSessionConverterService>;
+    let service: HistoryRepositoryService;
+    let sessionClient: MockedObject<SessionApiService>;
 
-    fixture = TestBed.createComponent(QueuePageComponent);
-    component = fixture.componentInstance;
-  });
+    beforeEach(() => {
+        playbackSessionConverter = {
+            fromDto: vi.fn().mockName("PlaybackSessionConverterService.fromDto")
+        } as MockedObject<PlaybackSessionConverterService>;
+        sessionClient = {
+            request: vi.fn().mockName("SessionApiService.request")
+        } as MockedObject<SessionApiService>;
 
-  it('should load queue on init', () => {
-    mockQueueService.getCurrentQueue.and.returnValue(of(mockQueue));
-    
-    component.ngOnInit();
-    
-    expect(mockQueueService.getCurrentQueue).toHaveBeenCalled();
-    expect(component.queue).toEqual(mockQueue);
-  });
+        service = new HistoryRepositoryService(playbackSessionConverter, sessionClient);
+    });
+
+    it('fetchRange_HistoryReturned_ConvertsSessions', async () => {
+        // Arrange
+        const dto = new PlaybackSessionDto();
+        const session = { id: 'session-1' } as PlaybackSession;
+
+        sessionClient.request.mockResolvedValue(new ApiResult(undefined, new GetUsersSessionsResponse({ sessions: [dto] })));
+        playbackSessionConverter.fromDto.mockReturnValue(session);
+
+        // Act
+        const result = await service.fetchRange(0, 25);
+
+        // Assert
+        expect(result).toEqual([session]);
+        expect(playbackSessionConverter.fromDto).toHaveBeenCalledWith(dto);
+    });
 });
 ```
 
@@ -682,7 +660,7 @@ dotnet ef database update \
 | Full setup | `pwsh scripts/dev-setup.ps1` |
 | Build backend | `dotnet build MixServer.sln` |
 | Run backend (dev) | `dotnet watch --project src/api/MixServer/MixServer.csproj` |
-| Test backend | `dotnet test MixServer.sln` |
+| Containerized check | `make test-unit` (or `make test-all`) |
 | Build frontend | `cd src/clients/mix-server-client && npx ng build` |
 | Run frontend (dev) | `cd src/clients/mix-server-client && npx ng serve` |
 | Test frontend | `cd src/clients/mix-server-client && npm test` |
