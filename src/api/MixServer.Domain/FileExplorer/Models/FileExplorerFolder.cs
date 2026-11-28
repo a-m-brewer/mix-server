@@ -16,7 +16,7 @@ public class FileExplorerFolder(IFileExplorerFolderNode node) : IFileExplorerFol
     public IFolderSort Sort { get; set; } = FolderSortModel.Default;
 
     public IReadOnlyCollection<T> GenerateSortedChildren<T>() where T : IFileExplorerNode => GenerateSortedChildren<T>(Sort);
-    
+
     public IReadOnlyCollection<T> GenerateSortedChildren<T>(IFolderSort sort) where T : IFileExplorerNode
     {
         Func<IFileExplorerNode, object> func = sort.SortMode switch
@@ -35,7 +35,7 @@ public class FileExplorerFolder(IFileExplorerFolderNode node) : IFileExplorerFol
         values = sort.Descending
             ? values.ThenByDescending(func)
             : values.ThenBy(func);
-        
+
         return values.OfType<T>().ToList();
     }
 

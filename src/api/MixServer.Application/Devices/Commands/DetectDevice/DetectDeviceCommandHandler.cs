@@ -19,7 +19,7 @@ public class DetectDeviceCommandHandler(
     public async Task HandleAsync(DeviceInfoRequest request, CancellationToken cancellationToken)
     {
         logger.LogInformation("Populating Device Info for device: {DeviceId}", request.DeviceId);
-        
+
         var device = await deviceRepository.SingleOrDefaultAsync(request.DeviceId, cancellationToken);
 
         if (device == null)
@@ -27,9 +27,9 @@ public class DetectDeviceCommandHandler(
             logger.LogWarning("Failed to populate device: {DeviceId} as it could not be found", request.DeviceId);
             return;
         }
-        
+
         device.LastSeen = dateTimeProvider.UtcNow;
-        
+
         try
         {
             logger.LogInformation("Fetching device info for device: {DeviceId}", request.DeviceId);
@@ -42,7 +42,7 @@ public class DetectDeviceCommandHandler(
         {
             logger.LogError(e, "Failed to set deviceInfo");
         }
-        
+
         deviceTrackingService.Populate(device);
 
         unitOfWork.InvokeCallbackOnSaved(cb =>
@@ -50,7 +50,7 @@ public class DetectDeviceCommandHandler(
             logger.LogInformation("Sending device updated message for device: {DeviceId}", request.DeviceId);
             return cb.DeviceUpdated(device);
         });
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Finished fetching device info for device: {DeviceId}", request.DeviceId);
     }

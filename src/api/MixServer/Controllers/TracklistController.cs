@@ -22,7 +22,7 @@ public class TracklistController(
     {
         return Ok(await saveTracklistCommandHandler.HandleAsync(command, cancellationToken));
     }
-    
+
     [HttpPost("import")]
     [ProducesResponseType(typeof(ImportTracklistResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -32,5 +32,5 @@ public class TracklistController(
     {
         return Ok(await importTracklistCommandHandler.HandleAsync(command, cancellationToken));
     }
-    
+
 }

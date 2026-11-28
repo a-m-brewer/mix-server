@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Streams.Models;
+namespace MixServer.Domain.Streams.Models;
 
 public class FfmpegSettings
 {

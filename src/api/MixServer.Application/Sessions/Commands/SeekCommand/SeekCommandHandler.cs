@@ -14,7 +14,7 @@ public class SeekCommandHandler(
     public async Task HandleAsync(SeekCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         playbackTrackingService.Seek(currentUserRepository.CurrentUserId, request.Time);
     }
 }

@@ -10,7 +10,7 @@ namespace MixServer.Controllers;
 [ApiController]
 [Produces("application/json")]
 [Route("api/[controller]")]
-public class DeviceController(    
+public class DeviceController(
     ICommandHandler<DeleteDeviceCommand> deleteDeviceCommandHandler,
     IQueryHandler<GetUsersDevicesQueryResponse> getUsersDevicesQueryHandler,
     ICommandHandler<SetDeviceInteractionCommand> setDeviceInteractionCommandHandler,
@@ -34,27 +34,27 @@ public class DeviceController(
         {
             DeviceId = deviceId
         }, cancellationToken);
-        
+
         return NoContent();
     }
-    
+
     [HttpPost("interacted")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetDeviceInteracted([FromBody] SetDeviceInteractionCommand command, CancellationToken cancellationToken)
     {
         await setDeviceInteractionCommandHandler.HandleAsync(command, cancellationToken);
-        
+
         return NoContent();
     }
-    
+
     [HttpPost("capabilities")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateDeviceCapabilities([FromBody] UpdateDevicePlaybackCapabilitiesCommand command, CancellationToken cancellationToken)
     {
         await updateDevicePlaybackCapabilitiesCommandHandler.HandleAsync(command, cancellationToken);
-        
+
         return NoContent();
     }
 }

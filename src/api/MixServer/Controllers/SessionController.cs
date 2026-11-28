@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using MixServer.Application.Sessions.Commands.ClearCurrentSession;
 using MixServer.Application.Sessions.Commands.RequestPause;
 using MixServer.Application.Sessions.Commands.RequestPlayback;
@@ -51,25 +51,25 @@ public class SessionController(
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Back(CancellationToken cancellationToken)
-    { 
+    {
         return Ok(await setNextSessionCommandHandler.BackAsync(cancellationToken));
     }
-    
+
     [HttpPost("skip")]
     [ProducesResponseType(typeof(CurrentSessionUpdatedDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Skip(CancellationToken cancellationToken)
-    { 
+    {
         return Ok(await setNextSessionCommandHandler.SkipAsync(cancellationToken));
     }
-    
+
     [HttpPost("end")]
     [ProducesResponseType(typeof(CurrentSessionUpdatedDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> End(CancellationToken cancellationToken)
-    { 
+    {
         return Ok(await setNextSessionCommandHandler.EndAsync(cancellationToken));
     }
 
@@ -98,7 +98,7 @@ public class SessionController(
     {
         return Ok(await requestPlaybackCommandHandler.HandleAsync(command, cancellationToken));
     }
-    
+
     [HttpPost("request-pause")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -107,7 +107,7 @@ public class SessionController(
     public async Task<IActionResult> RequestPause(CancellationToken cancellationToken)
     {
         await requestPauseCommandHandler.HandleAsync(new RequestPauseCommand(), cancellationToken);
-            
+
         return NoContent();
     }
 
@@ -122,7 +122,7 @@ public class SessionController(
 
         return NoContent();
     }
-    
+
     [HttpPost("seek")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status404NotFound)]

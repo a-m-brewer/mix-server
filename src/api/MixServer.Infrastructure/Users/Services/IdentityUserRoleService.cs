@@ -30,7 +30,7 @@ public class IdentityUserUserRoleService(
         {
             return;
         }
-        
+
         var user = await userManager.FindByIdAsync(userId) ??
                    throw new NotFoundException(nameof(DbUser), userId);
 
@@ -64,7 +64,7 @@ public class IdentityUserUserRoleService(
             .Select(ToEnumRole)
             .ToList();
     }
-    
+
     private async Task AddRoleIfNotExistsAsync(Role role)
     {
         var roleName = role.ToString();
@@ -80,7 +80,7 @@ public class IdentityUserUserRoleService(
         logger.LogInformation("Creating Role: {RoleName}", roleName);
         await roleManager.CreateAsync(new IdentityRole(roleName));
     }
-    
+
     private static Role ToEnumRole(string role)
     {
         return Enum.TryParse(typeof(Role), role, out var enumValue)

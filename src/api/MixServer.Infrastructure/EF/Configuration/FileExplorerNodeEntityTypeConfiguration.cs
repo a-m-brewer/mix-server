@@ -11,7 +11,7 @@ public class FileExplorerNodeEntityTypeConfiguration : IEntityTypeConfiguration<
         builder
             .HasIndex(i => new { i.RootChildId, i.RelativePath })
             .IsUnique();
-        
+
         builder.HasOne(o => o.RootChild)
             .WithMany()
             .HasForeignKey(f => f.RootChildId)

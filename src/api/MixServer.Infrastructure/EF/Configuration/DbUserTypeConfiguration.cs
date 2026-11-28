@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MixServer.Domain.Sessions.Entities;
 using MixServer.Infrastructure.EF.Entities;
@@ -14,7 +14,7 @@ public class DbUserTypeConfiguration : IEntityTypeConfiguration<DbUser>
             .WithOne()
             .HasForeignKey<PlaybackSession>(f => f.UserId)
             .OnDelete(DeleteBehavior.Cascade);
-        
+
         builder
             .HasMany(m => m.PlaybackSessions)
             .WithOne()

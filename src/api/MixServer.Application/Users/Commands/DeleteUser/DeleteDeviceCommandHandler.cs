@@ -22,9 +22,9 @@ public class DeleteDeviceCommandHandler(
         var currentUser = await currentUserRepository.GetCurrentUserAsync();
 
         var otherUser = await userAuthenticationService.GetUserByIdOrThrowAsync(request.UserId);
-        
+
         userValidator.AssertCanModifyUser(currentUser, otherUser);
-        
+
         await userAuthenticationService.DeleteUserAsync(otherUser);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

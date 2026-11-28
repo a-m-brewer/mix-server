@@ -31,7 +31,7 @@ public class SetNextSessionCommandHandler(
         SetNextPositionAsync(true, false, cancellationToken);
     public Task<CurrentSessionUpdatedDto> EndAsync(CancellationToken cancellationToken) =>
         SetNextPositionAsync(true, true, cancellationToken);
-    
+
     private async Task<CurrentSessionUpdatedDto> SetNextPositionAsync(bool skip, bool resetSessionState, CancellationToken cancellationToken)
     {
         var currentSession = await sessionService.GetCurrentPlaybackSessionAsync(cancellationToken);
@@ -43,7 +43,7 @@ public class SetNextSessionCommandHandler(
         }
 
         var queue = await queueService.GenerateQueueSnapshotAsync(cancellationToken);
-        
+
         var nextQueuePosition = skip
             ? queue.NextQueuePosition
             : queue.PreviousQueuePosition;
@@ -53,7 +53,7 @@ public class SetNextSessionCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return converter.Convert(null, QueueSnapshot.Empty, true);
         }
-        
+
         queue = await queueService.SetQueuePositionAsync(nextQueuePosition.Value, cancellationToken);
 
         var nextFile = queue.CurrentQueuePositionItem?.File;
@@ -63,7 +63,7 @@ public class SetNextSessionCommandHandler(
             {
                 NodePath = nextFile.Path
             }, cancellationToken);
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return converter.Convert(nextSession, queue, true);

@@ -1,4 +1,4 @@
-﻿namespace MixServer.SignalR.Commands;
+namespace MixServer.SignalR.Commands;
 
 public class SignalRUpdatePlaybackStateCommand
 {

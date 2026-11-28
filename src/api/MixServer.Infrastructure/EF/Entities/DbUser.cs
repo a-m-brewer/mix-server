@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Identity;
 using MixServer.Domain.FileExplorer.Entities;
 using MixServer.Domain.FileExplorer.Models;
@@ -22,7 +22,7 @@ public class DbUser : IdentityUser, IUser
     public List<Device> Devices { get; set; } = [];
 
     public List<UserCredential> Credentials { get; set; } = [];
-    
+
     [NotMapped]
     public IList<Role> Roles { get; set; } = new List<Role>();
 
@@ -42,7 +42,7 @@ public class DbUser : IdentityUser, IUser
     {
         return Roles.Contains(role);
     }
-    
+
     public bool IsAdminOrOwner()
     {
         return InRole(Role.Administrator) || InRole(Role.Owner);

@@ -14,7 +14,7 @@ public abstract class ChannelBackgroundService<T>(
         var tasks = Enumerable
             .Range(0, workers ?? Environment.ProcessorCount)
             .Select(_ => ListenAsync(stoppingToken));
-        
+
         await Task.WhenAll(tasks).ConfigureAwait(false);
     }
 

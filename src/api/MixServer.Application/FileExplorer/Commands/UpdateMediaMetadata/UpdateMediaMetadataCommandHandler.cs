@@ -54,7 +54,7 @@ public class UpdateMediaMetadataCommandHandler(
             {
                 return;
             }
-            
+
             mediaInfos.Add(mediaInfo);
         }, new ExecutionDataflowBlockOptions
         {
@@ -71,7 +71,7 @@ public class UpdateMediaMetadataCommandHandler(
 
         transformBlock.Complete();
         await actionBlock.Completion;
-        
+
         var mediaInfosList = mediaInfos.ToList();
 
         mediaInfoCache.AddOrReplace(mediaInfosList);

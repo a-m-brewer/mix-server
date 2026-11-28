@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Exceptions;
+namespace MixServer.Domain.Exceptions;
 
 public class ForbiddenRequestException : MixServerException
 {
@@ -7,7 +7,7 @@ public class ForbiddenRequestException : MixServerException
     public ForbiddenRequestException()
     {
     }
-    
+
     public ForbiddenRequestException(string message) : base(message)
     {
     }

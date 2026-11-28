@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR;
 using MixServer.Application.Devices.Responses;
 using MixServer.Application.FileExplorer.Converters;
 using MixServer.Application.FileExplorer.Queries.GetNode;
@@ -42,7 +42,7 @@ public class SignalRCallbackService(
         var currentSessionDto = session == null
             ? null
             : playbackSessionConverter.Convert(session, true);
-        
+
         await context.Clients
             .Clients(GetDeviceConnectionsExcept(userId, deviceId))
             .CurrentSessionUpdated(new CurrentSessionUpdatedEventDto
@@ -60,7 +60,7 @@ public class SignalRCallbackService(
     {
         return CurrentQueueUpdated(GetDeviceConnectionsExcept(userId, deviceId), queueSnapshot);
     }
-    
+
     private async Task CurrentQueueUpdated(IReadOnlyList<SignalRConnectionId> clients, QueueSnapshot queueSnapshot)
     {
         var dto = queueSnapshotDtoConverter.Convert(queueSnapshot);
@@ -76,11 +76,11 @@ public class SignalRCallbackService(
         {
             return;
         }
-        
+
         var clients = userManager.GetConnectionsInGroups(new SignalRGroup(device.LastInteractedWith));
 
         var dto = deviceDtoConverter.Convert(device);
-        
+
         await context.Clients
             .Clients(clients)
             .DeviceUpdated(dto);
@@ -92,7 +92,7 @@ public class SignalRCallbackService(
         {
             return;
         }
-        
+
         var clients = userManager.GetConnectionsInGroups(new SignalRGroup(deviceState.LastInteractedWith));
 
         var dto = deviceStateConverter.Convert(deviceState);
@@ -150,7 +150,7 @@ public class SignalRCallbackService(
                 .Clients(deviceConnections)
                 .PlaybackStateUpdated(dto);
         }
-        
+
         await context.Clients
             .Clients(otherDevicesConnections)
             .PlaybackStateUpdated(dto);
@@ -166,9 +166,9 @@ public class SignalRCallbackService(
     public async Task PlaybackGranted(IPlaybackState state, bool useDeviceCurrentTime)
     {
         var deviceConnections = GetDeviceConnections(state.DeviceId);
-        
+
         var dto = playbackStateConverter.Convert(state, useDeviceCurrentTime);
-        
+
         await context.Clients
             .Clients(deviceConnections)
             .PlaybackGranted(dto);
@@ -188,7 +188,7 @@ public class SignalRCallbackService(
         var connections = userManager.GetConnectionsInGroups(
             new SignalRGroup(Role.Administrator.ToString()),
             new SignalRGroup(Role.Owner.ToString()));
-        
+
         await context.Clients
             .Clients(connections)
             .UserAdded(userDtoConverter.Convert(user));
@@ -199,17 +199,17 @@ public class SignalRCallbackService(
         var connections = userManager.GetConnectionsInGroups(
             new SignalRGroup(Role.Administrator.ToString()),
             new SignalRGroup(Role.Owner.ToString()));
-        
+
         return context.Clients
             .Clients(connections)
             .UserUpdated(userDtoConverter.Convert(user));
     }
-    
+
     public Task FileExplorerNodeUpdated(Dictionary<string, int> expectedNodeIndexes, IFileExplorerNode node, NodePath? oldNodePath)
     {
         var tasks = new List<Task>();
         var nodeDto = fileExplorerResponseConverter.Convert(node);
-        foreach (var user in  userManager.ConnectedUsers)
+        foreach (var user in userManager.ConnectedUsers)
         {
             var index = expectedNodeIndexes.TryGetValue(user.SignalRUserId.Id, out var i) ? i : -1;
             var dto = new FileExplorerNodeUpdatedDto
@@ -224,7 +224,7 @@ public class SignalRCallbackService(
             var task = context.Clients.Clients(connections).FileExplorerNodeUpdated(dto);
             tasks.Add(task);
         }
-        
+
         return Task.WhenAll(tasks);
     }
 
@@ -245,7 +245,7 @@ public class SignalRCallbackService(
         {
             MediaInfo = mediaInfo.Select(mediaInfoDtoConverter.Convert).ToList()
         };
-        
+
         return context.Clients.All.MediaInfoUpdated(eventDto);
     }
 
@@ -255,7 +255,7 @@ public class SignalRCallbackService(
         {
             NodePaths = removedItems.Select(nodePathDtoConverter.ConvertToResponse).ToList()
         };
-        
+
         return context.Clients.All.MediaInfoRemoved(eventDto);
     }
 
@@ -264,13 +264,13 @@ public class SignalRCallbackService(
         var connections = userManager.GetConnectionsInGroups(
             new SignalRGroup(Role.Administrator.ToString()),
             new SignalRGroup(Role.Owner.ToString()));
-        
+
         await context.Clients
             .Clients(connections)
             .UserDeleted(new UserDeletedDto { UserId = userId });
     }
-    
-    private 
+
+    private
         (IReadOnlyList<SignalRConnectionId> CurrentDeviceConnections, IReadOnlyList<SignalRConnectionId> OtherDevicesConnections)
         GetDevicesConnectionWithOtherDevices(string userId, Guid? deviceId)
     {
@@ -294,7 +294,7 @@ public class SignalRCallbackService(
     {
         return deviceIds.Distinct().SelectMany(GetDeviceConnections).ToList();
     }
-    
+
     private IReadOnlyList<SignalRConnectionId> GetDeviceConnections(Guid? deviceId)
     {
         return deviceId.HasValue && deviceId.Value != Guid.Empty

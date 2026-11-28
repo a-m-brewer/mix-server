@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MixServer.Application.Sessions.Converters;
 using MixServer.Application.Sessions.Dtos;
 using MixServer.Domain.Interfaces;
@@ -24,7 +24,7 @@ public class SetQueuePositionCommandHandler(
         var queueSnapshot = await queueService.SetQueuePositionAsync(request.QueueItemId, cancellationToken);
 
         var file = await queueService.GetCurrentPositionFileOrThrowAsync(cancellationToken);
-        
+
         var session = await sessionService.AddOrUpdateSessionAsync(new AddOrUpdateSessionRequest
         {
             NodePath = file.Path

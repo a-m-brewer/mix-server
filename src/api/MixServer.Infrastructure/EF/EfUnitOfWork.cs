@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -23,7 +23,7 @@ public class EfUnitOfWork<TDbContext>(
     public void OnSaved(Expression<Func<CancellationToken, Task>> command) => _deferredCommands.Add(command);
     public void OnSaved(Expression<Func<Task>> command) =>
         OnSaved(cancellationToken => command.Compile().Invoke());
-    
+
     public void InvokeCallbackOnSaved(Func<ICallbackService, Task> callback) =>
         OnSaved(() => callback.Invoke(callbackService));
 

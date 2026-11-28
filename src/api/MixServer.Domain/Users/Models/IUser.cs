@@ -11,6 +11,6 @@ public interface IUser
     IList<Role> Roles { get; }
 
     bool InRole(Role role);
-    
+
     bool IsAdminOrOwner();
 }

@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Users.Requests;
+namespace MixServer.Domain.Users.Requests;
 
 public interface IUserLoginRequest : ITokenRequest
 {

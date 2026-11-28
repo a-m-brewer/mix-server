@@ -1,4 +1,4 @@
-﻿using NSwag.Generation.Processors;
+using NSwag.Generation.Processors;
 using NSwag.Generation.Processors.Contexts;
 
 namespace MixServer.NSwag;
@@ -27,10 +27,10 @@ public class NSwagSignalRTypesDocumentProcessor<THub, TClient> : IDocumentProces
     {
         var types = from m in typeof(TClient).GetMethods()
                 .Concat(typeof(THub).GetMethods())
-            from p in m.GetParameters()
-            from t in GetConcreteTypesRecursively(p.ParameterType)
-            where FullNameEndsWith(t, "Dto", "Command", "Query", "Response")
-            select t;
+                    from p in m.GetParameters()
+                    from t in GetConcreteTypesRecursively(p.ParameterType)
+                    where FullNameEndsWith(t, "Dto", "Command", "Query", "Response")
+                    select t;
 
         return types.Distinct();
     }

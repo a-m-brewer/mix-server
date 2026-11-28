@@ -41,10 +41,10 @@ public class FirstUserInitializationService(
             await userAuthenticationService.RegisterAsync(
                 initialUserSettings.Value.Username,
                 initialUserSettings.Value.TemporaryPassword);
-            
+
             user = await userManager.Users.FirstAsync(f => f.UserName == initialUserSettings.Value.Username);
         }
 
-        await userRoleService.EnsureUserIsInRolesAsync(user.Id, new []{ Role.Owner, Role.Administrator });
+        await userRoleService.EnsureUserIsInRolesAsync(user.Id, new[] { Role.Owner, Role.Administrator });
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.FileExplorer.Settings;
+namespace MixServer.Domain.FileExplorer.Settings;
 
 public class RootFolderSettings
 {

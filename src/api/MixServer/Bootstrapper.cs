@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MixServer.Domain.FileExplorer.Services;
 using MixServer.Domain.Streams.Caches;
 using MixServer.Domain.Streams.Services;
@@ -31,13 +31,13 @@ public class Bootstrapper(
         {
             await context.Database.MigrateAsync();
         }
-        
+
         await absolutePathMigrationService.MigrateAsync();
 
         await userRoleService.InitializeAsync();
         await firstUserInitializationService.AddFirstUserIfNotExistsAsync();
         fileNotificationService.Initialize();
-        
+
         await transcodeCache.InitializeAsync();
     }
 }

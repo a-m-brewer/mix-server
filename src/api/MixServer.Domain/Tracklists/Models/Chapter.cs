@@ -8,11 +8,11 @@ public class Chapter(
     List<CustomTag> customTags)
 {
     public string Id { get; } = id;
-    
+
     public string Title { get; } = title;
-    
+
     public string[] SubTitles { get; } = subTitles;
-    
+
     public string[] Artists { get; } = artists;
 
     public List<CustomTag> CustomTags { get; } = customTags;

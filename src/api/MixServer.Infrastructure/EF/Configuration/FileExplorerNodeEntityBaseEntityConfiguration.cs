@@ -10,7 +10,7 @@ public class FileExplorerNodeEntityBaseEntityConfiguration : IEntityTypeConfigur
     public void Configure(EntityTypeBuilder<FileExplorerNodeEntityBase> builder)
     {
         builder.HasKey(k => k.Id);
-        
+
         builder.UseTphMappingStrategy()
             .HasDiscriminator(e => e.NodeType)
             .HasValue<FileExplorerNodeEntityBase>(FileExplorerEntityNodeType.Base)

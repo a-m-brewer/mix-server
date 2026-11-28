@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.FileExplorer.Services;
 using MixServer.Domain.Interfaces;
@@ -51,7 +51,7 @@ public class GetStreamQueryHandler(
         CancellationToken cancellationToken)
     {
         jwtService.ValidateKeyOrThrow(playbackSessionId.ToString(), securityParameters.Key, securityParameters.Expires);
-        
+
         var session = await sessionService.GetPlaybackSessionByIdAsync(playbackSessionId, cancellationToken);
 
         if (session.File is null || !session.File.Exists)
@@ -64,19 +64,19 @@ public class GetStreamQueryHandler(
         // Because if playback device is switched we want the client to be seeing what version they can play
         // Rather than what the playback device can play e.g. switching from Transcode to DirectStream
         var canPlayDirect = deviceTrackingService.GetDeviceStateOrThrow(securityParameters.DeviceId).CanPlay(session.File);
-        
+
         if (transcode is not null || !canPlayDirect)
         {
             if (transcode is null)
             {
                 throw new NotFoundException(nameof(Transcode), session.File.Path.AbsolutePath);
             }
-            
+
             return transcodeCache.GetPlaylistOrThrowAsync(transcode.Id);
         }
 
         var mimeType = mimeTypeService.GetMimeType(session.File.Path);
-        
+
         return new DirectStreamFile(mimeType)
         {
             FilePath = session.NodeEntity.Path

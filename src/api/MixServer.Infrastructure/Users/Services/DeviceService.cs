@@ -28,7 +28,7 @@ public class DeviceService(
         await currentUserRepository.LoadAllDevicesAsync(cancellationToken);
 
         await PopulateCurrentUserDevicesAsync();
-        
+
         var user = await currentUserRepository.GetCurrentUserAsync();
 
         return user.Devices
@@ -53,7 +53,7 @@ public class DeviceService(
         };
 
         Populate(device);
-        
+
         await deviceRepository.AddAsync(device, cancellationToken);
 
         return device;
@@ -67,7 +67,7 @@ public class DeviceService(
         {
             return null;
         }
-        
+
         Populate(device);
 
         return device;
@@ -76,11 +76,11 @@ public class DeviceService(
     public void UpdateDevice(Device device)
     {
         device.LastSeen = dateTimeProvider.UtcNow;
-        
+
         Populate(device);
-        
+
         unitOfWork.InvokeCallbackOnSaved(service => service.DeviceUpdated(device));
-        
+
         var headers = httpContextAccessor.HttpContext?.Request.Headers
             .ToDictionary(k => k.Key, v => v.Value);
         if (headers != null)
@@ -104,7 +104,7 @@ public class DeviceService(
         {
             throw new NotFoundException(nameof(Device), deviceId);
         }
-        
+
         deviceRepository.Delete(device);
 
         unitOfWork.InvokeCallbackOnSaved(async s => await s.DeviceDeleted((await currentUserRepository.GetCurrentUserAsync()).Id, deviceId));

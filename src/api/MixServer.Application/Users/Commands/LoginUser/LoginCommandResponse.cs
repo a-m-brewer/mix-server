@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Users.Responses;
+using MixServer.Domain.Users.Responses;
 
 namespace MixServer.Application.Users.Commands.LoginUser;
 

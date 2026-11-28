@@ -15,7 +15,7 @@ public class GetUsersSessionsQueryHandler(
     public async Task<GetUsersSessionsResponse> HandleAsync(GetUsersSessionsQuery request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         var rangeSize = request.EndIndex - request.StartIndex;
         var sessions = await sessionService.GetUsersPlaybackSessionHistoryAsync(request.StartIndex, rangeSize, cancellationToken);
 

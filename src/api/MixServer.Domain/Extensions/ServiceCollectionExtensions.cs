@@ -35,10 +35,10 @@ public static class ServiceCollectionExtensions
 
         services.AddDomainInterfaces();
         services.AddDomainUtilities();
-        
+
         return services;
     }
-    
+
     private static IServiceCollection AddDomainInterfaces(this IServiceCollection services)
     {
         bool InApplicationNamespace(Assembly assembly)
@@ -48,31 +48,31 @@ public static class ServiceCollectionExtensions
             return !string.IsNullOrWhiteSpace(assemblyName) &&
                    assemblyName.StartsWith(nameof(MixServer));
         }
-        
+
         // Handlers
         services.Scan(s => s.FromApplicationDependencies(InApplicationNamespace)
             .AddClasses(c => c.AssignableTo<IHandler>())
             .AsSelfWithInterfaces()
             .WithTransientLifetime());
-                
+
         // Add Converters
         services.Scan(s => s.FromApplicationDependencies(InApplicationNamespace)
             .AddClasses(c => c.AssignableTo<IConverter>())
             .AsImplementedInterfaces()
             .WithTransientLifetime()
         );
-        
+
         // Repositories
         services.Scan(s => s.FromApplicationDependencies(InApplicationNamespace)
             .AddClasses(c => c.AssignableTo<IScopedRepository>())
             .AsImplementedInterfaces()
             .WithScopedLifetime());
-        
+
         services.Scan(s => s.FromApplicationDependencies(InApplicationNamespace)
             .AddClasses(c => c.AssignableTo<ITransientRepository>())
             .AsImplementedInterfaces()
             .WithTransientLifetime());
-        
+
         services.Scan(s => s.FromApplicationDependencies(InApplicationNamespace)
             .AddClasses(c => c.AssignableTo<ISingletonRepository>())
             .AsImplementedInterfaces()
@@ -80,7 +80,7 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-    
+
     private static IServiceCollection AddDomainUtilities(this IServiceCollection services)
     {
         services.AddTransient<IDateTimeProvider, DateTimeProvider>();

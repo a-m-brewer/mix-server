@@ -8,7 +8,7 @@ public class CopyNodeCommandValidator : AbstractValidator<CopyNodeCommand>
     {
         RuleFor(r => r.SourcePath)
             .NotNull();
-        
+
         RuleFor(r => r.DestinationPath)
             .NotNull();
     }

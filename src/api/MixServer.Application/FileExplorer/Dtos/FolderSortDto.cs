@@ -8,7 +8,7 @@ public class FolderSortDto(bool descending, FolderSortMode sortMode) : IFolderSo
     public FolderSortDto(IFolderSort folderSort) : this(folderSort.Descending, folderSort.SortMode)
     {
     }
-    
+
     public bool Descending { get; } = descending;
     public FolderSortMode SortMode { get; } = sortMode;
 

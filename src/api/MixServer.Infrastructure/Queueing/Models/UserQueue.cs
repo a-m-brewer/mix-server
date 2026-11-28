@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Exceptions;
+using MixServer.Domain.Exceptions;
 using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.Queueing.Entities;
 using MixServer.Domain.Queueing.Enums;
@@ -79,7 +79,7 @@ public class UserQueue(string userId, IReadWriteLock readWriteLock)
     }
 
     public void ClearUserQueue() => readWriteLock.ForWrite(() => UserQueueSortItems.Clear());
-    
+
     public void RegenerateFolderQueueSortItems(IEnumerable<IFileExplorerFileNode> files)
     {
         readWriteLock.ForWrite(() =>
@@ -102,7 +102,7 @@ public class UserQueue(string userId, IReadWriteLock readWriteLock)
             }
         });
     }
-    
+
     public void SetQueuePositionFromFolderItemOrThrow(NodePath nodePath)
     {
         readWriteLock.ForUpgradeableRead(() =>
@@ -130,7 +130,7 @@ public class UserQueue(string userId, IReadWriteLock readWriteLock)
                 PreviousFolderItemId = CurrentFolderQueueItemPositionId
             }));
     }
-    
+
     public void RemoveUserQueueItems(List<Guid> ids)
     {
         readWriteLock.ForWrite(() => UserQueueSortItems.RemoveAll(r => ids.Contains(r.Id)));

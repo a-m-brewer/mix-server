@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Sessions.Entities;
+using MixServer.Domain.Sessions.Entities;
 using MixServer.Domain.Sessions.Requests;
 
 namespace MixServer.Domain.Sessions.Services;

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MixServer.Application.FileExplorer.Converters;
 using MixServer.Application.Sessions.Converters;
 using MixServer.Application.Sessions.Dtos;

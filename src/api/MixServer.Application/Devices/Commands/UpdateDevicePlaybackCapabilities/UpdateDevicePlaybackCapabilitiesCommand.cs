@@ -1,4 +1,4 @@
-﻿namespace MixServer.Application.Devices.Commands.UpdateDevicePlaybackCapabilities;
+namespace MixServer.Application.Devices.Commands.UpdateDevicePlaybackCapabilities;
 
 public class UpdateDevicePlaybackCapabilitiesCommand
 {

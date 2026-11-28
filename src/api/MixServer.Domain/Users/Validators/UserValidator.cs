@@ -17,7 +17,7 @@ public class UserValidator : IUserValidator
         {
             throw new ForbiddenRequestException("You do not have permission to delete users");
         }
-        
+
         if (currentUser.Id == otherUser.Id)
         {
             throw new ForbiddenRequestException("UserId", "You cannot modify yourself");

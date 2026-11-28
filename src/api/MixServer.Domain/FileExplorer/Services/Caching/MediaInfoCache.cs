@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.FileExplorer.Models.Metadata;
@@ -15,7 +15,7 @@ public interface IMediaInfoCache
 public class MediaInfoCache : IMediaInfoCache
 {
     private readonly ConcurrentDictionary<NodePath, MediaInfo> _cache = new();
-    
+
     public bool TryGet(NodePath absoluteFilePath, [MaybeNullWhen(false)] out MediaInfo mediaInfo)
     {
         return _cache.TryGetValue(absoluteFilePath, out mediaInfo);
@@ -31,7 +31,7 @@ public class MediaInfoCache : IMediaInfoCache
                 outputNodePaths.Add(mediaInfo.Path);
             }
         }
-        
+
         return outputNodePaths;
     }
 

@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Sessions.Requests;
+namespace MixServer.Domain.Sessions.Requests;
 
 public interface IUpdateSessionRequest
 {

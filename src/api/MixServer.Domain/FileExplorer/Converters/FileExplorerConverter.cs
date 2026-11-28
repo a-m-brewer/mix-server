@@ -21,7 +21,7 @@ public class FileExplorerConverter(
     {
         var parentAbsolutePath = fileNodePath.Parent.AbsolutePath;
         var parent = Convert(new DirectoryInfo(parentAbsolutePath), false);
-        
+
         return Convert(new FileInfo(fileNodePath.AbsolutePath), parent);
     }
 
@@ -29,7 +29,7 @@ public class FileExplorerConverter(
     {
         return Convert(value, true);
     }
-    
+
     private FileExplorerFolderNode Convert(DirectoryInfo directoryInfo, bool includeParent)
     {
         var nodePath = rootFolder.GetNodePath(directoryInfo.FullName);
@@ -46,7 +46,7 @@ public class FileExplorerConverter(
                 parent = Convert(directoryInfo.Parent, false);
             }
         }
-        
+
         return new FileExplorerFolderNode(
             nodePath,
             FileExplorerNodeType.Folder,
@@ -60,7 +60,7 @@ public class FileExplorerConverter(
     public IFileExplorerFileNode Convert(FileInfo fileInfo, IFileExplorerFolderNode parent)
     {
         var path = rootFolder.GetNodePath(fileInfo.FullName);
-        
+
         return new FileExplorerFileNode(
             path,
             FileExplorerNodeType.File,

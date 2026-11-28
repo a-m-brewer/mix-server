@@ -24,9 +24,9 @@ public class RequestTranscodeCommandHandler(
     public async Task HandleAsync(RequestTranscodeCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         var nodePath = nodePathDtoConverter.Convert(request.NodePath);
-        
+
         var file = await folderPersistenceService.GetFileAsync(nodePath, cancellationToken);
 
         if (!file.Exists)
@@ -45,7 +45,7 @@ public class RequestTranscodeCommandHandler(
         {
             throw new InvalidRequestException(nameof(request.NodePath), $"{nodePath.AbsolutePath} is already being transcoded");
         }
-        
+
         var bitrate = mediaInfoCache.TryGet(file.Path, out var mediaInfo) ? mediaInfo.Bitrate : 0;
         await transcodeService.RequestTranscodeAsync(file.Entity, bitrate, cancellationToken);
     }

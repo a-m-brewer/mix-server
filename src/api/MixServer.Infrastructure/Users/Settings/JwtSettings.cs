@@ -1,4 +1,4 @@
-﻿namespace MixServer.Infrastructure.Users.Settings;
+namespace MixServer.Infrastructure.Users.Settings;
 
 public class JwtSettings
 {

@@ -18,19 +18,19 @@ public class UpdateUserCommandHandler(
     public async Task HandleAsync(UpdateUserCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         var currentUser = await currentUserRepository.GetCurrentUserAsync();
         var otherUser = await userAuthenticationService.GetUserByIdOrThrowAsync(request.UserId);
-        
+
         userValidator.AssertCanModifyUser(currentUser, otherUser);
 
         if (request.Roles is not null)
         {
             otherUser.Roles = request.Roles;
         }
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.UserUpdated(otherUser));
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

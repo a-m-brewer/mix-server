@@ -73,7 +73,7 @@ public class DeviceTrackingService(
 
             deviceState.LastInteractedWith = userId;
             action?.Invoke(deviceState);
-                
+
             _states[deviceId] = deviceState;
         }
     }
@@ -100,12 +100,12 @@ public class DeviceTrackingService(
         {
             return;
         }
-        
+
         try
         {
             using var scope = serviceProvider.CreateScope();
             var callbackService = scope.ServiceProvider.GetRequiredService<ICallbackService>();
-        
+
             logger.LogInformation("Device: {DeviceId} online: {Online} interaction state: {InteractedWith} capabilities: {Capabilities}",
                 deviceState.DeviceId,
                 deviceState.Online,

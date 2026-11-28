@@ -5,7 +5,7 @@ using MixServer.Domain.Users.Models;
 
 namespace MixServer.Application.Devices.Converters;
 
-public class DeviceDtoConverter : 
+public class DeviceDtoConverter :
     IConverter<IDevice, DeviceDto>,
     IConverter<IDeviceState, DeviceStateDto>
 {

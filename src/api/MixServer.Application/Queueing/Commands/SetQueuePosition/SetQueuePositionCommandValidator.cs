@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace MixServer.Application.Queueing.Commands.SetQueuePosition;
 

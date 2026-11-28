@@ -23,7 +23,7 @@ public class SetFolderSortCommandHandler(
     public async Task HandleAsync(SetFolderSortCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         var nodePath = nodePathDtoConverter.Convert(request.NodePath);
 
         var previousFolder = await fileService.GetFolderAsync(nodePath, cancellationToken);
@@ -38,10 +38,10 @@ public class SetFolderSortCommandHandler(
         var nextFolder = await fileService.GetFolderAsync(nodePath, cancellationToken);
 
         unitOfWork.InvokeCallbackOnSaved(cb => cb.FolderSorted(currentUserRepository.CurrentUserId, nextFolder));
-        
+
         // The folder being sorted is the queues current folder
         var queueFolder = await queueService.GetCurrentQueueFolderPathAsync(cancellationToken);
-        
+
         if (nextFolder.Node.Path.IsEqualTo(queueFolder) &&
             !previousFolder.Sort.Equals(nextFolder.Sort))
         {

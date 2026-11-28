@@ -30,7 +30,7 @@ public class RequestPlaybackCommandHandler(
         var playbackState = await playbackTrackingAccessor.GetPlaybackStateAsync(cancellationToken);
 
         var requestDeviceId = request.DeviceId ?? currentDeviceRepository.DeviceId;
-        
+
         var deviceState = deviceTrackingService.GetDeviceStateOrThrow(requestDeviceId);
 
         if (playbackState.NodePath is null)
@@ -54,7 +54,7 @@ public class RequestPlaybackCommandHandler(
                 playbackState.DeviceId);
             return await SendPlaybackGrantedAsync(playbackState, true);
         }
-        
+
         if (!deviceState.InteractedWith)
         {
             throw new InvalidRequestException(nameof(RequestPlaybackCommand.DeviceId),
@@ -67,7 +67,7 @@ public class RequestPlaybackCommandHandler(
         }
 
         playbackState.SetWaitingForPause();
-        
+
         logger.LogInformation("Sending request to pause to: {DeviceId}", playbackState.DeviceId);
         await callbackService.PauseRequested(playbackState.DeviceIdOrThrow);
 
@@ -90,10 +90,10 @@ public class RequestPlaybackCommandHandler(
     private async Task<PlaybackGrantedDto> SendPlaybackGrantedAsync(PlaybackState state, bool useDeviceCurrentTime)
     {
         var currentDeviceId = currentDeviceRepository.DeviceId;
-        
+
         // update other devices that are not the currentDevice or the new playback device
         await callbackService.PlaybackStateUpdated(state, currentDeviceId, useDeviceCurrentTime);
-        
+
         // If the requester is not the one getting playback permission we need to send the playback granted event to that device
         if (currentDeviceId != state.DeviceId)
         {

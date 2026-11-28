@@ -1,4 +1,4 @@
-﻿namespace MixServer.Application.Queueing.Commands.SetQueuePosition;
+namespace MixServer.Application.Queueing.Commands.SetQueuePosition;
 
 public class SetQueuePositionCommand
 {

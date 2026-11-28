@@ -5,7 +5,7 @@ namespace MixServer.Domain.Extensions;
 public static class StringExtensions
 {
     private static string ValidChars => "abcdefghijklmnopqrstuvwxyz0123456789-_";
-    
+
     public static string? ToValidHtmlId(this string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -24,7 +24,7 @@ public static class StringExtensions
 
         return $"{prefix}{sanitized}";
     }
-    
+
     public static string GetParentFolderPathOrThrow(this string absolutePath)
     {
         var folderAbsolutePath = GetParentFolderPathOrDefault(absolutePath);

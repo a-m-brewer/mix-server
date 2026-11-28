@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Queueing.Enums;
+namespace MixServer.Domain.Queueing.Enums;
 
 public enum QueueSnapshotItemType
 {

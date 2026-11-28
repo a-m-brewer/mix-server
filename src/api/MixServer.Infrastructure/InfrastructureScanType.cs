@@ -1,4 +1,4 @@
-﻿namespace MixServer.Infrastructure;
+namespace MixServer.Infrastructure;
 
 public class InfrastructureScanType
 {

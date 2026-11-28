@@ -25,12 +25,12 @@ public class ClearCurrentSessionCommandHandler(
 
         if (user.CurrentPlaybackSession == null)
         {
-            throw new InvalidRequestException(nameof(user.CurrentPlaybackSession),"User currently had no playback session");
+            throw new InvalidRequestException(nameof(user.CurrentPlaybackSession), "User currently had no playback session");
         }
-        
+
         await sessionService.ClearUsersCurrentSessionAsync();
         queueService.ClearQueue();
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return converter.Convert(null, QueueSnapshot.Empty, false);

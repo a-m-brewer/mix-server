@@ -23,7 +23,7 @@ public class RefreshFolderCommandHandler(
     public async Task<FileExplorerFolderResponse> HandleAsync(RefreshFolderCommand request, CancellationToken cancellationToken = default)
     {
         var nodePath = request.NodePath is null ? null : nodePathDtoConverter.Convert(request.NodePath);
-        
+
         if (nodePath is null)
         {
             rootFolder.RefreshChildren();
@@ -32,7 +32,7 @@ public class RefreshFolderCommandHandler(
         {
             folderCacheService.InvalidateFolder(nodePath);
         }
-        
+
         var folder = await fileService.GetFolderOrRootAsync(nodePath, cancellationToken);
 
         // TODO: make a way of refreshing all users folders at once on cache invalidation with their folder sorts

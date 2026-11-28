@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using MixServer.Application.Queueing.Commands.AddToQueue;
 using MixServer.Application.Queueing.Commands.RemoveFromQueue;
 using MixServer.Application.Queueing.Commands.SetQueuePosition;
@@ -27,7 +27,7 @@ public class QueueController(
     {
         return Ok(await getCurrentQueueQueryHandler.HandleAsync(query, cancellationToken));
     }
-    
+
     [HttpPost]
     [ProducesResponseType(typeof(QueueSnapshotDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status404NotFound)]
@@ -56,7 +56,7 @@ public class QueueController(
     }
 
     [HttpPost("position")]
-    [ProducesResponseType(typeof(CurrentSessionUpdatedDto),StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CurrentSessionUpdatedDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> SetQueuePosition([FromBody] SetQueuePositionCommand command, CancellationToken cancellationToken)

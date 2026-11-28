@@ -24,7 +24,7 @@ public class PlaybackTrackingAccessor(
     {
         return GetPlaybackStateAsync(currentUserRepository.CurrentUserId, cancellationToken);
     }
-    
+
     private async Task<PlaybackState?> GetPlaybackStateAsync(string userId, CancellationToken cancellationToken)
     {
         if (playbackTrackingService.IsTracking(userId))

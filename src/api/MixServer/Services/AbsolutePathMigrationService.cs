@@ -20,7 +20,7 @@ public class AbsolutePathMigrationService(
         await MigratePlaybackSessionsAsync(rootChildNodes);
         await MigrateFolderSortsAsync(rootChildNodes);
         await MigrateTranscodesAsync(rootChildNodes);
-        
+
         logger.LogInformation("Absolute path migration completed successfully");
     }
 
@@ -43,10 +43,10 @@ public class AbsolutePathMigrationService(
         }
         await context.SaveChangesAsync();
         logger.LogInformation("Root child nodes creation completed");
-        
+
         return rootChildNodes;
     }
-    
+
     private async Task MigratePlaybackSessionsAsync(Dictionary<string, FileExplorerRootChildNodeEntity> rootChildNodes)
     {
         logger.LogInformation("Clearing absolute paths in playback sessions...");
@@ -57,7 +57,7 @@ public class AbsolutePathMigrationService(
         {
             logger.LogInformation("Processing session {SessionId} with absolute path {AbsolutePath}", session.Id, session.AbsolutePath);
             var nodePath = rootFolder.GetNodePath(session.AbsolutePath);
-            
+
             var file = await context.Nodes.OfType<FileExplorerFileNodeEntity>()
                 .Include(i => i.RootChild)
                 .FirstOrDefaultAsync(f => f.RootChild.RelativePath == nodePath.RootPath && f.RelativePath == nodePath.RelativePath);
@@ -65,7 +65,7 @@ public class AbsolutePathMigrationService(
             if (file is null)
             {
                 logger.LogInformation("File not found for session {SessionId} with absolute path {AbsolutePath}", session.Id, session.AbsolutePath);
-                
+
                 var root = rootChildNodes[nodePath.RootPath];
                 file = new FileExplorerFileNodeEntity
                 {
@@ -90,11 +90,11 @@ public class AbsolutePathMigrationService(
             session.AbsolutePath = string.Empty; // Clear the absolute path after migration to indicate it has been processed.
             logger.LogInformation("Session {SessionId} processed successfully", session.Id);
         }
-        
+
         await context.SaveChangesAsync();
         logger.LogInformation("Finished clearing absolute paths in playback sessions");
     }
-    
+
     private async Task MigrateFolderSortsAsync(Dictionary<string, FileExplorerRootChildNodeEntity> rootChildNodes)
     {
         logger.LogInformation("Clearing absolute paths in folder sorts...");
@@ -106,7 +106,7 @@ public class AbsolutePathMigrationService(
         {
             logger.LogInformation("Processing folder sort {FolderSortId} with absolute path {AbsolutePath}", sort.Id, sort.AbsoluteFolderPath);
             var nodePath = rootFolder.GetNodePath(sort.AbsoluteFolderPath);
-            
+
             var folder = await context.Nodes.OfType<FileExplorerFolderNodeEntity>()
                 .Include(i => i.RootChild)
                 .FirstOrDefaultAsync(f => f.RootChild.RelativePath == nodePath.RootPath && f.RelativePath == nodePath.RelativePath);
@@ -114,7 +114,7 @@ public class AbsolutePathMigrationService(
             if (folder is null)
             {
                 logger.LogInformation("Folder not found for sort {FolderSortId} with absolute path {AbsolutePath}", sort.Id, sort.AbsoluteFolderPath);
-                
+
                 var root = rootChildNodes[nodePath.RootPath];
                 folder = new FileExplorerFolderNodeEntity
                 {
@@ -184,12 +184,12 @@ public class AbsolutePathMigrationService(
                     file.RootChild = root;
                 }
             }
-            
+
             transcode.Node = file;
             transcode.NodeId = file.Id;
             transcode.AbsolutePath = string.Empty; // Clear the absolute path after migration to indicate it has been processed.
         }
-        
+
         await context.SaveChangesAsync();
         logger.LogInformation("Finished clearing absolute paths in transcodes");
     }
