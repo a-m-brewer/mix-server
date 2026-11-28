@@ -40,10 +40,11 @@ COPY ["src/clients/mix-server-client/package.json", "src/clients/mix-server-clie
 RUN npm ci --omit=peer
 
 COPY ["src/clients/mix-server-client/", "./"]
+RUN npm run lint
 RUN npm test -- --watch=false
 RUN npx ng build --configuration production
 
 FROM alpine:3.21 AS test_runner
 COPY --from=build_backend /src/src/api/MixServer/bin/Release /verification/backend
 COPY --from=build_client /usr/local/app/dist /verification/frontend
-CMD ["/bin/sh", "-c", "echo 'Backend and Angular unit tests and backend/frontend production builds passed.'"]
+CMD ["/bin/sh", "-c", "echo 'Client lint, backend and Angular unit tests and backend/frontend production builds passed.'"]

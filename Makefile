@@ -43,8 +43,8 @@ check-generated-client:
 	cd $(CLIENT_DIR)/nswag-configs && npx --yes nswag@$(NSWAG_VERSION) run mix-server-clients.nswag
 	@git diff --exit-code --stat -- $(GENERATED_CLIENT_DIR) || { echo "$(GENERATED_CLIENT_DIR) is out of date: regenerate it (AGENTS.md \"Regenerate API clients\") and commit the result." >&2; exit 1; }
 
-# Builds the backend and runs its unit tests, then runs the Angular unit tests
-# and production build, all in an isolated container.
+# Builds the backend and runs its unit tests, then runs the client lint,
+# Angular unit tests and production build, all in an isolated container.
 test-unit:
 	@echo "=== Building isolated backend and frontend verification image ==="
 	docker build -t $(TEST_RUNNER) -f $(DOCKERFILE_TEST) .
