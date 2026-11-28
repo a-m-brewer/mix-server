@@ -24,6 +24,26 @@ public sealed class SignalRQueueTests : IAsyncDisposable
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
 
     [Fact]
+    public async Task setting_the_first_session_on_a_sends_b_the_folder_queue_once()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+
+        // Act
+        var started = await deviceA.Device.PostAsync<CurrentSessionUpdatedDto>("api/session", new { nodePath = _first }, ct);
+
+        // Assert
+        // Exactly one event, with the item ids the HTTP response (and so A) uses.
+        var queue = await deviceB.NextAsync<QueueDto>(QueueUpdated, ct);
+        queue.ShouldBeEquivalentTo(started.Queue);
+        queue.Items.Select(FileName).ShouldBe(["a-first.mp3", "b-second.mp3", "c-third.mp3"]);
+        await deviceB.AssertNoEventAsync(QueueUpdated, ct);
+        await deviceA.AssertNoEventAsync(QueueUpdated, ct);
+    }
+
+    [Fact]
     public async Task adding_and_removing_a_queue_item_on_a_updates_b()
     {
         // Arrange
