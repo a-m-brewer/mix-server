@@ -65,7 +65,7 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
             return false;
         }
 
-        var child = Children.FirstOrDefault(f => absolutePath.StartsWith(f.Path.AbsolutePath));
+        var child = Children.FirstOrDefault(f => IsSameOrDescendantPath(absolutePath, f.Path.AbsolutePath));
 
         if (child is null)
         {
@@ -88,7 +88,7 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
         }
 
         var cacheFolderAbsolutePath = _cacheFolderSettings.Value.DirectoryAbsolutePath;
-        if (absolutePath.StartsWith(cacheFolderAbsolutePath))
+        if (IsSameOrDescendantPath(absolutePath, cacheFolderAbsolutePath))
         {
             var relativePath = absolutePath == cacheFolderAbsolutePath
                 ? string.Empty
@@ -100,6 +100,16 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
         
         nodePath = null;
         return false;
+    }
+    
+    private static bool IsSameOrDescendantPath(string absolutePath, string folderPath)
+    {
+        var folder = Path.TrimEndingDirectorySeparator(folderPath);
+        var folderWithSeparator = Path.EndsInDirectorySeparator(folder)
+            ? folder
+            : folder + Path.DirectorySeparatorChar;
+
+        return absolutePath == folder || absolutePath.StartsWith(folderWithSeparator);
     }
     
     public bool DescendantOfRoot(NodePath nodePath)
