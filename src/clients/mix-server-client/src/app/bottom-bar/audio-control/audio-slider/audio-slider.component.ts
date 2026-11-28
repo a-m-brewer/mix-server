@@ -79,8 +79,8 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
     // The audio.currentTime can not be binded directly to the slider value as it changes outside of Angulars change detection
     this.audioPlayer.currentTime$
       .pipe(combineLatestWith(this.audioPlayer.duration$, this._sessionRepository.currentSessionTracklistChanged$))
-      .pipe(takeUntil(this._unsubscribe$))
       .pipe(filter(([, duration]) => duration > 0))
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(([currentTime, duration, session]) => {
         this._currentTime = currentTime;
         this.duration = duration;
@@ -103,9 +103,9 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
       });
 
     this._hoverMarkerIndex$
-      .pipe(takeUntil(this._unsubscribe$))
       .pipe(filter(() => this.markers.length > 0))
       .pipe(combineLatestWith(this._thumbMarkerIndex$))
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(([hoverMarkerIndex, thumbMarkerIndex]) => {
         this.hoverMarkerIndex = hoverMarkerIndex;
         this.thumbMarkerIndex = thumbMarkerIndex;
