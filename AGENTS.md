@@ -27,7 +27,10 @@ only imports it.
   `MixServerFactory` (WebApplicationFactory): environment `Testing`, temp
   content root, DB, cache and media dirs. It must never load
   `appsettings.Local.json` or `appsettings.Development.json`, or touch real
-  media or `data/`.
+  media or `data/`. `SignalRDevice` connects a device to the in-process hub
+  (WebSockets) and records every `ISignalRCallbackClient` event in an
+  awaitable queue; await events with it (15s timeout) and use
+  `AssertNoEventAsync` (a barrier, not a sleep) instead of delays.
 - `scripts/` — `bootstrap.sh`, `dev-setup.ps1`, `link_wwwroot.ps1`,
   `regenerate_api_clients.ps1`, `migration-add.ps1`, `migration-remove.ps1`.
 
