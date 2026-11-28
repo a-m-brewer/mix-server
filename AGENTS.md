@@ -170,6 +170,7 @@ the snapshot.
   enforced; controller actions and SignalR hub methods have no suffix).
 - Tests are snake_case sentences, e.g. `removing_the_current_item_returns_400`,
   with `// Arrange`, `// Act`, `// Assert` comments.
+- Reformat commits are listed in `.git-blame-ignore-revs`; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Angular conventions
 `npm run lint` (in `make lint` and CI) enforces built-in control flow, `app`

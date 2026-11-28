@@ -1,0 +1,3 @@
+# Bulk formatting commits; see git blame --ignore-revs-file (GitHub uses this file automatically).
+# style: apply dotnet format whitespace to the C# code (#36)
+05ac24541f2516cab7d7d181e49db73fdb49155e
