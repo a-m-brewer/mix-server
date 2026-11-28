@@ -34,6 +34,10 @@ jobs:
       - name: Build
         run: dotnet build MixServer.sln -c Release --no-restore
 
+      # Transcode integration tests need ffmpeg and fail (not skip) without it in CI.
+      - name: Install ffmpeg
+        run: command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
+
       - name: Test
         run: dotnet test --solution MixServer.sln -c Release --no-build
 

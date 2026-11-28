@@ -41,6 +41,19 @@ public sealed class PlaybackStateTests
     }
 
     [Fact]
+    public void constructor_without_a_last_playback_device_uses_the_session_device()
+    {
+        // Arrange
+        var session = Session(deviceId: PlayingDevice);
+
+        // Act
+        var state = new PlaybackState(session.Object, NullLogger<PlaybackState>.Instance) { NodePath = Mix };
+
+        // Assert
+        state.LastPlaybackDeviceId.ShouldBe(PlayingDevice);
+    }
+
+    [Fact]
     public void setting_a_device_then_clearing_it_keeps_that_device_as_the_last_playback_device()
     {
         // Arrange
@@ -263,6 +276,25 @@ public sealed class PlaybackStateTests
         state.CurrentTime.ShouldBe(TimeSpan.FromSeconds(99));
         state.Playing.ShouldBe(expectedPlaying);
         _events.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void update_without_events_records_the_new_device_as_the_last_playback_device_and_keeps_it_when_cleared(
+        bool newSessionHasDevice)
+    {
+        // Arrange
+        var state = CreateState(deviceId: null);
+        state.DeviceId = PlayingDevice;
+        var expectedLastDevice = newSessionHasDevice ? OtherDevice : PlayingDevice;
+        var newSession = Session(deviceId: newSessionHasDevice ? OtherDevice : null);
+
+        // Act
+        state.UpdateWithoutEvents(newSession.Object, Mix, includePlaying: true);
+
+        // Assert
+        state.LastPlaybackDeviceId.ShouldBe(expectedLastDevice);
     }
 
     [Fact]
