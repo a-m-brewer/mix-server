@@ -46,14 +46,14 @@ public class TagLibSharpTagBuilder : ITagBuilder
             _id3Tag.RemoveFrame(existingChapter);
         }
         
-        var chapter = new ChapterFrame(id, title.Replace("/", "-"));
+        var chapter = new ChapterFrame(id, Chapter.SanitiseTitle(title));
         
         if (subtitles.Length > 0)
         {
             chapter.SubFrames.Add(new TextInformationFrame((ByteVector) "TIT3")
             {
                 Text = [
-                    string.Join("/", subtitles.Select(s => s.Replace("/", "-")))
+                    string.Join("/", subtitles.Select(Chapter.SanitiseTitle))
                 ]
             });
         }
@@ -100,6 +100,13 @@ public class TagLibSharpTagBuilder : ITagBuilder
 
     public void Save()
     {
+        if (_id3Tag is not null)
+        {
+            // ID3v2.3 joins multiple values with "/", so an artist like "AC/DC" would be split on read-back.
+            // ID3v2.4 separates multiple values with a null character instead.
+            _id3Tag.Version = 4;
+        }
+
         _file.Save();
     }
 

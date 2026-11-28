@@ -44,7 +44,7 @@ public class TracklistTagService(
                         where urls.Length > 0
                         select $"{player.Type};{urls}").ToArray()
                 where lines.Length > 0
-                select new CustomTag($"{track.Name};{track.Artist};Players", lines)).ToList();
+                select new CustomTag($"{Chapter.SanitiseTitle(track.Name)};{track.Artist};Players", lines)).ToList();
 
             tagBuilder.AddChapter(
                 $"{IdPrefix}{cue.Cue}",
