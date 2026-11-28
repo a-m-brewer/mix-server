@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { firstValueFrom, of, throwError } from "rxjs";
+import { firstValueFrom, of, Subject, throwError } from "rxjs";
 import { Router } from "@angular/router";
 import {
   ApiException,
@@ -266,6 +266,42 @@ describe('AuthenticationService', () => {
     // Assert
     expect(service.serverConnectionStatus).toBe(ServerConnectionState.Unauthorized);
     expect(router.navigate).toHaveBeenCalledWith([PageRoutes.Login]);
+  });
+
+  it('performTokenRefreshAndScheduleRefresh_ConcurrentCalls_ShareOneRefresh', async () => {
+    // Arrange
+    storeTokens();
+    const pending = new Subject<RefreshUserResponse>();
+    userClient.refresh.mockReturnValue(pending);
+    const token = accessToken('user-2');
+
+    // Act
+    const results = [
+      service.performTokenRefreshAndScheduleRefresh(),
+      service.performTokenRefreshAndScheduleRefresh(),
+      service.performTokenRefreshAndScheduleRefresh()
+    ];
+    pending.next(refreshResponse(token));
+    pending.complete();
+    const states = (await Promise.all(results)).map(r => r.state);
+
+    // Assert
+    expect(userClient.refresh).toHaveBeenCalledTimes(1);
+    expect(states).toEqual([ServerConnectionState.Connected, ServerConnectionState.Connected, ServerConnectionState.Connected]);
+    expect(service.accessToken?.value).toBe(token);
+  });
+
+  it('performTokenRefreshAndScheduleRefresh_AfterRefreshSettles_RefreshesAgain', async () => {
+    // Arrange
+    storeTokens();
+    userClient.refresh.mockReturnValue(of(refreshResponse()));
+    await service.performTokenRefreshAndScheduleRefresh();
+
+    // Act
+    await service.performTokenRefreshAndScheduleRefresh();
+
+    // Assert
+    expect(userClient.refresh).toHaveBeenCalledTimes(2);
   });
 
   it('setServerConnectionStatus_DisconnectedWhileUnauthorized_StaysUnauthorized', () => {
