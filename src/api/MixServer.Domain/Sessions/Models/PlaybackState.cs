@@ -139,12 +139,13 @@ public class PlaybackState(IPlaybackState session, ILogger<PlaybackState> logger
             shouldRaise = true;
         }
 
-        _pauseSemaphore.Set();
-
         if (shouldRaise)
         {
             AudioPlayerStateChanged(AudioPlayerStateUpdateType.Playing);
         }
+
+        // After the event: a released request-playback changes DeviceId, which the event is routed and built from.
+        _pauseSemaphore.Set();
     }
 
     public void SetPlaying(bool playing, TimeSpan currentTime, bool raiseEvents = true)
@@ -158,14 +159,15 @@ public class PlaybackState(IPlaybackState session, ILogger<PlaybackState> logger
             changed = raiseEvents;
         }
 
-        if (!playing)
-        {
-            _pauseSemaphore.Set();
-        }
-
         if (changed)
         {
             AudioPlayerStateChanged(AudioPlayerStateUpdateType.Playing);
+        }
+
+        // After the event: a released request-playback changes DeviceId, which the event is routed and built from.
+        if (!playing)
+        {
+            _pauseSemaphore.Set();
         }
     }
 
