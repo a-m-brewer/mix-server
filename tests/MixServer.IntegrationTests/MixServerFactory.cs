@@ -19,6 +19,14 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
 
     public MixServerFactory()
     {
+        // Program.cs adds MIX_SERVER_* environment variables after our settings, so they would win (e.g. pointing
+        // RootFolder or CacheSettings at real folders). Test processes run nothing else, so clear them, not restore.
+        foreach (var name in Environment.GetEnvironmentVariables().Keys.Cast<string>()
+                     .Where(n => n.StartsWith("MIX_SERVER_", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.SetEnvironmentVariable(name, null);
+        }
+
         RootDirectory = Directory.CreateTempSubdirectory("mix-server-integration-").FullName;
         Directory.CreateDirectory(ContentRoot);
         Directory.CreateDirectory(Path.Join(RootDirectory, "data"));
