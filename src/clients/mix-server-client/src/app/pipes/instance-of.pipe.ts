@@ -1,8 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'instanceOf',
-  standalone: true
+  name: 'instanceOf'
 })
 export class InstanceOfPipe implements PipeTransform {
   transform<T>(value: any, type: new (...args: any[]) => T): T | null {

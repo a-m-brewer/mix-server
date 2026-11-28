@@ -15,7 +15,7 @@ export class FileMetadataConverterService {
     return new FileMetadata(
       dto.mimeType,
       dto.isMedia,
-      !!dto.mediaInfo ? this.fromMediaInfoDto(dto.mediaInfo) : null,
+      dto.mediaInfo ? this.fromMediaInfoDto(dto.mediaInfo) : null,
       dto.transcodeStatus
     )
   }

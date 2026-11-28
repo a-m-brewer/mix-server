@@ -1,0 +1,5 @@
+src/app/generated-clients/
+dist/
+.angular/
+node_modules/
+package-lock.json

@@ -197,7 +197,7 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
 
     // Update ranges to account for shifted indices
     this._fetchedRanges = this._fetchedRanges.map(range => {
-      let newStart = range.start + 1;
+      const newStart = range.start + 1;
       let newEnd = range.end + 1;
 
       // Adjust for removed item if it was within this range

@@ -4,28 +4,47 @@ PROD_IMAGE := mix-server
 TEST_RUNNER := mix-server-test-runner
 DOCKERFILE_TEST := Dockerfile.test
 CLIENT_DIR := src/clients/mix-server-client
+API_PROJECT := src/api/MixServer/MixServer.csproj
+GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
+# The nswag CLI must match the NSwag.AspNetCore package the API references.
+NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap lint verify-fast test-unit test-image test-all
+.PHONY: bootstrap client-deps lint verify-fast check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
 	./scripts/bootstrap.sh
 
-# Repo guards and .NET code style (same checks as CI). dotnet format style
-# needs restored projects (dotnet restore / make bootstrap).
-lint:
+# Fails early when the Angular client's dependencies are not installed.
+client-deps:
+	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
+
+# Repo guards, .NET code style and the Angular client's ESLint (same checks as
+# CI). dotnet format style needs restored projects (dotnet restore / make
+# bootstrap).
+lint: client-deps
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
 	dotnet format style MixServer.sln --verify-no-changes --no-restore
+	npm --prefix $(CLIENT_DIR) run lint
 
 # Host-native lint, backend and Angular unit tests (no Docker).
 verify-fast: lint
-	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
 
-# Builds the backend and runs its unit tests, then runs the Angular unit tests
-# and production build, all in an isolated container.
+# Builds the API, regenerates the TypeScript API client from it with the
+# pinned nswag CLI (run through npx, nothing installed globally) and fails if
+# the result differs from the committed file. Slow, so not part of
+# verify-fast. nswag reads bin/Debug, so the build must be Debug.
+check-generated-client:
+	@test -n "$(NSWAG_VERSION)" || { echo "NSwag.AspNetCore version not found in $(API_PROJECT)" >&2; exit 1; }
+	dotnet build $(API_PROJECT) -c Debug
+	cd $(CLIENT_DIR)/nswag-configs && npx --yes nswag@$(NSWAG_VERSION) run mix-server-clients.nswag
+	@git diff --exit-code --stat -- $(GENERATED_CLIENT_DIR) || { echo "$(GENERATED_CLIENT_DIR) is out of date: regenerate it (AGENTS.md \"Regenerate API clients\") and commit the result." >&2; exit 1; }
+
+# Builds the backend and runs its unit tests, then runs the client lint,
+# Angular unit tests and production build, all in an isolated container.
 test-unit:
 	@echo "=== Building isolated backend and frontend verification image ==="
 	docker build -t $(TEST_RUNNER) -f $(DOCKERFILE_TEST) .

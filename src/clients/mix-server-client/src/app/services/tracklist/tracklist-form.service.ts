@@ -27,7 +27,7 @@ export class TracklistFormService {
 
 
   public async saveTracklist(): Promise<void> {
-    const currentTracklist = !!this._sessionRepository.currentSession?.currentNode?.metadata.mediaInfo
+    const currentTracklist = this._sessionRepository.currentSession?.currentNode?.metadata.mediaInfo
       ? this._sessionRepository.currentSession.currentNode.metadata.mediaInfo.tracklist
       : undefined;
     if (!currentTracklist) {
