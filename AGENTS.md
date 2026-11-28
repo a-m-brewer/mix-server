@@ -23,6 +23,11 @@ only imports it.
   `tests/Directory.Packages.props`. Tag tests copy committed fixtures from
   `tests/MixServer.UnitTests/Fixtures` (regenerate with `generate.sh`) into a
   temp dir and must never touch real media.
+- `tests/MixServer.IntegrationTests` — in-process API tests via
+  `MixServerFactory` (WebApplicationFactory): environment `Testing`, temp
+  content root, DB, cache and media dirs. It must never load
+  `appsettings.Local.json` or `appsettings.Development.json`, or touch real
+  media or `data/`.
 - `scripts/` — `bootstrap.sh`, `dev-setup.ps1`, `link_wwwroot.ps1`,
   `regenerate_api_clients.ps1`, `migration-add.ps1`, `migration-remove.ps1`.
 
@@ -123,8 +128,9 @@ the snapshot.
   `src/api/MixServer/appsettings.Local.json` (including into test containers).
 - Edit `src/app/generated-clients/` by hand.
 - Claim tests ran or passed without running them. Backend tests live in
-  `tests/MixServer.UnitTests`; client tests are the Angular Vitest specs
-  (`*.spec.ts`). CI (`.github/workflows/ci.yml`) runs both.
+  `tests/MixServer.UnitTests` and `tests/MixServer.IntegrationTests`; client
+  tests are the Angular Vitest specs (`*.spec.ts`). CI
+  (`.github/workflows/ci.yml`) runs both.
 - Change dependency versions, GitHub Actions, or generated clients unless the
   task requires it.
 
