@@ -52,6 +52,7 @@ export class QueuePageComponent implements OnInit, OnDestroy {
     );
 
     this._authenticationService.connected$
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(connected => {
         if (connected) {
           this.dataSource.initialize().then();
