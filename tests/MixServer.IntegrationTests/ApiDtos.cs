@@ -31,3 +31,13 @@ public sealed record NodeEvent(PathDto Path);
 public sealed record FolderSortEvent(bool Descending, string SortMode);
 
 public sealed record FolderEvent(NodeEvent Node, List<NodeEvent> Children, FolderSortEvent Sort);
+
+public sealed record NodeUpdatedEvent(NodeEvent Node, int Index, PathDto? OldPath);
+
+public sealed record NodeDeletedEvent(NodeEvent Parent, PathDto NodePath);
+
+public sealed record MediaInfoEvent(PathDto NodePath, int Bitrate, string Duration);
+
+public sealed record MediaInfoUpdatedEvent(List<MediaInfoEvent> MediaInfo);
+
+public sealed record MediaInfoRemovedEvent(List<PathDto> NodePaths);

@@ -1,0 +1,133 @@
+using System.Net.Http.Json;
+using MixServer.SignalR;
+
+namespace MixServer.IntegrationTests;
+
+/// <summary>
+/// File explorer events. Refresh is answered over HTTP and sent to the other devices; file changes in a folder the
+/// server has cached are picked up by its FileSystemWatcher (inotify, no polling) and sent to every connection, so
+/// those tests wait for the event about their file rather than asserting the exact sequence.
+/// </summary>
+public sealed class SignalRFileExplorerTests : IAsyncDisposable
+{
+    private const string NodeUpdated = nameof(ISignalRCallbackClient.FileExplorerNodeUpdated);
+    private const string NodeDeleted = nameof(ISignalRCallbackClient.FileExplorerNodeDeleted);
+    private const string MediaInfoUpdated = nameof(ISignalRCallbackClient.MediaInfoUpdated);
+    private const string MediaInfoRemoved = nameof(ISignalRCallbackClient.MediaInfoRemoved);
+
+    private readonly MixServerFactory _factory = new();
+    private readonly MediaPath _mix;
+
+    public SignalRFileExplorerTests()
+    {
+        _mix = _factory.AddMediaFile("mix.mp3");
+    }
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
+
+    private PathDto MediaFolder => new(_factory.MediaDirectory, "");
+
+    private PathDto InMedia(string fileName) => new(_factory.MediaDirectory, fileName);
+
+    [Fact]
+    public async Task refreshing_a_folder_on_a_sends_it_to_b_and_not_back_to_a()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+
+        // Act
+        await deviceA.Device.PostAsync("api/node/refresh", new { nodePath = MediaFolder }, ct);
+
+        // Assert
+        var folder = await deviceB.NextAsync<FolderEvent>(nameof(ISignalRCallbackClient.FolderRefreshed), ct);
+        folder.Node.Path.ShouldBe(MediaFolder);
+        folder.Children.Select(c => c.Path.RelativePath).ShouldContain("mix.mp3");
+        await deviceA.AssertNoEventAsync(nameof(ISignalRCallbackClient.FolderRefreshed), ct);
+    }
+
+    [Fact]
+    public async Task copying_a_file_into_a_cached_folder_sends_both_devices_the_new_node_and_its_media_info()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await LoadMediaFolderAsync(deviceA, ct);
+
+        // Act
+        await deviceA.Device.PostAsync("api/nodemanagement", new
+        {
+            sourcePath = InMedia("mix.mp3"),
+            destinationPath = InMedia("copy.mp3"),
+            move = false,
+            overwrite = false
+        }, ct);
+
+        // Assert
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated, e => e.Node.Path == InMedia("copy.mp3"), ct);
+            added.OldPath.ShouldBeNull();
+            // -1: the user has no saved sort for the folder, and the client then appends the node.
+            added.Index.ShouldBe(-1);
+            var mediaInfo = await device.WaitForAsync<MediaInfoUpdatedEvent>(MediaInfoUpdated,
+                e => e.MediaInfo.Any(m => m.NodePath == InMedia("copy.mp3")), ct);
+            mediaInfo.MediaInfo.Single(m => m.NodePath == InMedia("copy.mp3")).Bitrate.ShouldBeGreaterThan(0);
+        }
+    }
+
+    [Fact]
+    public async Task renaming_a_file_on_disk_sends_the_node_with_its_old_path_and_removes_the_old_media_info()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await LoadMediaFolderAsync(deviceA, ct);
+
+        // Act
+        File.Move(Path.Join(_factory.MediaDirectory, "mix.mp3"), Path.Join(_factory.MediaDirectory, "renamed.mp3"));
+
+        // Assert
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var renamed = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated, e => e.Node.Path == InMedia("renamed.mp3"), ct);
+            renamed.OldPath.ShouldBe(InMedia("mix.mp3"));
+            await device.WaitForAsync<MediaInfoRemovedEvent>(MediaInfoRemoved, e => e.NodePaths.Contains(InMedia("mix.mp3")), ct);
+        }
+    }
+
+    [Fact]
+    public async Task deleting_a_file_sends_both_devices_the_deletion_and_removes_its_media_info()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await LoadMediaFolderAsync(deviceA, ct);
+
+        // Act
+        var response = await deviceA.Http.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "api/nodemanagement")
+        {
+            Content = JsonContent.Create(new { nodePath = _mix })
+        }, ct);
+
+        // Assert
+        response.EnsureSuccessStatusCode();
+        foreach (var device in new[] { deviceA, deviceB })
+        {
+            var deleted = await device.WaitForAsync<NodeDeletedEvent>(NodeDeleted, e => e.NodePath == InMedia("mix.mp3"), ct);
+            deleted.Parent.Path.ShouldBe(MediaFolder);
+            await device.WaitForAsync<MediaInfoRemovedEvent>(MediaInfoRemoved, e => e.NodePaths.Contains(InMedia("mix.mp3")), ct);
+        }
+    }
+
+    /// <summary>Caches the media folder, which starts its FileSystemWatcher before the response.</summary>
+    private async Task LoadMediaFolderAsync(SignalRDevice device, CancellationToken ct)
+    {
+        (await device.Http.GetAsync($"api/node?rootPath={Uri.EscapeDataString(_factory.MediaDirectory)}&relativePath=", ct))
+            .EnsureSuccessStatusCode();
+    }
+}
