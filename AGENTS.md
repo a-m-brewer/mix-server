@@ -48,6 +48,7 @@ runs `dotnet restore MixServer.sln`. Safe to re-run. `ffmpeg` is required for th
 integration tests (the transcode test skips locally without it and fails in CI); `pwsh` is optional.
 
 ## Verify on the host
+Tiered verification, how to drive the app and evidence rules: `.claude/skills/verify-mix-server/SKILL.md` (`make verify-fast`, `make verify`, `make verify-e2e`).
 ```bash
 dotnet build MixServer.sln
 dotnet test --solution MixServer.sln   # backend unit tests (MTP, via global.json)
