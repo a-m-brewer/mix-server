@@ -37,14 +37,16 @@ public class TracklistTagService(
             var primaryTrack = cue.Tracks.First();
             var additionalTracks = cue.Tracks.Skip(1).ToList();
 
+            var occurrences = new Dictionary<string, int>();
             var customTags = (from track in cue.Tracks
+                let description = PlayersDescription(track.Name, track.Artist, occurrences)
                 let lines =
                     (from player in track.Players
                         let urls = string.Join(",", player.Urls.Select(EncodeUrl))
                         where urls.Length > 0
                         select $"{player.Type};{urls}").ToArray()
                 where lines.Length > 0
-                select new CustomTag(PlayersDescription(track.Name, track.Artist), lines)).ToList();
+                select new CustomTag(description, lines)).ToList();
 
             tagBuilder.AddChapter(
                 $"{IdPrefix}{cue.Cue}",
@@ -78,6 +80,7 @@ public class TracklistTagService(
                 Cue = startTime,
                 Tracks = []
             };
+            var occurrences = new Dictionary<string, int>();
             
             for (var i = 0; i < titles.Count; i++)
             {
@@ -94,7 +97,7 @@ public class TracklistTagService(
                 {
                     Name = title,
                     Artist = artist,
-                    Players = ReadPlayers(chapter.CustomTags, PlayersDescription(title, artist))
+                    Players = ReadPlayers(chapter.CustomTags, PlayersDescription(title, artist, occurrences))
                 };
                 
                 cue.Tracks.Add(track);
@@ -109,9 +112,15 @@ public class TracklistTagService(
         };
     }
 
-    // Matched by exact equality rather than parsed, so a ";" in a name or artist cannot break it.
-    private static string PlayersDescription(string trackName, string artist) =>
-        $"{Chapter.SanitiseTitle(trackName)};{artist};Players";
+    // Matched by exact equality rather than parsed, so a ";" in a name or artist cannot break it. The first track
+    // with a description in a cue keeps the original format; later duplicates get ";{n}" (n = 2, 3, ...) so each
+    // keeps its own players. That ends in a digit, so it never equals a first occurrence's ";Players".
+    private static string PlayersDescription(string trackName, string artist, Dictionary<string, int> occurrences)
+    {
+        var description = $"{Chapter.SanitiseTitle(trackName)};{artist};Players";
+        var occurrence = occurrences[description] = occurrences.GetValueOrDefault(description) + 1;
+        return occurrence == 1 ? description : $"{description};{occurrence}";
+    }
 
     // URLs are joined with ",", so a "," inside a URL is stored as "%2C". Only "," is encoded (not "%"), so URLs
     // written before this encoding read exactly as before unless they contained a literal "%2C".

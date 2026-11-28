@@ -492,6 +492,11 @@ public sealed class TracklistTagServiceTests
         tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Same", "Artist"), ("Same", "Artist")]);
         Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/first")]);
         Players(tracks[1]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/second")]);
+
+        // The first occurrence keeps the format older versions of mix-server read.
+        using var reader = _factory.CreateReadOnly(fixture.Path);
+        reader.Chapters.ShouldHaveSingleItem().CustomTags.Select(t => t.description)
+            .ShouldBe(["Same;Artist;Players", "Same;Artist;Players;2"]);
     }
 
     [Theory]
