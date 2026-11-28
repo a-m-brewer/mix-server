@@ -44,7 +44,7 @@ public class TracklistTagService(
                         where urls.Length > 0
                         select $"{player.Type};{urls}").ToArray()
                 where lines.Length > 0
-                select new CustomTag($"{Chapter.SanitiseTitle(track.Name)};{track.Artist};Players", lines)).ToList();
+                select new CustomTag(PlayersDescription(track.Name, track.Artist), lines)).ToList();
 
             tagBuilder.AddChapter(
                 $"{IdPrefix}{cue.Cue}",
@@ -73,49 +73,6 @@ public class TracklistTagService(
             titles.AddRange(chapter.SubTitles);
             var artists = chapter.Artists;
             
-            var players = new List<(string trackName, string trackArtist, ImportPlayerDto player)>();
-            foreach (var tag in chapter.CustomTags)
-            {
-                var descriptionSplit = tag.description.Split(";");
-                if (descriptionSplit.Length != 3)
-                {
-                    logger.LogWarning("Skipping custom player tag with unexpected description format (invalid split length): {Description}", tag.description);
-                    continue;
-                }
-                
-                var trackName = descriptionSplit[0];
-                var trackArtist = descriptionSplit[1];
-                
-                foreach (var tagValue in tag.values)
-                {
-                    var playerTypeSplit = tagValue.Split(";");
-                        
-                    if (playerTypeSplit.Length != 2)
-                    {
-                        logger.LogWarning("Skipping custom player tag with unexpected value format (invalid split length): {Value}", tagValue);
-                        continue;
-                    }
-                        
-                    var playerType = playerTypeSplit[0];
-                        
-                    if (!Enum.TryParse<TracklistPlayerType>(playerType, true, out var playerTypeEnum))
-                    {
-                        logger.LogWarning("Skipping custom player tag with unexpected player type: {PlayerType}", playerType);
-                        continue;
-                    }
-                        
-                    var urls = playerTypeSplit[1].Split(",").ToList();
-
-                    var player = new ImportPlayerDto
-                    {
-                        Type = playerTypeEnum,
-                        Urls = urls
-                    };
-                        
-                    players.Add((trackName, trackArtist, player));
-                }
-            }
-
             var cue = new ImportCueDto
             {
                 Cue = startTime,
@@ -137,10 +94,7 @@ public class TracklistTagService(
                 {
                     Name = title,
                     Artist = artist,
-                    Players = players
-                        .Where(w => w.trackName == title && w.trackArtist == artist)
-                        .Select(s => s.player)
-                        .ToList()
+                    Players = ReadPlayers(chapter.CustomTags, PlayersDescription(title, artist))
                 };
                 
                 cue.Tracks.Add(track);
@@ -153,5 +107,40 @@ public class TracklistTagService(
         {
             Cues = cues
         };
+    }
+
+    // Matched by exact equality rather than parsed, so a ";" in a name or artist cannot break it.
+    private static string PlayersDescription(string trackName, string artist) =>
+        $"{Chapter.SanitiseTitle(trackName)};{artist};Players";
+
+    private List<ImportPlayerDto> ReadPlayers(IEnumerable<CustomTag> customTags, string description)
+    {
+        var players = new List<ImportPlayerDto>();
+        foreach (var tagValue in customTags.Where(t => t.description == description).SelectMany(t => t.values))
+        {
+            // Only the first ";" separates the player type, so a ";" inside a URL survives.
+            var separatorIndex = tagValue.IndexOf(';');
+            if (separatorIndex < 0)
+            {
+                logger.LogWarning("Skipping custom player tag with unexpected value format (no separator): {Value}", tagValue);
+                continue;
+            }
+
+            var playerType = tagValue[..separatorIndex];
+
+            if (!Enum.TryParse<TracklistPlayerType>(playerType, true, out var playerTypeEnum))
+            {
+                logger.LogWarning("Skipping custom player tag with unexpected player type: {PlayerType}", playerType);
+                continue;
+            }
+
+            players.Add(new ImportPlayerDto
+            {
+                Type = playerTypeEnum,
+                Urls = tagValue[(separatorIndex + 1)..].Split(",").ToList()
+            });
+        }
+
+        return players;
     }
 }
