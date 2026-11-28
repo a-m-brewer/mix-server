@@ -42,6 +42,7 @@
       @if (!allContextMenuButtonsDisabled) {
         <button mat-icon-button
           class="node-list-item-action-list-context-menu"
+          aria-label="More actions"
           [disabled]="loadingStatus.loading || editing || allContextMenuButtonsDisabled"
           [matMenuTriggerFor]="contextMenu">
           <mat-icon>

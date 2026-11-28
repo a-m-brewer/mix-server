@@ -15,8 +15,31 @@ export async function submitLogin(page: Page, loginPassword: string): Promise<vo
 
 /** Logs in through the UI. Each browser context is a separate device (the server assigns it a device id). */
 export async function login(page: Page): Promise<void> {
+  await trackAudio(page);
   await submitLogin(page, password);
   await expect(page).toHaveURL(/\/files/);
+}
+
+/**
+ * Test-only instrumentation (no app change): the player's audio element is never attached to the DOM, so remember
+ * the element the app last called play() on.
+ */
+export async function trackAudio(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      (window as unknown as {e2eAudio: HTMLMediaElement}).e2eAudio = this;
+      return play.call(this);
+    };
+  });
+}
+
+/** The app's audio element state, or null if it never called play(). */
+export function audioState(page: Page): Promise<{paused: boolean, currentTime: number} | null> {
+  return page.evaluate(() => {
+    const audio = (window as unknown as {e2eAudio?: HTMLMediaElement}).e2eAudio;
+    return audio ? {paused: audio.paused, currentTime: audio.currentTime} : null;
+  });
 }
 
 /** A new browser context (so a new device), logged in. */
@@ -55,10 +78,27 @@ export const player = (page: Page) => ({
   },
 });
 
-/** Asserts the page's device is playing: pause button shown and the position advancing. */
+/** Asserts this device is playing: pause button shown, its audio element playing and the shown position advancing. */
 export async function expectPlaying(page: Page): Promise<void> {
   const p = player(page);
   await expect(p.pause).toBeVisible();
-  const start = await p.currentTime();
-  await expect.poll(p.currentTime).toBeGreaterThan(start);
+  await expect.poll(async () => (await audioState(page))?.paused).toBe(false);
+  const audioStart = (await audioState(page))!.currentTime;
+  await expect.poll(async () => (await audioState(page))!.currentTime).toBeGreaterThan(audioStart);
+  const shownStart = await p.currentTime();
+  await expect.poll(p.currentTime).toBeGreaterThan(shownStart);
+}
+
+/** Asserts this device's audio element is not playing (paused, or never started). */
+export async function expectAudioPaused(page: Page): Promise<void> {
+  await expect.poll(async () => (await audioState(page))?.paused ?? true).toBe(true);
+}
+
+export async function addToQueue(page: Page, file: string): Promise<void> {
+  await fileRow(page, file).getByRole('button', {name: 'More actions'}).click();
+  await page.getByRole('menuitem', {name: 'Add to Queue'}).click();
+}
+
+export async function navigateTo(page: Page, label: 'Files' | 'Queue' | 'History'): Promise<void> {
+  await page.locator('app-nav-bar').getByRole('button', {name: new RegExp(`${label}$`)}).click();
 }

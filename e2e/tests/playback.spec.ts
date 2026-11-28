@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {expectPlaying, login, playFile, player} from './helpers';
+import {expectAudioPaused, expectPlaying, login, playFile, player} from './helpers';
 
 test('playing a file plays it and pause stops it', async ({page}) => {
   // Arrange
@@ -19,4 +19,5 @@ test('playing a file plays it and pause stops it', async ({page}) => {
   // Assert
   await expect(p.play).toBeVisible();
   await expect(p.pause).toBeHidden();
+  await expectAudioPaused(page);
 });
