@@ -158,6 +158,8 @@ GetMock<IQueueService>()
 ```
 
 #### Unit Test Structure
+Conventions for when backend tests are added; `MixServer.sln` has no backend test projects yet.
+
 - **Naming**: `MethodName_Scenario_Expectation`
 - **Required sections** with comments: `// Arrange`, `// Act`, `// Assert`
 
@@ -379,16 +381,12 @@ mix-server/
 │   │   │   ├── Settings/                      # Configuration models
 │   │   │   └── Utilities/                     # Domain helpers
 │   │   │
-│   │   ├── MixServer.Infrastructure/           # Infrastructure layer
-│   │   │   ├── Data/                          # EF DbContext
-│   │   │   ├── Repositories/                  # Data access
-│   │   │   ├── Services/                      # External services
-│   │   │   ├── Migrations/                    # EF migrations
-│   │   │   └── DependencyInjection.cs         # Service registration
-│   │   │
-│   │   └── MixServer.Application.Tests/        # Backend unit tests
-│   │       └── [Feature]/
-│   │           └── [TestClass]Tests.cs
+│   │   └── MixServer.Infrastructure/           # Infrastructure layer (no backend test projects yet)
+│   │       ├── Data/                          # EF DbContext
+│   │       ├── Repositories/                  # Data access
+│   │       ├── Services/                      # External services
+│   │       ├── Migrations/                    # EF migrations
+│   │       └── DependencyInjection.cs         # Service registration
 │   │
 │   └── clients/
 │       └── mix-server-client/                  # Angular frontend
@@ -474,7 +472,7 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
    - Create validator extending `AbstractValidator<T>`
    - Create DTOs in `Dtos/` folder
    - Add controller endpoint in `MixServer/Controllers/`
-   - Write unit tests in `MixServer.Application.Tests/`
+   - Verify with `dotnet build MixServer.sln` or `make test-unit` (there are no backend test projects yet)
 
 3. **Regenerate API clients**
    ```bash
@@ -485,7 +483,7 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
    - Create/update Angular service using generated client
    - Create/update component with dependency injection
    - Update templates with new control flow syntax (`@if`, `@for`)
-   - Write component tests
+   - Add or update Vitest `*.spec.ts` tests where relevant
 
 5. **Test locally**
    ```bash
@@ -545,29 +543,46 @@ appsettings.json → appsettings.{Environment}.json → appsettings.Local.json
 - Mock services and API clients with `vi.fn()`
 - Structure: Arrange, Act, Assert
 
+Excerpt from `src/app/services/repositories/history-repository.service.spec.ts`:
+
 ```typescript
 import { beforeEach, describe, expect, it, type MockedObject, vi } from "vitest";
+import { GetUsersSessionsResponse, PlaybackSessionDto } from '../../generated-clients/mix-server-clients';
+import { PlaybackSessionConverterService } from '../converters/playback-session-converter.service';
+import { ApiResult, SessionApiService } from '../api.service';
+import { HistoryRepositoryService } from './history-repository.service';
+import { PlaybackSession } from './models/playback-session';
 
 describe('HistoryRepositoryService', () => {
-    let sessionClient: MockedObject<SessionApiService>;
+    let playbackSessionConverter: MockedObject<PlaybackSessionConverterService>;
     let service: HistoryRepositoryService;
+    let sessionClient: MockedObject<SessionApiService>;
 
     beforeEach(() => {
+        playbackSessionConverter = {
+            fromDto: vi.fn().mockName("PlaybackSessionConverterService.fromDto")
+        } as MockedObject<PlaybackSessionConverterService>;
         sessionClient = {
             request: vi.fn().mockName("SessionApiService.request")
         } as MockedObject<SessionApiService>;
+
         service = new HistoryRepositoryService(playbackSessionConverter, sessionClient);
     });
 
     it('fetchRange_HistoryReturned_ConvertsSessions', async () => {
         // Arrange
-        sessionClient.request.mockResolvedValue(new ApiResult(undefined, response));
+        const dto = new PlaybackSessionDto();
+        const session = { id: 'session-1' } as PlaybackSession;
+
+        sessionClient.request.mockResolvedValue(new ApiResult(undefined, new GetUsersSessionsResponse({ sessions: [dto] })));
+        playbackSessionConverter.fromDto.mockReturnValue(session);
 
         // Act
         const result = await service.fetchRange(0, 25);
 
         // Assert
-        expect(sessionClient.request).toHaveBeenCalledTimes(1);
+        expect(result).toEqual([session]);
+        expect(playbackSessionConverter.fromDto).toHaveBeenCalledWith(dto);
     });
 });
 ```
