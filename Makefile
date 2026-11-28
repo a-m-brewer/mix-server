@@ -9,7 +9,7 @@ GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
 # The nswag CLI must match the NSwag.AspNetCore package the API references.
 NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint verify-fast verify-e2e check-generated-client test-unit test-image test-all
+.PHONY: bootstrap client-deps lint check-warnings verify-fast verify-e2e check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -25,8 +25,19 @@ client-deps:
 lint: client-deps
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
+	./scripts/check-virtual-for-trackby.sh
+	./scripts/check-virtual-for-trackby.test.sh
+	./scripts/check-e2e.sh
+	./scripts/check-e2e.test.sh
+	./scripts/check-build-warnings.test.sh
 	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
+
+# Clean Release build of the solution; fails when the build fails or unless the
+# warning count equals EXPECTED_WARNINGS in scripts/check-build-warnings.sh (CI
+# checks its own build output the same way). A full rebuild, so not in lint.
+check-warnings:
+	dotnet build MixServer.sln -c Release --no-incremental -tl:off 2>&1 | ./scripts/check-build-warnings.sh
 
 # Host-native lint, backend and Angular unit tests (no Docker).
 verify-fast: lint

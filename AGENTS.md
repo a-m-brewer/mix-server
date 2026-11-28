@@ -56,11 +56,17 @@ npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
 npm run lint                # ESLint (eslint.config.mjs)
 ```
-`make lint` runs `scripts/check-tracked-files.sh` (fails if git tracks
-`data/`, databases, `appsettings.Local.json` or mp3s outside
-`tests/**/Fixtures/`; tested by `scripts/check-tracked-files.test.sh`),
-`dotnet format MixServer.sln --verify-no-changes --no-restore` and the
-client's `npm run lint` (it needs client `node_modules`). CI runs all three.
+`make lint` runs the guard scripts in `scripts/`, each with a `.test.sh`
+self-test: `check-tracked-files.sh` (fails if git tracks `data/`, databases,
+`appsettings.Local.json` or mp3s outside `tests/**/Fixtures/`),
+`check-virtual-for-trackby.sh` (every `cdkVirtualFor` has a `trackBy`) and
+`check-e2e.sh` (Playwright image tag equals `@playwright/test`, no
+`waitForTimeout` in `e2e/tests`); then `dotnet format MixServer.sln
+--verify-no-changes --no-restore` and the client's `npm run lint` (it needs
+client `node_modules`). CI runs all of them. `make check-warnings` (a clean
+Release build, so not in `lint`) fails unless the build warning count equals
+`EXPECTED_WARNINGS` in `scripts/check-build-warnings.sh`; lower it when you fix
+a warning. CI checks its `Build` step the same way.
 `make verify-fast` runs `make lint`, then the backend and Angular unit tests on
 the host.
 
@@ -87,8 +93,8 @@ Source is baked into the images; `.dockerignore` excludes `data/`,
 
 ## Browser e2e (Playwright, Docker only)
 `make verify-e2e` builds the production image and the Playwright runner
-(`e2e/Dockerfile`, `mcr.microsoft.com/playwright` tag pinned to the exact
-`@playwright/test` version in `e2e/package.json`; bump both together), starts
+(`e2e/Dockerfile`; bump its `mcr.microsoft.com/playwright` tag together with
+`@playwright/test` in `e2e/package.json`), starts
 them on a private network with `e2e/docker-compose.yml`, runs the specs in
 `e2e/tests/` and always runs `docker compose down --volumes`. Failure traces,
 screenshots, the HTML report and `mix-server.log` land in `e2e/output/`
@@ -104,8 +110,8 @@ it as the non-required `e2e` job and uploads `e2e/output/` on failure.
 - One server and one user per run, specs run serially (`workers: 1`) and share
   playback state: start each spec from its own login and its own play/queue
   action, never from what an earlier spec left behind.
-- Wait on observable state (`expect(...)`, `expect.poll`), never
-  `waitForTimeout`; no retries are configured, so fix a flake at its root.
+- Wait on observable state (`expect(...)`, `expect.poll`), never a timeout;
+  no retries are configured, so fix a flake at its root.
 - Prefer roles and accessible names; add an `aria-label` to an unlabelled
   control rather than a `data-testid`. Each browser context is a separate
   device (`newDevice`). The player's audio element is detached, so use
@@ -198,13 +204,15 @@ the snapshot.
   controllers in `MixServer.Controllers` take only `IHandler`
   implementations, never touch Infrastructure, and have
   `[Route("api/[controller]")]` and `[ApiController]` (except
-  `StreamController`); types in `*.Dtos` namespaces and
+  `StreamController`), and every action takes a `CancellationToken`;
+  `HandleAsync` of handlers that take a request starts with
+  `await validator.ValidateAndThrowAsync(request, cancellationToken);`
+  (FluentValidation; `HandlerTests` allow-lists today's exceptions and the
+  list may only shrink); types in `*.Dtos` namespaces and
   `MixServer.SignalR.Events` end with `Dto`; `[Fact]`/`[Theory]` names in
   both test projects are lower snake_case.
 - Controller actions add `[ProducesResponseType]` attributes and call one
-  handler's `HandleAsync` with a `CancellationToken`.
-- Handlers validate first with FluentValidation
-  (`await validator.ValidateAndThrowAsync(request, cancellationToken)`).
+  handler's `HandleAsync`, passing the `CancellationToken`.
 - `Async` suffix on async methods (not enforced; controller actions and
   SignalR hub methods have no suffix).
 - Tests use `// Arrange`, `// Act`, `// Assert` comments.

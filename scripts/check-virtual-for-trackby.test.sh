@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Tests scripts/check-virtual-for-trackby.sh against throwaway template trees
+# in a temp dir. Never touches this repository's templates.
+
+set -euo pipefail
+
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-virtual-for-trackby.sh"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+APP=src/clients/mix-server-client/src/app
+HISTORY=$APP/history-page/history-page.component.html
+QUEUE=$APP/queue-page/queue-page.component.html
+UNTRACKED='<ng-container *cdkVirtualFor="let x of dataSource; let last = last"></ng-container>'
+TRACKED='<ng-container *cdkVirtualFor="let x of dataSource; trackBy: trackByKey"></ng-container>'
+
+failures=0
+
+# new_tree <name> <file> <content> [<file> <content>]...: prints the tree root.
+# The allow-listed templates get a violation unless given.
+new_tree() {
+    local root="$WORK/$1"
+    shift
+    mkdir -p "$root/$(dirname "$HISTORY")" "$root/$(dirname "$QUEUE")"
+    echo "$UNTRACKED" > "$root/$HISTORY"
+    echo "$UNTRACKED" > "$root/$QUEUE"
+    while (($# > 0)); do
+        mkdir -p "$root/$(dirname "$1")"
+        printf '%s\n' "$2" > "$root/$1"
+        shift 2
+    done
+    echo "$root"
+}
+
+# expect <exit code> <root> <text that must be in the output>...
+expect() {
+    local want=$1 root=$2 got=0 output text
+    shift 2
+    output="$("$SCRIPT" "$root" 2>&1)" || got=$?
+    if [[ "$got" != "$want" ]]; then
+        echo "FAIL $(basename "$root"): exit $got, want $want"
+        echo "$output"
+        failures=$((failures + 1))
+        return
+    fi
+    for text in "$@"; do
+        if ! grep -qF -- "$text" <<<"$output"; then
+            echo "FAIL $(basename "$root"): '$text' not in output"
+            echo "$output"
+            failures=$((failures + 1))
+            return
+        fi
+    done
+    echo "ok   $(basename "$root"): exit $got"
+}
+
+expect 0 "$(new_tree baseline)"
+expect 0 "$(new_tree tracked "$APP/a.html" "$TRACKED")"
+expect 0 "$(new_tree tracked-input "$APP/a.html" \
+    '<ng-template cdkVirtualFor [cdkVirtualForOf]="items" [cdkVirtualForTrackBy]="trackById"></ng-template>')"
+expect 0 "$(new_tree tracked-multiline "$APP/a.html" $'<div>\n  <ng-container\n    *cdkVirtualFor="let x of dataSource;\n      trackBy: trackByKey;\n      let last = last">\n  </ng-container>\n</div>')"
+expect 0 "$(new_tree no-virtual-for "$APP/a.html" '<div *ngFor="let x of xs"></div>')"
+expect 1 "$(new_tree untracked "$APP/a.html" "$UNTRACKED")" "  $APP/a.html:1"
+expect 1 "$(new_tree untracked-multiline "$APP/a.html" $'<div>\n  <p>ok</p>\n  <ng-container\n    *cdkVirtualFor="let x of dataSource;\n      let last = last">\n  </ng-container>\n</div>')" "  $APP/a.html:3"
+expect 1 "$(new_tree untracked-second "$APP/a.html" $'<div>\n'"$TRACKED"$'\n</div>\n'"$UNTRACKED")" "  $APP/a.html:4"
+expect 1 "$(new_tree untracked-input "$APP/a.html" \
+    '<ng-template cdkVirtualFor [cdkVirtualForOf]="items"></ng-template>')" "  $APP/a.html:1"
+expect 1 "$(new_tree allow-listed-fixed "$QUEUE" "$TRACKED")" "remove them from ALLOWED" "  $QUEUE"
+
+if ((failures > 0)); then
+    echo "check-virtual-for-trackby.test: $failures failure(s)"
+    exit 1
+fi
+echo "check-virtual-for-trackby.test: all passed"
