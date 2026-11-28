@@ -18,3 +18,10 @@ public sealed record CurrentSessionUpdatedDto(SessionDto? Session, QueueDto Queu
 public sealed record SyncResponse(bool UseClientState, SessionDto? Session);
 
 public sealed record HistoryResponse(List<SessionDto> Sessions);
+
+// SignalR event payloads (ISignalRCallbackClient) as the client reads them.
+public sealed record SessionUpdatedEvent(SessionDto? CurrentPlaybackSession);
+
+public sealed record PlaybackStateEvent(Guid? DeviceId, bool Playing, double CurrentTime, string UpdateType, bool? UseDeviceCurrentTime);
+
+public sealed record DeviceStateEvent(Guid DeviceId, bool Online, bool InteractedWith);
