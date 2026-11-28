@@ -7,7 +7,7 @@ export class AudioPlayerStateModel {
   }
 
   public get isDefault(): boolean {
-    return !this.playing && !this.queueItemId;
+    return !this.playing && !this.queueItemId && !this.node;
   }
 
   public static copy(value: AudioPlayerStateModel): AudioPlayerStateModel {

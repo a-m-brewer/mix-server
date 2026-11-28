@@ -201,3 +201,6 @@ TypeScript `strict` and Angular `strictTemplates` are on. Not checked:
   `src/app/services/repositories/history-repository.service.spec.ts`, and
   `src/app/history-page/history-page.component.spec.ts` for a TestBed
   component spec with mocked services that checks unsubscription on destroy.
+- Shared spec-only fakes live in `src/app/testing/` (`FakeHubConnection`,
+  `FakeAudioElement`, `createJwt`); `tsconfig.spec.json` includes them and
+  the app build never imports them.
