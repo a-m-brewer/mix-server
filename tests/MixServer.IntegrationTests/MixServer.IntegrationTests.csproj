@@ -11,6 +11,8 @@
     <ItemGroup>
         <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
         <Content Include="wwwroot\index.html" CopyToOutputDirectory="PreserveNewest" />
+        <!-- Reuse the unit tests' tiny generated mp3 fixtures (see their generate.sh); never real media. -->
+        <None Include="..\MixServer.UnitTests\Fixtures\*.mp3" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <!-- The web project reference copies its per-developer settings into our output; never keep them. -->
