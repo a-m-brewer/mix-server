@@ -354,6 +354,48 @@ public sealed class TracklistTagServiceTests
     }
 
     [Fact]
+    public void a_file_with_chapters_written_as_id3v2_3_by_the_old_code_reads_and_re_saves_without_loss()
+    {
+        // Arrange: frames as the old code wrote them, rendered as ID3v2.3 (TagLib's default version).
+        using var fixture = new TempFixture(Tagged);
+        using (var file = TagLib.File.Create(fixture.Path))
+        {
+            var tag = (TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2);
+            tag.Year = 2001;
+            tag.Comment = "Fixture Comment";
+            var chapter = new TagLib.Id3v2.ChapterFrame("ms-ch-00:00:10", "Track A-B");
+            chapter.SubFrames.Add(new TagLib.Id3v2.TextInformationFrame((TagLib.ByteVector)"TIT3") { Text = ["Second Track"] });
+            chapter.SubFrames.Add(new TagLib.Id3v2.TextInformationFrame((TagLib.ByteVector)"TPE1") { Text = ["First Artist", "Second Artist"] });
+            chapter.SubFrames.Add(new TagLib.Id3v2.UserTextInformationFrame("Track A-B;First Artist;Players") { Text = ["Beatport;https://example.com/a"] });
+            tag.AddFrame(chapter);
+            file.Save();
+            tag.Version.ShouldBe((byte)3);
+        }
+
+        var expectedTracks = new[] { ("Track A-B", "First Artist"), ("Second Track", "Second Artist") };
+        var legacy = ReadTracklist(fixture.Path);
+        var legacyTracks = legacy.Cues.ShouldHaveSingleItem().Tracks;
+        legacyTracks.Select(t => (t.Name, t.Artist)).ShouldBe(expectedTracks);
+        Players(legacyTracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+
+        // Act
+        _service.SaveTags(fixture.Path, legacy);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe(expectedTracks);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+        Players(tracks[1]).ShouldBeEmpty();
+
+        using var after = TagLib.File.Create(fixture.Path);
+        ((TagLib.Id3v2.Tag)after.GetTag(TagLib.TagTypes.Id3v2)).Version.ShouldBe((byte)4);
+        after.Tag.Title.ShouldBe("Fixture Title");
+        after.Tag.FirstPerformer.ShouldBe("Fixture Artist");
+        after.Tag.Year.ShouldBe(2001u);
+        after.Tag.Comment.ShouldBe("Fixture Comment");
+    }
+
+    [Fact]
     public void get_tracklist_ignores_chapters_whose_id_has_no_valid_timestamp()
     {
         // Arrange

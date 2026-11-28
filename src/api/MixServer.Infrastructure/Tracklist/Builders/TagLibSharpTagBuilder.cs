@@ -100,6 +100,13 @@ public class TagLibSharpTagBuilder : ITagBuilder
 
     public void Save()
     {
+        if (_id3Tag is not null)
+        {
+            // ID3v2.3 joins multiple values with "/", so an artist like "AC/DC" would be split on read-back.
+            // ID3v2.4 separates multiple values with a null character instead.
+            _id3Tag.Version = 4;
+        }
+
         _file.Save();
     }
 
