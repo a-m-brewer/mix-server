@@ -62,6 +62,17 @@ describe('AudioPlayerStateService', () => {
     expect(service.state.node).toBeUndefined();
   });
 
+  it('clear_PausedFileOutsideQueue_ClearsNode', () => {
+    // Arrange
+    service.node = node('a');
+
+    // Act
+    service.clear();
+
+    // Assert
+    expect(service.state.node).toBeUndefined();
+  });
+
   it('clear_AlreadyDefault_DoesNotEmit', () => {
     // Act
     service.clear();

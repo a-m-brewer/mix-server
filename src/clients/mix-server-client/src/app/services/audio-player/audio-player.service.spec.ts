@@ -445,6 +445,20 @@ describe('AudioPlayerService', () => {
     expect(repository.updatePlaybackState).not.toHaveBeenCalled();
   });
 
+  it('currentSession_Cleared_ResetsAudioAndPlayerState', async () => {
+    // Arrange
+    createService();
+    await setSession(createSession(otherDevice, 30));
+
+    // Act
+    await setSession(null);
+
+    // Assert
+    expect(audio.src).toBe('');
+    expect(audio.load).toHaveBeenCalled();
+    expect(audioPlayerState.state.node).toBeUndefined();
+  });
+
   it('ended_MarksSessionEnded', () => {
     // Arrange
     createService();
