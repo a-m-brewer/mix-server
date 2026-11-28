@@ -1,5 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MixServer.Domain.Exceptions;
@@ -124,6 +126,16 @@ public class IdentityUserAuthenticationService(
         var (username, claims) = await jwtService.GetUsernameAndClaimsFromTokenAsync(request.AccessToken);
 
         var user = await GetUserOrThrowAsync(username);
+
+        // Only the refresh token last issued to this user's device may be exchanged (it rotates on every refresh).
+        var credential = await userCredentialRepository.SingleOrDefaultAsync(user.Id, request.DeviceId, cancellationToken);
+
+        if (credential == null || !CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(credential.RefreshToken),
+                Encoding.UTF8.GetBytes(request.RefreshToken)))
+        {
+            throw new UnauthorizedRequestException();
+        }
 
         var device = await deviceService.SingleOrDefaultAsync(request.DeviceId, cancellationToken);
 

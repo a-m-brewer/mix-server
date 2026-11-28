@@ -25,6 +25,7 @@ export class AuthenticationService {
   private _jwtTokenBehaviour$ = new BehaviorSubject<JwtToken | null>(null);
 
   private _refreshScheduleTimeout: number = 0;
+  private _tokenRefresh: Promise<ServerConnectionStateEvent> | null = null;
   private _accessTokenKey: string = 'accessToken';
   private _refreshTokenKey: string = 'refreshToken';
   private _deviceIdKey: string = 'deviceId';
@@ -238,7 +239,14 @@ export class AuthenticationService {
     return status;
   }
 
-  private async performTokenRefresh(): Promise<ServerConnectionStateEvent> {
+  // One refresh in flight at a time, shared by every caller: the server rotates the refresh token, so a second
+  // concurrent refresh with the same token would be rejected.
+  private performTokenRefresh(): Promise<ServerConnectionStateEvent> {
+    this._tokenRefresh ??= this.requestTokenRefresh().finally(() => this._tokenRefresh = null);
+    return this._tokenRefresh;
+  }
+
+  private async requestTokenRefresh(): Promise<ServerConnectionStateEvent> {
     const accessToken = this.accessToken;
     const refreshToken = this.refreshToken;
     const deviceId = this.deviceId;
@@ -254,6 +262,13 @@ export class AuthenticationService {
      })), undefined, {
         triggerLoading: false
       });
+
+    // Another tab of this device refreshed first, so the server already rotated the token this request sent:
+    // use the pair that tab stored instead of logging out.
+    if ((result.err instanceof ApiException || result.err instanceof ProblemDetails) && result.err.status === 401 &&
+      this.refreshToken && this.refreshToken !== refreshToken && this.accessToken) {
+      return new ServerConnectionStateEvent(ServerConnectionState.Connected, 'Token Refreshed by Another Tab');
+    }
 
     const refreshResponse = result.result ?? this.handleAuthError(result.err);
 

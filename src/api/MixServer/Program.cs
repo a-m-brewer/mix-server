@@ -25,12 +25,14 @@ using MixServer.Domain.FileExplorer.Settings;
 using MixServer.Domain.Settings;
 using MixServer.Domain.Streams.Models;
 using MixServer.Domain.Users.Enums;
+using MixServer.Domain.Users.Repositories;
 using MixServer.Domain.Users.Services;
 using MixServer.Infrastructure;
 using MixServer.Infrastructure.EF;
 using MixServer.Infrastructure.EF.Entities;
 using MixServer.Infrastructure.Extensions;
 using MixServer.Infrastructure.Server.Settings;
+using MixServer.Infrastructure.Users.Constants;
 using MixServer.Infrastructure.Users.Services;
 using MixServer.Infrastructure.Users.Settings;
 using MixServer.NSwag;
@@ -266,6 +268,19 @@ builder.Services
                 }
 
                 return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                // A deleted device's token is still signed and unexpired: reject it (one primary-key lookup, like
+                // the fallback policy's user lookup). This covers the SignalR hub too.
+                var deviceIdClaim = context.Principal?.FindFirst(CustomClaimTypes.DeviceId)?.Value;
+                var deviceRepository = context.HttpContext.RequestServices.GetRequiredService<IDeviceRepository>();
+
+                if (!Guid.TryParse(deviceIdClaim, out var deviceId) ||
+                    !await deviceRepository.ExistsAsync(deviceId, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("Device no longer exists");
+                }
             }
         };
     });
