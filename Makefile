@@ -19,13 +19,13 @@ bootstrap:
 client-deps:
 	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
 
-# Repo guards, .NET code style and the Angular client's ESLint (same checks as
-# CI). dotnet format style needs restored projects (dotnet restore / make
-# bootstrap).
+# Repo guards, .NET formatting (whitespace, code style and analyzers) and the
+# Angular client's ESLint (same checks as CI). dotnet format needs restored
+# projects (dotnet restore / make bootstrap).
 lint: client-deps
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
-	dotnet format style MixServer.sln --verify-no-changes --no-restore
+	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
 
 # Host-native lint, backend and Angular unit tests (no Docker).

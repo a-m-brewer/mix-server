@@ -56,7 +56,7 @@ npm run lint                # ESLint (eslint.config.mjs)
 `make lint` runs `scripts/check-tracked-files.sh` (fails if git tracks
 `data/`, databases, `appsettings.Local.json` or mp3s outside
 `tests/**/Fixtures/`; tested by `scripts/check-tracked-files.test.sh`),
-`dotnet format style MixServer.sln --verify-no-changes --no-restore` and the
+`dotnet format MixServer.sln --verify-no-changes --no-restore` and the
 client's `npm run lint` (it needs client `node_modules`). CI runs all three.
 `make verify-fast` runs `make lint`, then the backend and Angular unit tests on
 the host.
@@ -155,8 +155,10 @@ the snapshot.
 - Style and naming are enforced by the root `.editorconfig` as build errors
   (`dotnet build`, `make lint`): file-scoped namespaces, `var`, I-prefixed
   interfaces, `_camelCase` private fields, PascalCase types, methods and
-  constants. `tests/.editorconfig` relaxes method naming for tests. Whitespace
-  is not checked: use four spaces and match the file.
+  constants. `tests/.editorconfig` relaxes method naming for tests.
+  Whitespace, final newline, trailing whitespace and charset (UTF-8, no BOM)
+  are checked by `dotnet format` in CI and `make lint`; `dotnet format
+  MixServer.sln` fixes them.
 - Dependencies come in through primary constructors, for example
   `public class AddToQueueCommandHandler(IFileService fileService, ...)
   : ICommandHandler<AddToQueueCommand, QueueSnapshotDto>`.
@@ -170,6 +172,7 @@ the snapshot.
   enforced; controller actions and SignalR hub methods have no suffix).
 - Tests are snake_case sentences, e.g. `removing_the_current_item_returns_400`,
   with `// Arrange`, `// Act`, `// Assert` comments.
+- Reformat commits are listed in `.git-blame-ignore-revs`; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Angular conventions
 `npm run lint` (in `make lint` and CI) enforces built-in control flow, `app`
