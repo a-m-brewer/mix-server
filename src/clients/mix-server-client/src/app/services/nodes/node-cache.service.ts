@@ -59,7 +59,7 @@ export class NodeCacheService {
 
         const nextFolder = this.copyOrCreateParentFromNode(node);
 
-        const oldPathIndex = !!event.oldPath
+        const oldPathIndex = event.oldPath
           ? nextFolder.children.findIndex(n => n.path.isEqual(event.oldPath))
           : -1;
 
@@ -161,7 +161,7 @@ export class NodeCacheService {
   getFileByNode$(initialNode: FileExplorerFileNode): Observable<FileExplorerFileNode> {
     const existingFolder = this._folders$.value[initialNode.parent.path.key];
 
-    const nodeIndex = !!existingFolder
+    const nodeIndex = existingFolder
       ? existingFolder.children.findIndex(n => n.path.isEqual(initialNode.path))
       : -1;
 

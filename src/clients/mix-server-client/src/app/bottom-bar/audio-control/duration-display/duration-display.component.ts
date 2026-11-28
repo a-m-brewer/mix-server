@@ -4,7 +4,6 @@ import {ComponentChanges} from "../../../utils/component-changes";
 @Component({
   selector: 'app-duration-display',
   templateUrl: './duration-display.component.html',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./duration-display.component.scss']
 })

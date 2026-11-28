@@ -30,6 +30,7 @@ export class LoggingService {
       this._logClient.log(level, message);
     }
     catch (e) {
+      // Logging must never throw.
     }
   }
 }

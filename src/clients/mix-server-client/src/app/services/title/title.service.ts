@@ -63,7 +63,7 @@ export class TitleService {
 
   private setTitle(): void {
 
-    let titleParts: string[] = [];
+    const titleParts: string[] = [];
 
     if (this._currentPlayingFile) {
       titleParts.push(this._currentPlayingFile);

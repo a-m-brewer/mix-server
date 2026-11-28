@@ -18,7 +18,7 @@ export class AudioPlayerCapabilitiesService {
   private _capabilitiesCache: { [mimeType: string]: boolean } = {};
   private _requests$ = new Subject<{[mimeType: string]: boolean}>();
 
-  constructor(private authenticationService: AuthenticationService,
+  constructor(private _authenticationService: AuthenticationService,
               private _audioElementRepository: AudioElementRepositoryService,
               private _devicesClient: DeviceApiService,
               private _fileExplorer: FileExplorerNodeRepositoryService,
@@ -40,7 +40,7 @@ export class AudioPlayerCapabilitiesService {
           .then();
       })
 
-    this.authenticationService.connected$
+    this._authenticationService.connected$
       .subscribe(connected => {
         if (connected) {
           this.updateAudioCapabilities([]);
@@ -78,7 +78,7 @@ export class AudioPlayerCapabilitiesService {
 
     this._capabilitiesCache = {...this._capabilitiesCache, ...update};
 
-    if (!this.authenticationService.connected) {
+    if (!this._authenticationService.connected) {
       return
     }
 

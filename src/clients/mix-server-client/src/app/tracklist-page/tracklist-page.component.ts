@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {TracklistFormComponent} from "./tracklist-form/tracklist-form.component";
 
 @Component({
@@ -10,7 +10,5 @@ import {TracklistFormComponent} from "./tracklist-form/tracklist-form.component"
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tracklist-page.component.scss'
 })
-export class TracklistPageComponent implements OnInit{
-    public ngOnInit(): void {
-    }
+export class TracklistPageComponent {
 }

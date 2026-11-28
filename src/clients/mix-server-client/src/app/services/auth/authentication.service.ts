@@ -29,7 +29,7 @@ export class AuthenticationService {
   private _refreshTokenKey: string = 'refreshToken';
   private _deviceIdKey: string = 'deviceId';
 
-  constructor(private rolesRepository: RoleRepositoryService,
+  constructor(private _rolesRepository: RoleRepositoryService,
               private _router: Router,
               private _toastService: ToastService,
               private _userClient: UserApiService) {
@@ -117,7 +117,7 @@ export class AuthenticationService {
       this.accessToken = new JwtToken(response.accessToken);
       this.refreshToken = response.refreshToken;
       this.deviceId = response.deviceId;
-      this.rolesRepository.roles = response.roles;
+      this._rolesRepository.roles = response.roles;
 
       if (response.passwordResetRequired) {
         this.setServerConnectionStatus(ServerConnectionState.AwaitingPasswordReset, 'Password Reset Required')
@@ -261,7 +261,7 @@ export class AuthenticationService {
 
       this.accessToken = stringAccessToken ? new JwtToken(stringAccessToken) : null;
       this.refreshToken = refreshResponse?.refreshToken;
-      this.rolesRepository.roles = refreshResponse?.roles ?? [];
+      this._rolesRepository.roles = refreshResponse?.roles ?? [];
 
       if (refreshResponse) {
         this.deviceId = refreshResponse.deviceId;
@@ -303,7 +303,6 @@ export class AuthenticationService {
       ? accessTokenExpiration.getTime() - Date.now() - (30 * 1000)
       : 5 * 1000;
 
-    // @ts-ignore
     this._refreshScheduleTimeout = setTimeout(async () => {
       const result = await this.performTokenRefresh()
       this.setServerConnectionStatus(result.state, result.reason);

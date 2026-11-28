@@ -16,7 +16,6 @@ export interface ConfirmationDialogData {
 
 @Component({
   selector: 'app-confirmation-dialog',
-  standalone: true,
   imports: [
     MatDialogContent,
     MatDialogActions,
