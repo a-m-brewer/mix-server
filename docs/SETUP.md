@@ -112,6 +112,7 @@ npm test -- --watch=false
 make test-unit   # Backend + Angular unit tests and builds
 make test-image  # Production Docker image build
 make test-all    # Both
+make verify-e2e  # Playwright browser tests of the production image (see AGENTS.md)
 ```
 
 ### Development Scripts

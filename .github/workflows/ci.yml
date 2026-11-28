@@ -85,3 +85,25 @@ jobs:
       - name: Generated client is up to date
         working-directory: .
         run: make check-generated-client
+
+  # Playwright browser tests of the production image (make verify-e2e). Not a
+  # required check and independent of backend/client: it builds the production
+  # image and pulls the Playwright image, so a failure shows on the PR without
+  # blocking the merge.
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Playwright e2e
+        run: make verify-e2e
+
+      - name: Upload Playwright report, traces and server log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-output
+          path: e2e/output/
+          retention-days: 14

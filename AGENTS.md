@@ -85,6 +85,33 @@ existing files do not match it yet. Do not reformat unrelated code.
 Source is baked into the images; `.dockerignore` excludes `data/`,
 `appsettings.Local.json`, and build outputs.
 
+## Browser e2e (Playwright, Docker only)
+`make verify-e2e` builds the production image and the Playwright runner
+(`e2e/Dockerfile`, `mcr.microsoft.com/playwright` tag pinned to the exact
+`@playwright/test` version in `e2e/package.json`; bump both together), starts
+them on a private network with `e2e/docker-compose.yml`, runs the specs in
+`e2e/tests/` and always runs `docker compose down --volumes`. Failure traces,
+screenshots, the HTML report and `mix-server.log` land in `e2e/output/`
+(gitignored); open a trace with `npx playwright show-trace <trace.zip>`. CI runs
+it as the non-required `e2e` job and uploads `e2e/output/` on failure.
+- Test data: `e2e/scripts/start-server.sh` writes sine-tone mp3s with the
+  image's ffmpeg into a tmpfs `/media` at container start; database and cache
+  are tmpfs too. Never mount `data/`, real media or `appsettings.Local.json`,
+  and never commit an mp3 for e2e: add a `tone` line instead.
+- Credentials are the fake ones in `docker-compose.yml` and
+  `e2e/tests/helpers.ts`; `first-login.setup.ts` resets the temporary password
+  once per run and every spec depends on it.
+- One server and one user per run, specs run serially (`workers: 1`) and share
+  playback state: start each spec from its own login and its own play/queue
+  action, never from what an earlier spec left behind.
+- Wait on observable state (`expect(...)`, `expect.poll`), never
+  `waitForTimeout`; no retries are configured, so fix a flake at its root.
+- Prefer roles and accessible names; add an `aria-label` to an unlabelled
+  control rather than a `data-testid`. Each browser context is a separate
+  device (`newDevice`). The player's audio element is detached, so use
+  `audioState`/`expectPlaying`/`expectAudioPaused` from `helpers.ts`.
+- `e2e/` has its own `package.json`: never add its dependencies to the client.
+
 ## Run locally
 ```bash
 dotnet watch --project src/api/MixServer/MixServer.csproj   # API: http://localhost:5225
