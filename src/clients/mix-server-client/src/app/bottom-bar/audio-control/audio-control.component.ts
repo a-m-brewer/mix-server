@@ -73,6 +73,7 @@ export class AudioControlComponent implements OnInit, OnDestroy {
 
     this._authService
       .connected$
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(connected => this.disconnected = !connected);
 
     this._queueRepository
