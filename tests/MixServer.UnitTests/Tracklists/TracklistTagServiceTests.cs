@@ -353,6 +353,91 @@ public sealed class TracklistTagServiceTests
         Players(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
     }
 
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_track_name_with_a_semicolon_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Intro", "First Artist", Player(TracklistPlayerType.Spotify, "https://example.com/intro")),
+            Track("Track A;B", "Second Artist", Player(TracklistPlayerType.Beatport, "https://example.com/a"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Intro", "First Artist"), ("Track A;B", "Second Artist")]);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/intro")]);
+        Players(tracks[1]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void an_artist_with_a_semicolon_keeps_its_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "Artist A; Artist B", Player(TracklistPlayerType.Beatport, "https://example.com/a"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        track.Artist.ShouldBe("Artist A; Artist B");
+        Players(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_player_url_with_a_semicolon_round_trips(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("One", "Artist", Player(TracklistPlayerType.Youtube, "https://example.com/watch?v=a;t=10", "https://example.com/b"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var track = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks.ShouldHaveSingleItem();
+        SeparateUrls(track).ShouldBe([(TracklistPlayerType.Youtube, "https://example.com/watch?v=a;t=10 | https://example.com/b")]);
+    }
+
+    [Fact]
+    public void get_tracklist_reads_player_tags_written_by_the_old_code_unchanged()
+    {
+        // Arrange: chapter and TXXX frames exactly as the old code wrote them.
+        using var fixture = new TempFixture(Tagged);
+        using (var builder = _factory.Create(fixture.Path))
+        {
+            builder.AddChapter("ms-ch-00:00:10", "Track A-B", ["Second Track"], ["First Artist", "Second Artist"], [
+                new CustomTag("Track A-B;First Artist;Players", ["Beatport;https://example.com/a,https://example.com/b", "Spotify;https://example.com/s"]),
+                new CustomTag("Second Track;Second Artist;Players", ["Youtube;https://example.com/y"])
+            ]);
+            builder.Save();
+        }
+
+        // Act
+        var result = ReadTracklist(fixture.Path);
+
+        // Assert
+        var tracks = result.Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Track A-B", "First Artist"), ("Second Track", "Second Artist")]);
+        SeparateUrls(tracks[0]).ShouldBe([
+            (TracklistPlayerType.Beatport, "https://example.com/a | https://example.com/b"),
+            (TracklistPlayerType.Spotify, "https://example.com/s")
+        ]);
+        SeparateUrls(tracks[1]).ShouldBe([(TracklistPlayerType.Youtube, "https://example.com/y")]);
+    }
+
     [Fact]
     public void a_file_with_chapters_written_as_id3v2_3_by_the_old_code_reads_and_re_saves_without_loss()
     {
@@ -461,6 +546,10 @@ public sealed class TracklistTagServiceTests
 
     private static (TracklistPlayerType Type, string Urls)[] Players(ImportTrackDto track) =>
         track.Players.Select(p => (p.Type, string.Join(",", p.Urls))).ToArray();
+
+    // Unlike Players, keeps "a,b" (one URL) distinguishable from "a" and "b" (two URLs).
+    private static (TracklistPlayerType Type, string Urls)[] SeparateUrls(ImportTrackDto track) =>
+        track.Players.Select(p => (p.Type, string.Join(" | ", p.Urls))).ToArray();
 
     private static byte[] AudioBytes(string path, TagLib.File file)
     {
