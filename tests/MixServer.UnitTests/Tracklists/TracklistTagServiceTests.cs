@@ -473,6 +473,120 @@ public sealed class TracklistTagServiceTests
         SeparateUrls(track).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a,b | https://example.com/c")]);
     }
 
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void two_tracks_with_the_same_name_and_artist_in_one_cue_keep_their_own_players(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Same", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/first")),
+            Track("Same", "Artist", Player(TracklistPlayerType.Spotify, "https://example.com/second"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Same", "Artist"), ("Same", "Artist")]);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/first")]);
+        Players(tracks[1]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/second")]);
+    }
+
+    [Theory]
+    [InlineData(Tagged)]
+    [InlineData(Plain)]
+    public void a_duplicate_track_without_players_does_not_take_the_players_of_a_later_duplicate(string fixtureName)
+    {
+        // Arrange
+        using var fixture = new TempFixture(fixtureName);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("Same", "Artist"),
+            Track("Same", "Artist", Player(TracklistPlayerType.Spotify, "https://example.com/second")),
+            Track("Other", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/other")),
+            Track("Same", "Artist", Player(TracklistPlayerType.Youtube, "https://example.com/third"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => t.Name).ShouldBe(["Same", "Same", "Other", "Same"]);
+        Players(tracks[0]).ShouldBeEmpty();
+        Players(tracks[1]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/second")]);
+        Players(tracks[2]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/other")]);
+        Players(tracks[3]).ShouldBe([(TracklistPlayerType.Youtube, "https://example.com/third")]);
+    }
+
+    // "A/B" is still stored and read back as "A-B", but the two tracks no longer share players.
+    [Fact]
+    public void tracks_whose_names_only_differ_by_slash_and_dash_keep_their_own_players()
+    {
+        // Arrange
+        using var fixture = new TempFixture(Tagged);
+        var tracklist = Tracklist(Cue(TimeSpan.FromSeconds(10),
+            Track("A/B", "Artist", Player(TracklistPlayerType.Beatport, "https://example.com/slash")),
+            Track("A-B", "Artist", Player(TracklistPlayerType.Spotify, "https://example.com/dash"))));
+
+        // Act
+        _service.SaveTags(fixture.Path, tracklist);
+
+        // Assert
+        var tracks = ReadTracklist(fixture.Path).Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => t.Name).ShouldBe(["A-B", "A-B"]);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/slash")]);
+        Players(tracks[1]).ShouldBe([(TracklistPlayerType.Spotify, "https://example.com/dash")]);
+    }
+
+    [Fact]
+    public void get_tracklist_reads_a_single_track_tag_written_by_the_old_code_for_the_first_occurrence_only()
+    {
+        // Arrange: the old code wrote the same description for every duplicate; here only one had players.
+        using var fixture = new TempFixture(Tagged);
+        using (var builder = _factory.Create(fixture.Path))
+        {
+            builder.AddChapter("ms-ch-00:00:10", "Same", ["Same"], ["Artist", "Artist"], [
+                new CustomTag("Same;Artist;Players", ["Beatport;https://example.com/a"])
+            ]);
+            builder.Save();
+        }
+
+        // Act
+        var result = ReadTracklist(fixture.Path);
+
+        // Assert
+        var tracks = result.Cues.ShouldHaveSingleItem().Tracks;
+        tracks.Select(t => (t.Name, t.Artist)).ShouldBe([("Same", "Artist"), ("Same", "Artist")]);
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a")]);
+        Players(tracks[1]).ShouldBeEmpty();
+    }
+
+    // The old code gave each duplicate both tracks' players; which player belonged to which track is not
+    // recoverable from these files, so all of them now go to the first occurrence.
+    [Fact]
+    public void get_tracklist_reads_duplicate_track_tags_written_by_the_old_code_for_the_first_occurrence()
+    {
+        // Arrange
+        using var fixture = new TempFixture(Tagged);
+        using (var builder = _factory.Create(fixture.Path))
+        {
+            builder.AddChapter("ms-ch-00:00:10", "Same", ["Same"], ["Artist", "Artist"], [
+                new CustomTag("Same;Artist;Players", ["Beatport;https://example.com/a"]),
+                new CustomTag("Same;Artist;Players", ["Spotify;https://example.com/b"])
+            ]);
+            builder.Save();
+        }
+
+        // Act
+        var result = ReadTracklist(fixture.Path);
+
+        // Assert
+        var tracks = result.Cues.ShouldHaveSingleItem().Tracks;
+        Players(tracks[0]).ShouldBe([(TracklistPlayerType.Beatport, "https://example.com/a"), (TracklistPlayerType.Spotify, "https://example.com/b")]);
+        Players(tracks[1]).ShouldBeEmpty();
+    }
+
     [Fact]
     public void get_tracklist_reads_player_tags_written_by_the_old_code_unchanged()
     {
