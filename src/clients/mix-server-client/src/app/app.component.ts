@@ -80,6 +80,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this._initializationRepository.initialized$,
       this.viewInitialized$
     ])
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(value => {
         if (value.every(e => e)) {
           this.calculateMainContentHeight();
@@ -98,6 +99,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       });
 
     this._initializationRepository.initialized$
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(value => {
         this.initialized = value;
       });
@@ -108,6 +110,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .finally(() => this._initializationRepository.initialized = true);
 
     this._authenticationService.serverConnectionStateEvent$
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         const state = event.state;
         this.connected = state === ServerConnectionState.Connected;
@@ -117,6 +120,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       })
 
     this._authenticationService.connected$
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(connected => {
         if (connected) {
           this._signalRConnectionService.connect().then();
@@ -144,6 +148,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         const url = window.location.pathname;
         return url.startsWith('/') ? url.substring(1) : url;
       }))
+      .pipe(takeUntil(this._unsubscribe$))
       .subscribe(pathname => {
         this.showFileExplorerToolbar = PageRoutes.Files.toString() === pathname;
         this.showQueueToolbar = PageRoutes.Queue.toString() === pathname;
