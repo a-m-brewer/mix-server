@@ -9,7 +9,7 @@ GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
 # The nswag CLI must match the NSwag.AspNetCore package the API references.
 NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint verify-fast check-generated-client test-unit test-image test-all
+.PHONY: bootstrap client-deps lint verify-fast verify-e2e check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -32,6 +32,20 @@ lint: client-deps
 verify-fast: lint
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
+
+# Playwright browser tests of the production image against generated fixture
+# tracks (e2e/docker-compose.yml). Always tears the stack down, also on failure;
+# traces, screenshots and the HTML report land in e2e/output/ (Playwright
+# empties its own output folders on each run).
+E2E_COMPOSE := docker compose -f e2e/docker-compose.yml
+verify-e2e:
+	@mkdir -p e2e/output
+	$(E2E_COMPOSE) build
+	E2E_UID=$$(id -u) E2E_GID=$$(id -g) $(E2E_COMPOSE) up --no-build --attach playwright --abort-on-container-exit --exit-code-from playwright; \
+		status=$$?; \
+		$(E2E_COMPOSE) logs --no-color mix-server > e2e/output/mix-server.log 2>&1; \
+		$(E2E_COMPOSE) down --volumes --remove-orphans; \
+		exit $$status
 
 # Builds the API, regenerates the TypeScript API client from it with the
 # pinned nswag CLI (run through npx, nothing installed globally) and fails if

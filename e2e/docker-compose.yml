@@ -1,0 +1,42 @@
+# Browser e2e stack for `make verify-e2e`: the production image (Dockerfile at the
+# repo root) on a private network, and the Playwright runner (e2e/Dockerfile).
+# Database, cache and media live in tmpfs mounts: nothing touches data/ or real
+# media, and nothing survives `docker compose down`.
+name: mix-server-e2e
+
+services:
+  mix-server:
+    image: mix-server:e2e
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    entrypoint: ["sh", "/e2e/start-server.sh"]
+    volumes:
+      - ./scripts/start-server.sh:/e2e/start-server.sh:ro
+    tmpfs:
+      - /data
+      - /cache
+      - /media
+    environment:
+      - DOTNET_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:5225
+      - MIX_SERVER_HostSettings__ValidUrls=http://mix-server:5225
+      - MIX_SERVER_RootFolder__Children=/media/E2E Album;/media/E2E Singles
+      # Obviously fake, e2e-only signing key (>= 256 bits); not a secret.
+      - MIX_SERVER_Jwt__SecurityKey=e2e-tests-only-fake-jwt-signing-key-not-a-secret
+      - MIX_SERVER_InitialUser__Username=e2e-user
+      - MIX_SERVER_InitialUser__TemporaryPassword=E2e-Temporary-P@ssw0rd
+
+  playwright:
+    image: mix-server-e2e-playwright
+    build: .
+    depends_on:
+      - mix-server
+    # Host uid/gid so the traces written to ./output are owned by the caller.
+    user: "${E2E_UID:-1000}:${E2E_GID:-1000}"
+    environment:
+      - HOME=/tmp
+      - CI=${CI:-}
+      - E2E_BASE_URL=http://mix-server:5225
+    volumes:
+      - ./output:/e2e/output

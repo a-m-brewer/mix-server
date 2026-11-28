@@ -1,0 +1,11 @@
+{
+  "name": "mix-server-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests of the production image (run with `make verify-e2e`).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
