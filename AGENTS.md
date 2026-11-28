@@ -47,8 +47,57 @@ checks .NET 10 SDK and the Node version in `package.json` `engines`, creates
 runs `dotnet restore MixServer.sln`. Safe to re-run. `ffmpeg` is required for the
 integration tests (the transcode test skips locally without it and fails in CI); `pwsh` is optional.
 
+## Verification
+Cheapest and most deterministic first. A tier that fails ends the run: fix
+it, rerun it, then go on. Prose in this file is only for what tooling cannot
+check; when a rule can be checked, add a guard or test rather than a sentence.
+
+1. **Deterministic checks.** `make lint` (seconds; needs client
+   `node_modules`) runs the guards in `scripts/`, each with a `.test.sh`
+   self-test: `check-tracked-files.sh` (git must not track `data/`,
+   databases, `appsettings.Local.json`, `coverage/` output or mp3s outside
+   `tests/**/Fixtures/`), `check-virtual-for-trackby.sh` (every
+   `cdkVirtualFor` has a `trackBy`), `check-e2e.sh` (Playwright image tag
+   equals `@playwright/test`, no `waitForTimeout` in `e2e/tests`) and
+   `check-build-warnings.test.sh`; then `dotnet format MixServer.sln
+   --verify-no-changes --no-restore` and the client's `npm run lint`.
+   Deterministic too, but outside `lint`: `.editorconfig` errors in `dotnet
+   build`, the ArchUnitNET rules (`tests/MixServer.UnitTests/Architecture`)
+   and `MixServerDbContextTests` (they run with the tests), `make
+   check-warnings` (clean Release build; fails unless the warning count equals
+   `EXPECTED_WARNINGS` in `scripts/check-build-warnings.sh`, lower it when you
+   fix a warning) and `make check-generated-client`.
+2. **Fast tests.** `make verify-fast`: `make lint`, then the backend unit and
+   integration tests and the client Vitest specs on the host.
+3. **`make verify`**: `verify-fast`, `check-generated-client`, `test-unit` and
+   `test-image` (see below).
+4. **`make verify-e2e`**: Playwright against the production image in Docker
+   ("Browser e2e").
+5. **The `verify-mix-server` skill** (`.claude/skills/verify-mix-server/SKILL.md`):
+   driving the running app, what counts as evidence, and a read-only smoke run
+   against real media (TheCube) on the agent host, never in CI. Hard rule:
+   never write tags, files or anything else to the media tree; the media bind
+   mount is read-only (the script aborts otherwise), and never use `data/` or
+   the dev DB for it.
+
+When: before a PR, always `make verify-fast`; `make verify` before handing off
+code and whenever you touch API contracts (controllers, DTOs, SignalR DTOs),
+Dockerfiles, packages or the client production build; `make verify-e2e` when
+you touch player, queue, auth or SignalR flows or anything else user-visible;
+the skill's smoke run only when real files matter. A bug fix lands red-first:
+a test that fails without the fix, then the fix.
+
+CI (`.github/workflows/`): required `backend` (guards, `dotnet format`,
+Release build with the warning ratchet, tests) and `client` (ESLint, Vitest,
+production build, `check-generated-client`); non-required `build`
+(`docker-image.yml`, multi-arch production image, pushed only from `main` and
+tags) and `e2e` (`make verify-e2e`). `backend` and `client` also upload line
+coverage (`coverage-backend` cobertura, `coverage-client` lcov/HTML
+artifacts) and print line % in the job summary: a report, never a gate.
+Locally, `make coverage` writes the same reports to `coverage/` (gitignored)
+and prints line % per project.
+
 ## Verify on the host
-Tiered verification, how to drive the app and evidence rules: `.claude/skills/verify-mix-server/SKILL.md` (`make verify-fast`, `make verify`, `make verify-e2e`).
 ```bash
 dotnet build MixServer.sln
 dotnet test --solution MixServer.sln   # backend unit tests (MTP, via global.json)
@@ -57,23 +106,10 @@ npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
 npm run lint                # ESLint (eslint.config.mjs)
 ```
-`make lint` runs the guard scripts in `scripts/`, each with a `.test.sh`
-self-test: `check-tracked-files.sh` (fails if git tracks `data/`, databases,
-`appsettings.Local.json` or mp3s outside `tests/**/Fixtures/`),
-`check-virtual-for-trackby.sh` (every `cdkVirtualFor` has a `trackBy`) and
-`check-e2e.sh` (Playwright image tag equals `@playwright/test`, no
-`waitForTimeout` in `e2e/tests`); then `dotnet format MixServer.sln
---verify-no-changes --no-restore` and the client's `npm run lint` (it needs
-client `node_modules`). CI runs all of them. `make check-warnings` (a clean
-Release build, so not in `lint`) fails unless the build warning count equals
-`EXPECTED_WARNINGS` in `scripts/check-build-warnings.sh`; lower it when you fix
-a warning. CI checks its `Build` step the same way.
-`make verify-fast` runs `make lint`, then the backend and Angular unit tests on
-the host.
 
 `make check-generated-client` builds the API, regenerates the TypeScript
 client with the pinned nswag CLI (via `npx`) and fails if it differs from the
-committed file. CI runs it in the `client` job; it is not part of
+committed file. CI runs it in the `client` job; it is part of `verify`, not
 `verify-fast`.
 
 Prettier is configured (`npm run format:check`) but not enforced: most
@@ -172,10 +208,8 @@ the snapshot.
 `MixServerDbContextTests` fails when the model has changes with no migration.
 
 ## Always
-- Run `dotnet build MixServer.sln` and `dotnet test --solution MixServer.sln`
-  plus the client build/tests for the area you touched, and `make lint`; run
-  `make test-unit` before handing off, and `make test-image` after
-  Dockerfile changes.
+- Run the "Verification" tiers your change needs: at least `make
+  verify-fast`, and `make test-unit` (or `make verify`) before handing off.
 - Follow the patterns of neighbouring files over anything written here.
 
 ## Never

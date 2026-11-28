@@ -9,7 +9,7 @@ GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
 # The nswag CLI must match the NSwag.AspNetCore package the API references.
 NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint check-warnings verify-fast verify verify-e2e check-generated-client test-unit test-image test-all
+.PHONY: bootstrap client-deps lint check-warnings verify-fast verify coverage verify-e2e check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -50,6 +50,18 @@ verify-fast: lint
 # verify-e2e.
 verify: verify-fast check-generated-client test-unit test-image
 	@echo "=== verify: lint, tests, generated client, builds and image passed ==="
+
+# Host-native backend and Angular unit tests with line coverage, report only
+# (no thresholds). Writes coverage/backend/*.cobertura.xml (one per test
+# project, EF migrations excluded by tests/CodeCoverage.config) and
+# coverage/client/ (lcov.info + HTML; generated API client and spec fakes
+# excluded in angular.json), then prints line % per project.
+coverage: client-deps
+	rm -rf coverage $(CLIENT_DIR)/coverage
+	dotnet test --solution MixServer.sln --coverage --coverage-output-format cobertura --coverage-settings tests/CodeCoverage.config --results-directory $(CURDIR)/coverage/backend
+	npm --prefix $(CLIENT_DIR) test -- --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=text-summary
+	mv $(CLIENT_DIR)/coverage/mix-server-client coverage/client && rmdir $(CLIENT_DIR)/coverage
+	./scripts/coverage-summary.py --backend coverage/backend --client coverage/client/lcov.info
 
 # Playwright browser tests of the production image against generated fixture
 # tracks (e2e/docker-compose.yml). Always tears the stack down, also on failure;

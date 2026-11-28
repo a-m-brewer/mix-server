@@ -55,6 +55,8 @@ public class LayerTests
         var rule = Types().That().ResideInAssembly(assembly)
             // Exception: top-level statements put the host's Program in the global namespace.
             .And().AreNot(typeof(Program))
+            // Exception: dotnet test --coverage instruments each assembly with a tracker type.
+            .And().DoNotResideInNamespaceMatching(@"^Microsoft\.CodeCoverage\.")
             .Should().ResideInNamespaceMatching($@"^{Regex.Escape(assemblyName)}(\..+)?$");
 
         // Act & Assert

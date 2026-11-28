@@ -61,6 +61,8 @@ forbidden=(
     appsettings.Local.json
     src/media/mix.mp3
     tests/MixServer.UnitTests/mix.MP3
+    coverage/backend/report.cobertura.xml
+    src/clients/mix-server-client/coverage/mix-server-client/lcov.info
 )
 allowed=(
     src/api/MixServer/appsettings.Local.json.template
@@ -69,6 +71,8 @@ allowed=(
     tests/MixServer.IntegrationTests/Sub/Fixtures/tagged.mp3
     src/clients/mix-server-client/src/assets/empty.mp3
     docs/database.md
+    tests/CodeCoverage.config
+    scripts/coverage-summary.py
 )
 
 expect 1 "$(new_repo violations "${forbidden[@]}" "${allowed[@]}")" "${forbidden[@]}"
