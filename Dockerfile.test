@@ -13,6 +13,7 @@ COPY ["src/api/MixServer.Domain/MixServer.Domain.csproj", "src/api/MixServer.Dom
 COPY ["src/api/MixServer.Infrastructure/MixServer.Infrastructure.csproj", "src/api/MixServer.Infrastructure/"]
 COPY ["tests/Directory.Build.props", "tests/Directory.Packages.props", "tests/"]
 COPY ["tests/MixServer.UnitTests/MixServer.UnitTests.csproj", "tests/MixServer.UnitTests/"]
+COPY ["tests/MixServer.IntegrationTests/MixServer.IntegrationTests.csproj", "tests/MixServer.IntegrationTests/"]
 
 RUN dotnet restore "MixServer.sln" -a "$TARGETARCH"
 
