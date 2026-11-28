@@ -202,6 +202,8 @@ builder.Services.AddSwaggerDocument(settings =>
 {
     settings.DocumentProcessors.Add(
         new NSwagSignalRTypesDocumentProcessor<SignalRCallbackHub, ISignalRCallbackClient>());
+    settings.DocumentProcessors.Add(new NSwagRemoveRedeclaredPropertiesDocumentProcessor());
+    settings.SchemaSettings.SchemaProcessors.Add(new NSwagNullableNotRequiredSchemaProcessor());
 });
 
 // SignalR
