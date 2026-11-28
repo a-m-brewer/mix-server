@@ -41,8 +41,8 @@ checks .NET 10 SDK and the Node version in `package.json` `engines`, creates
 `src/api/MixServer/appsettings.Local.json` if missing (never overwrites), runs
 `npm ci` and `npx ng build` in the client, symlinks
 `src/api/MixServer/bin/Debug/net10.0/wwwroot` to the client build output, and
-runs `dotnet restore MixServer.sln`. Safe to re-run. `ffmpeg` and `pwsh` are
-optional.
+runs `dotnet restore MixServer.sln`. Safe to re-run. `ffmpeg` is required for the
+integration tests (the transcode test skips locally without it and fails in CI); `pwsh` is optional.
 
 ## Verify on the host
 ```bash
