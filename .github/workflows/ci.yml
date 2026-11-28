@@ -32,6 +32,7 @@ jobs:
           ./scripts/check-virtual-for-trackby.test.sh
           ./scripts/check-e2e.sh
           ./scripts/check-e2e.test.sh
+          ./scripts/check-build-warnings.test.sh
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -44,8 +45,13 @@ jobs:
       - name: Format check
         run: dotnet format MixServer.sln --verify-no-changes --no-restore
 
+      # Fresh checkout, so every project compiles and reports its warnings;
+      # check-build-warnings.sh ratchets the count.
       - name: Build
-        run: dotnet build MixServer.sln -c Release --no-restore
+        run: |
+          set -o pipefail
+          dotnet build MixServer.sln -c Release --no-restore -tl:off | tee "$RUNNER_TEMP/build.log"
+          ./scripts/check-build-warnings.sh "$RUNNER_TEMP/build.log"
 
       # Transcode integration tests need ffmpeg and fail (not skip) without it in CI.
       - name: Install ffmpeg
