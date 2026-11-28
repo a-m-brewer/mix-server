@@ -263,6 +263,13 @@ export class AuthenticationService {
         triggerLoading: false
       });
 
+    // Another tab of this device refreshed first, so the server already rotated the token this request sent:
+    // use the pair that tab stored instead of logging out.
+    if ((result.err instanceof ApiException || result.err instanceof ProblemDetails) && result.err.status === 401 &&
+      this.refreshToken && this.refreshToken !== refreshToken && this.accessToken) {
+      return new ServerConnectionStateEvent(ServerConnectionState.Connected, 'Token Refreshed by Another Tab');
+    }
+
     const refreshResponse = result.result ?? this.handleAuthError(result.err);
 
     if (refreshResponse instanceof RefreshUserResponse) {
