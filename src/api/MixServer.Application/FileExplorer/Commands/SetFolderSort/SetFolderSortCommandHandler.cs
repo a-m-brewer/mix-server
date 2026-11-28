@@ -27,6 +27,8 @@ public class SetFolderSortCommandHandler(
         var nodePath = nodePathDtoConverter.Convert(request.NodePath);
 
         var previousFolder = await fileService.GetFolderAsync(nodePath, cancellationToken);
+        // GetFolderAsync returns the cached folder and replaces its Sort (an entity updated in place), so keep values.
+        var previousSort = (previousFolder.Sort.Descending, previousFolder.Sort.SortMode);
 
         await fileService.SetFolderSortAsync(new FolderSortRequest
         {
@@ -43,7 +45,7 @@ public class SetFolderSortCommandHandler(
         var queueFolder = await queueService.GetCurrentQueueFolderPathAsync(cancellationToken);
 
         if (nextFolder.Node.Path.IsEqualTo(queueFolder) &&
-            !previousFolder.Sort.Equals(nextFolder.Sort))
+            previousSort != (nextFolder.Sort.Descending, nextFolder.Sort.SortMode))
         {
             await queueService.ResortQueueAsync(cancellationToken);
         }

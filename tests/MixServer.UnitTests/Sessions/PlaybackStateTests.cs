@@ -317,6 +317,47 @@ public sealed class PlaybackStateTests
         state.CurrentTime.ShouldBe(TimeSpan.FromSeconds(7));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task a_request_waiting_for_pause_is_released_only_after_the_pause_event_is_raised(bool byDisconnect)
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        var state = CreateState(deviceId: PlayingDevice, playing: true);
+        state.SetWaitingForPause();
+        // What RequestPlaybackCommandHandler does once the pause arrives: hand playback to the requesting device.
+        var handover = Task.Run(() =>
+        {
+            state.WaitForPause();
+            state.DeviceId = OtherDevice;
+        }, ct);
+        Guid? deviceIdWhenRaised = Guid.Empty;
+        state.AudioPlayerStateUpdated += (_, _) =>
+        {
+            // Give a released handover every chance to run first (bounded; it cannot finish if not released).
+            handover.Wait(TimeSpan.FromSeconds(2), ct);
+            deviceIdWhenRaised = state.DeviceId;
+        };
+
+        // Act
+        if (byDisconnect)
+        {
+            state.HandleDeviceDisconnected(PlayingDevice);
+        }
+        else
+        {
+            state.SetPlaying(false, TimeSpan.FromSeconds(42));
+        }
+
+        await handover.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+        // Assert
+        // The event is routed and built from the state it reports, so the handover must not have happened yet.
+        deviceIdWhenRaised.ShouldBe(byDisconnect ? null : PlayingDevice);
+        state.DeviceId.ShouldBe(OtherDevice);
+    }
+
     [Fact]
     public void set_playing_with_a_throwing_event_handler_does_not_propagate_the_exception()
     {

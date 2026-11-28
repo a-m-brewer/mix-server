@@ -18,3 +18,32 @@ public sealed record CurrentSessionUpdatedDto(SessionDto? Session, QueueDto Queu
 public sealed record SyncResponse(bool UseClientState, SessionDto? Session);
 
 public sealed record HistoryResponse(List<SessionDto> Sessions);
+
+// SignalR event payloads (ISignalRCallbackClient) as the client reads them.
+public sealed record SessionUpdatedEvent(SessionDto? CurrentPlaybackSession);
+
+public sealed record PlaybackStateEvent(Guid? DeviceId, bool Playing, double CurrentTime, string UpdateType, bool? UseDeviceCurrentTime);
+
+public sealed record DeviceStateEvent(Guid DeviceId, bool Online, bool InteractedWith);
+
+public sealed record NodeEvent(PathDto Path);
+
+public sealed record FolderSortEvent(bool Descending, string SortMode);
+
+public sealed record FolderEvent(NodeEvent Node, List<NodeEvent> Children, FolderSortEvent Sort);
+
+public sealed record NodeUpdatedEvent(NodeEvent Node, int Index, PathDto? OldPath);
+
+public sealed record NodeDeletedEvent(NodeEvent Parent, PathDto NodePath);
+
+public sealed record MediaInfoEvent(PathDto NodePath, int Bitrate, string Duration);
+
+public sealed record MediaInfoUpdatedEvent(List<MediaInfoEvent> MediaInfo);
+
+public sealed record MediaInfoRemovedEvent(List<PathDto> NodePaths);
+
+public sealed record UserEvent(string UserId, string Username, List<string> Roles);
+
+public sealed record UserDeletedEvent(string UserId);
+
+public sealed record DeviceDeletedEvent(Guid DeviceId);

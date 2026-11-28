@@ -33,7 +33,7 @@ public class QueueService(
     {
         var queue = await GetOrAddQueueAsync(cancellationToken);
 
-        return await SetQueueFolderAsync(queue, nextSession, cancellationToken);
+        return await SetQueueFolderAsync(queue, nextSession, notify: true, cancellationToken);
     }
 
     public async Task<QueueSnapshot> SetQueuePositionAsync(Guid queuePositionId, CancellationToken cancellationToken)
@@ -178,12 +178,13 @@ public class QueueService(
 
         var queue = queueRepository.GetOrAddQueue(userId);
 
-        await SetQueueFolderAsync(queue, currentUser.CurrentPlaybackSession, cancellationToken);
+        // Lazily loading the queue is not a change: the caller sends the queue it ends up with (or returns it).
+        await SetQueueFolderAsync(queue, currentUser.CurrentPlaybackSession, notify: false, cancellationToken);
 
         return queue;
     }
 
-    private async Task<QueueSnapshot> SetQueueFolderAsync(UserQueue queue, PlaybackSession? nextSession, CancellationToken cancellationToken)
+    private async Task<QueueSnapshot> SetQueueFolderAsync(UserQueue queue, PlaybackSession? nextSession, bool notify, CancellationToken cancellationToken)
     {
         queue.CurrentFolderPath = nextSession?.NodeEntity.Path.Parent;
         queue.ClearUserQueue();
@@ -205,8 +206,11 @@ public class QueueService(
 
         var queueSnapshot = await GenerateQueueSnapshotAsync(queue, files);
 
-        unitOfWork.InvokeCallbackOnSaved(c =>
-            c.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot));
+        if (notify)
+        {
+            unitOfWork.InvokeCallbackOnSaved(c =>
+                c.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot));
+        }
 
         return queueSnapshot;
     }
