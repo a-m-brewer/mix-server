@@ -155,8 +155,10 @@ the snapshot.
 - Style and naming are enforced by the root `.editorconfig` as build errors
   (`dotnet build`, `make lint`): file-scoped namespaces, `var`, I-prefixed
   interfaces, `_camelCase` private fields, PascalCase types, methods and
-  constants. `tests/.editorconfig` relaxes method naming for tests. Whitespace
-  is not checked: use four spaces and match the file.
+  constants. `tests/.editorconfig` relaxes method naming for tests.
+  Whitespace, final newline, trailing whitespace and charset (UTF-8, no BOM)
+  are checked by `dotnet format` in CI and `make lint`; `dotnet format
+  MixServer.sln` fixes them.
 - Dependencies come in through primary constructors, for example
   `public class AddToQueueCommandHandler(IFileService fileService, ...)
   : ICommandHandler<AddToQueueCommand, QueueSnapshotDto>`.
