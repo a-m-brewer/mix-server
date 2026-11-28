@@ -13,6 +13,8 @@
         <Content Include="wwwroot\index.html" CopyToOutputDirectory="PreserveNewest" />
         <!-- Reuse the unit tests' tiny generated mp3 fixtures (see their generate.sh); never real media. -->
         <None Include="..\MixServer.UnitTests\Fixtures\*.mp3" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <!-- The snake_case test-name check reflects over the assembly it is compiled into. -->
+        <Compile Include="..\MixServer.UnitTests\Architecture\TestNamingTests.cs" Link="Architecture\TestNamingTests.cs" />
     </ItemGroup>
 
     <!-- The web project reference copies its per-developer settings into our output; never keep them. -->
