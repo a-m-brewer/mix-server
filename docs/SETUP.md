@@ -35,7 +35,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed manual setup instructions
 ### Prerequisites
 
 - **.NET 10.0 SDK** - [Download](https://dotnet.microsoft.com/download)
-- **Node.js LTS (22+)** - [Download](https://nodejs.org/)
+- **Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`** (see `engines` in `src/clients/mix-server-client/package.json`) - [Download](https://nodejs.org/)
 - **PowerShell Core** - [Download](https://github.com/PowerShell/PowerShell/releases)
 - **ffmpeg** (optional) - [Download](https://ffmpeg.org/download.html)
 
@@ -76,11 +76,8 @@ dotnet run --project src/api/MixServer/MixServer.csproj
 ### Backend (.NET)
 
 ```bash
-# Build solution
+# Build solution (there are no backend test projects yet)
 dotnet build MixServer.sln
-
-# Run tests
-dotnet test MixServer.sln
 
 # Run API
 dotnet run --project src/api/MixServer/MixServer.csproj
@@ -103,8 +100,16 @@ npx ng build
 # Serve (development)
 npx ng serve
 
-# Run tests
+# Run unit tests (Vitest)
 npm test
+```
+
+### Containerized Checks (Docker + Make)
+
+```bash
+make test-unit   # Angular unit tests, then backend + Angular production build
+make test-image  # Production Docker image build
+make test-all    # Both
 ```
 
 ### Development Scripts

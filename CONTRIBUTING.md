@@ -24,7 +24,7 @@ This script will:
 Before you begin, ensure you have the following installed:
 
 - **.NET 10.0 SDK** - [Download](https://dotnet.microsoft.com/download)
-- **Node.js LTS (22+)** - [Download](https://nodejs.org/)
+- **Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`** (see `engines` in `src/clients/mix-server-client/package.json`) - [Download](https://nodejs.org/)
 - **PowerShell Core** - [Download](https://github.com/PowerShell/PowerShell/releases)
 - **ffmpeg** (optional, for transcoding features) - [Download](https://ffmpeg.org/download.html)
 
@@ -148,17 +148,19 @@ Access at: http://localhost:5225
 
 ## Testing
 
-### Backend Tests
+### Containerized Checks
+
+These need only Docker and Make; source is baked into the image and no local `data/`, media, or `appsettings.Local.json` is mounted:
 
 ```bash
-dotnet test MixServer.sln
+make test-unit   # Angular unit tests, then backend + Angular production build
+make test-image  # Production Docker image build
+make test-all    # Both
 ```
 
-The backend uses:
-- NUnit for test framework
-- Moq for mocking
-- AutoMocker for automatic dependency injection in tests
-- FluentAssertions for readable assertions
+### Backend Tests
+
+`MixServer.sln` currently contains no backend test projects. Use `dotnet build MixServer.sln` to check the backend compiles.
 
 ### Frontend Tests
 
@@ -167,7 +169,7 @@ cd src/clients/mix-server-client
 npm test
 ```
 
-The frontend uses Karma and Jasmine for testing.
+The frontend uses Vitest via the Angular unit-test builder (`@angular/build:unit-test`).
 
 ## Code Style
 
