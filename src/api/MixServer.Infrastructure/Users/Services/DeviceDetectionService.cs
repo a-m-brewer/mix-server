@@ -10,7 +10,7 @@ public class DeviceDetectionService(IDeviceCacheRepository deviceCacheRepository
 {
     public IDeviceInfo GetCurrentUsersDevice(IDictionary<string, StringValues> headers)
     {
-        var userAgent = headers["User-Agent"];
+        var userAgent = headers.TryGetValue("User-Agent", out var value) ? value.ToString() : string.Empty;
         var otherHeaders = headers.ToDictionary(a => a.Key, a => a.Value.ToArray().FirstOrDefault());
 
         var clientHints = ClientHints.Factory(otherHeaders);
