@@ -9,6 +9,8 @@ RUN apt-get update \
 WORKDIR /src
 
 COPY ["Directory.Build.props", "Directory.Build.props"]
+# Code-style rules that dotnet build enforces (EnforceCodeStyleInBuild).
+COPY [".editorconfig", ".editorconfig"]
 COPY ["global.json", "global.json"]
 COPY ["MixServer.sln", "MixServer.sln"]
 COPY ["src/api/MixServer/MixServer.csproj", "src/api/MixServer/"]
