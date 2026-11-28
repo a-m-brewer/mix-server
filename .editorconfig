@@ -2,11 +2,10 @@
 # src/clients/mix-server-client/.editorconfig (root = true there).
 #
 # Rules set to `error` fail `dotnet build` (EnforceCodeStyleInBuild in
-# Directory.Build.props) and `make lint` / CI (`dotnet format style`). Each one
-# was measured against the existing code. Whitespace (`dotnet format
-# whitespace`, IDE0055), final newlines, trailing whitespace and the charset
-# (UTF-8 without BOM, the majority of existing files) are applied by
-# `dotnet format whitespace MixServer.sln` but not yet checked by make lint/CI.
+# Directory.Build.props) and `make lint` / CI (`dotnet format`). Each one
+# was measured against the existing code. Whitespace (IDE0055), final
+# newlines, trailing whitespace and the charset (UTF-8 without BOM) are also
+# checked by `make lint` / CI; `dotnet format MixServer.sln` fixes them.
 # Generated code (Migrations, below) is skipped by dotnet format.
 root = true
 

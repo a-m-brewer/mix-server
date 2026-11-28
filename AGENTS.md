@@ -56,7 +56,7 @@ npm run lint                # ESLint (eslint.config.mjs)
 `make lint` runs `scripts/check-tracked-files.sh` (fails if git tracks
 `data/`, databases, `appsettings.Local.json` or mp3s outside
 `tests/**/Fixtures/`; tested by `scripts/check-tracked-files.test.sh`),
-`dotnet format style MixServer.sln --verify-no-changes --no-restore` and the
+`dotnet format MixServer.sln --verify-no-changes --no-restore` and the
 client's `npm run lint` (it needs client `node_modules`). CI runs all three.
 `make verify-fast` runs `make lint`, then the backend and Angular unit tests on
 the host.

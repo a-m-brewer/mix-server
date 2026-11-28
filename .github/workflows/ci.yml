@@ -36,9 +36,9 @@ jobs:
       - name: Restore
         run: dotnet restore MixServer.sln
 
-      # IDE rules from .editorconfig; dotnet build enforces the same ones.
+      # Whitespace, .editorconfig style rules and analyzer diagnostics.
       - name: Format check
-        run: dotnet format style MixServer.sln --verify-no-changes --no-restore
+        run: dotnet format MixServer.sln --verify-no-changes --no-restore
 
       - name: Build
         run: dotnet build MixServer.sln -c Release --no-restore
