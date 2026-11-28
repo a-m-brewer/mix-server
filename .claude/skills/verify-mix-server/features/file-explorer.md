@@ -28,6 +28,10 @@ Evidence: screenshot of the root listing and of the opened folder.
 - Rows are `app-node-list-item`; click `.node-list-item-content-container`
   (what `openFolder`/`playFile` do), not the row, or you may hit the menu
   button.
+- The listing is paged (`GET /api/node` with `StartIndex`/`EndIndex`) and
+  folders sort before files: in a folder with many subfolders the files are
+  not in the DOM until you scroll. Scroll the last row into view in a
+  `toPass` loop (see `scripts/smoke/smoke.spec.ts`).
 - Root rows show the folder's base name (`/media/E2E Album` shows as
   `E2E Album`).
 - Media metadata (duration, `isMedia`) is filled in by a background service

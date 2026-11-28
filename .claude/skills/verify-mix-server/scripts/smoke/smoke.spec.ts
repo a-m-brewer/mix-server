@@ -59,7 +59,12 @@ test('browse and briefly play real media, read-only', async ({page}) => {
   await page.screenshot({path: `${out}/01-root-listing.png`, fullPage: true});
   await openFolder(page, rootFolder);
   const firstMp3 = page.locator('app-node-list-item').filter({hasText: /\.mp3/i}).first();
-  await expect(firstMp3).toBeVisible();
+  // The listing is paged and folders sort first: scroll the last row into view until a file page loads.
+  await expect(async () => {
+    await page.locator('app-node-list-item').last().scrollIntoViewIfNeeded();
+    await expect(firstMp3).toBeVisible({timeout: 2_000});
+  }).toPass({timeout: 60_000});
+  await firstMp3.scrollIntoViewIfNeeded();
   await page.screenshot({path: `${out}/02-folder-listing.png`, fullPage: true});
   const fileName = (await firstMp3.innerText()).split('\n').find(l => /\.mp3/i.test(l))?.trim() ?? '';
   appendFileSync(`${out}/played.txt`, `${fileName}\n`);

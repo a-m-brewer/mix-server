@@ -13,10 +13,10 @@ running app and what counts as proof. Paths are relative to the repo root.
 
 | Tier | Command | Covers | Time (agent host) |
 | --- | --- | --- | --- |
-| 1 | `make verify-fast` | `make lint`, backend unit + integration tests, client Vitest specs (host-native) | ~1-2 min |
-| 2 | `make verify` | tier 1 + `check-generated-client` + `test-unit` (Release build, tests, client lint/specs and production build in Docker) + `test-image` | ~5-10 min |
-| 3 | `make verify-e2e` | production image + Playwright specs in Docker with generated sine-tone mp3s | ~3-5 min |
-| 4 | `scripts/smoke-real-media.sh` (this skill) | read-only browse + short play of real media | ~2 min + `find` |
+| 1 | `make verify-fast` | `make lint`, backend unit + integration tests, client Vitest specs (host-native) | ~70 s |
+| 2 | `make verify` | tier 1 + `check-generated-client` + `test-unit` (Release build, tests, client lint/specs and production build in Docker) + `test-image` | ~2.5 min warm cache, longer cold |
+| 3 | `make verify-e2e` | production image + Playwright specs in Docker with generated sine-tone mp3s | ~30 s after tier 2, minutes cold |
+| 4 | `scripts/smoke-real-media.sh` (this skill) | read-only browse + short play of real media | ~60 s incl. the `find` |
 
 - **Tier 1** for any change. Stop here for a backend-only or client-only logic
   change with specs, docs, or test-only changes.
@@ -171,6 +171,12 @@ All executable, run from the repo root:
    must print nothing. Note that other tools (a sync job) can also write the
    share: if the list is not empty, stop and report the files; the read-only
    mount (`mounts.json`) shows whether this run could have written them.
+
+`mtime-check.err` lists directories `find` cannot read as your user (other
+services' config under the share); the container could not reach them either,
+since only `MEDIA_ROOT/SUBFOLDER` is mounted. Report them, do not `sudo`.
+Material icons render as their ligature text in the screenshots: the internal
+network has no route to the icon font. That is expected, not a bug.
 
 If any rule cannot be met (no `:ro` mount possible, the share is not mounted,
 images missing), stop at the safe part and report why. Do not improvise.
