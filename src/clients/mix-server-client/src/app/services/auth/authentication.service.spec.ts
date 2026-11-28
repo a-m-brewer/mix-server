@@ -253,6 +253,21 @@ describe('AuthenticationService', () => {
     expect(router.navigate).toHaveBeenCalledWith([PageRoutes.Login]);
   });
 
+  it('performTokenRefreshAndScheduleRefresh_RefreshUnauthorized_IsUnauthorized', async () => {
+    // Arrange
+    storeTokens();
+    userClient.refresh.mockReturnValue(of(refreshResponse()));
+    await service.initialize();
+    userClient.refresh.mockReturnValue(throwError(() => unauthorizedError()));
+
+    // Act
+    await service.performTokenRefreshAndScheduleRefresh();
+
+    // Assert
+    expect(service.serverConnectionStatus).toBe(ServerConnectionState.Unauthorized);
+    expect(router.navigate).toHaveBeenCalledWith([PageRoutes.Login]);
+  });
+
   it('setServerConnectionStatus_DisconnectedWhileUnauthorized_StaysUnauthorized', () => {
     // Arrange
     service.setServerConnectionStatus(ServerConnectionState.Unauthorized, 'test');
