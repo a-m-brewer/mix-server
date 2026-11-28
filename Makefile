@@ -25,6 +25,8 @@ client-deps:
 lint: client-deps
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
+	./scripts/check-virtual-for-trackby.sh
+	./scripts/check-virtual-for-trackby.test.sh
 	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
 

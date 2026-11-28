@@ -24,10 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Tracked-file guard
+      - name: Repo guards
         run: |
           ./scripts/check-tracked-files.sh
           ./scripts/check-tracked-files.test.sh
+          ./scripts/check-virtual-for-trackby.sh
+          ./scripts/check-virtual-for-trackby.test.sh
 
       - uses: actions/setup-dotnet@v6
         with:
