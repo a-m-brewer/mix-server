@@ -14,15 +14,14 @@ This document provides a quick reference for setting up the Mix Server developme
 
 ### Quick Start (Automated)
 
-**Windows/Linux/macOS with PowerShell:**
-```powershell
-pwsh scripts/dev-setup.ps1
+```bash
+make bootstrap
 ```
 
-This script will:
-1. ✓ Check prerequisites (.NET, Node.js, npm, PowerShell)
-2. ✓ Create `data/` and `data/media/` directories
-3. ✓ Create `appsettings.Local.json` configuration
+This runs `scripts/bootstrap.sh` (PowerShell equivalent: `pwsh scripts/dev-setup.ps1`), which will:
+1. ✓ Check prerequisites (.NET 10 SDK, Node.js `engines` range, npm)
+2. ✓ Create `data/media/`
+3. ✓ Copy `appsettings.Local.json.template` to `appsettings.Local.json` if missing
 4. ✓ Install Angular dependencies
 5. ✓ Build Angular client
 6. ✓ Link wwwroot to Angular output
@@ -36,7 +35,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed manual setup instructions
 
 - **.NET 10.0 SDK** - [Download](https://dotnet.microsoft.com/download)
 - **Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`** (see `engines` in `src/clients/mix-server-client/package.json`) - [Download](https://nodejs.org/)
-- **PowerShell Core** - [Download](https://github.com/PowerShell/PowerShell/releases)
+- **PowerShell Core** (optional, for `scripts/*.ps1`) - [Download](https://github.com/PowerShell/PowerShell/releases)
 - **ffmpeg** (optional) - [Download](https://ffmpeg.org/download.html)
 
 ## Running the Application
@@ -63,7 +62,7 @@ npx ng serve
 
 ```bash
 # Build everything
-pwsh scripts/dev-setup.ps1
+make bootstrap
 
 # Run (serves Angular from API)
 dotnet run --project src/api/MixServer/MixServer.csproj
@@ -100,8 +99,8 @@ npx ng build
 # Serve (development)
 npx ng serve
 
-# Run unit tests (Vitest)
-npm test
+# Run unit tests once (Vitest)
+npm test -- --watch=false
 ```
 
 ### Containerized Checks (Docker + Make)
@@ -115,7 +114,7 @@ make test-all    # Both
 ### Development Scripts
 
 ```powershell
-# Automated setup
+# Automated setup (bash equivalent: make bootstrap)
 pwsh scripts/dev-setup.ps1
 
 # Link Angular build to .NET wwwroot
@@ -144,7 +143,7 @@ pwsh scripts/migration-remove.ps1
 
 ### Example Configuration
 
-**appsettings.Local.json:**
+**appsettings.Local.json** (same as the template; paths are relative to `src/api/MixServer`):
 ```json
 {
   "RootFolder": {
@@ -229,19 +228,20 @@ mix-server/
 │   └── clients/
 │       └── mix-server-client/     # Angular frontend
 ├── scripts/
-│   ├── dev-setup.ps1              # Local development setup
+│   ├── bootstrap.sh               # Local development setup (make bootstrap)
+│   ├── dev-setup.ps1              # PowerShell equivalent of bootstrap.sh
 │   ├── link_wwwroot.ps1           # Link Angular to .NET
 │   ├── regenerate_api_clients.ps1 # Generate TypeScript clients
 │   └── test-setup.sh              # Validate setup
 ├── data/                          # Local data (gitignored)
 ├── CONTRIBUTING.md                # Detailed setup guide
-└── AGENTS.md                      # Project documentation
+└── AGENTS.md                      # Coding-agent instructions
 ```
 
 ## Additional Resources
 
 - **[CONTRIBUTING.md](../CONTRIBUTING.md)** - Detailed contribution guide
-- **[AGENTS.md](../AGENTS.md)** - Complete project documentation
+- **[AGENTS.md](../AGENTS.md)** - Coding-agent instructions and conventions
 - **[.github/README.md](../.github/README.md)** - GitHub configuration docs
 - **[README.md](../README.md)** - Project overview and Docker setup
 

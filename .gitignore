@@ -804,3 +804,5 @@ src/api/MixServer/appsettings.Local.json
 
 data/
 .idea/
+.claude/settings.local.json
+CLAUDE.local.md
