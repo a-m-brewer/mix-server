@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\api\MixServer\MixServer.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+        <Content Include="wwwroot\index.html" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <!-- The web project reference copies its per-developer settings into our output; never keep them. -->
+    <Target Name="RemoveWebProjectDeveloperSettings" AfterTargets="Build">
+        <Delete Files="$(OutDir)appsettings.Development.json;$(OutDir)appsettings.Local.json" />
+    </Target>
+
+</Project>
