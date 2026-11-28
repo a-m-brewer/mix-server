@@ -806,3 +806,6 @@ data/
 .idea/
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Playwright e2e traces, screenshots and reports (make verify-e2e).
+e2e/output/

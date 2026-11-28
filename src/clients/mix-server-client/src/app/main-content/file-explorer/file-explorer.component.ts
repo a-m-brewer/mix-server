@@ -19,6 +19,7 @@ import {FileExplorerNodeConverterService} from "../../services/converters/file-e
 import {FolderSignalrClientService} from "../../services/signalr/folder-signalr-client.service";
 import {PlaybackDeviceRepositoryService} from "../../services/repositories/playback-device-repository.service";
 import {FolderSort} from "./models/folder-sort";
+import {FileExplorerNode} from "./models/file-explorer-node";
 
 @Component({
     selector: 'app-file-explorer',
@@ -173,6 +174,12 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
     this._unsubscribe$.next(null);
     this._unsubscribe$.complete();
     this.dataSource.disconnect();
+  }
+
+  // The data source emits new node objects on every (re)fetch; tracking by key keeps each row's DOM element, so a
+  // row is not re-bound to another node while it is being clicked.
+  public trackByKey(index: number, node: FileExplorerNode | undefined): string | number {
+    return node?.path.key ?? index;
   }
 
   public onNodeClick(event: NodeListItemChangedEvent): void {
