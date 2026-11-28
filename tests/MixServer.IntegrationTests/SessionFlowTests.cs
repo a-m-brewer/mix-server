@@ -151,6 +151,27 @@ public sealed class SessionFlowTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task stale_paused_sync_from_a_device_that_did_not_play_last_keeps_the_server_position()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        var stale = await _factory.CreateDeviceClientAsync(ct);
+        var player = await _factory.CreateDeviceClientAsync(ct);
+        var sessionId = (await stale.PostAsync<CurrentSessionUpdatedDto>("api/session", new { nodePath = _mix }, ct))
+            .Session!.Id;
+        await player.PostAsync("api/session/request-playback", new { }, ct);
+        await player.PostAsync("api/session/playing", new { playing = true, currentTime = 0 }, ct);
+        await player.PostAsync("api/session/playing", new { playing = false, currentTime = 80 }, ct);
+
+        // Act
+        var sync = await stale.PostAsync<SyncResponse>("api/session/sync",
+            new { playbackSessionId = sessionId, playing = false, currentTime = 3 }, ct);
+
+        // Assert
+        sync.Session!.CurrentTime.ShouldBe(80);
+    }
+
+    [Fact]
     public async Task sync_with_a_different_session_id_returns_the_server_session_and_ignores_the_client_state()
     {
         // Arrange

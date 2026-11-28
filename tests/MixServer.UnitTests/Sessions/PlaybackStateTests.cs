@@ -41,6 +41,19 @@ public sealed class PlaybackStateTests
     }
 
     [Fact]
+    public void constructor_without_a_last_playback_device_uses_the_session_device()
+    {
+        // Arrange
+        var session = Session(deviceId: PlayingDevice);
+
+        // Act
+        var state = new PlaybackState(session.Object, NullLogger<PlaybackState>.Instance) { NodePath = Mix };
+
+        // Assert
+        state.LastPlaybackDeviceId.ShouldBe(PlayingDevice);
+    }
+
+    [Fact]
     public void setting_a_device_then_clearing_it_keeps_that_device_as_the_last_playback_device()
     {
         // Arrange

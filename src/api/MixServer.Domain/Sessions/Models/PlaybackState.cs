@@ -22,7 +22,7 @@ public class PlaybackState(IPlaybackState session, ILogger<PlaybackState> logger
     private readonly object _lock = new();
 
     private Guid? _deviceId = session.DeviceId;
-    private Guid? _lastPlaybackDeviceId = session.LastPlaybackDeviceId;
+    private Guid? _lastPlaybackDeviceId = session.LastPlaybackDeviceId ?? session.DeviceId;
     private bool _playing = session.Playing;
     private TimeSpan _currentTime = session.CurrentTime;
     private Guid? _sessionId = session.SessionId;
