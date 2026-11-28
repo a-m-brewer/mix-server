@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Interfaces;
+namespace MixServer.Domain.Interfaces;
 
 public interface IHandler;
 

@@ -76,7 +76,7 @@ public class CurrentUserRepository : ICurrentUserRepository
     {
         return await LoadUserInternalAsync(InternalUserId);
     }
-    
+
     private async Task<DbUser?> LoadUserInternalAsync(string? userId)
     {
         if (string.IsNullOrWhiteSpace(userId))
@@ -118,7 +118,7 @@ public class CurrentUserRepository : ICurrentUserRepository
     public async Task LoadPagedPlaybackSessionsAsync(int sessionStartIndex, int sessionPageSize, CancellationToken cancellationToken)
     {
         await (await CurrentUserEntry())
-            .Collection(u =>u.PlaybackSessions)
+            .Collection(u => u.PlaybackSessions)
             .Query()
             .IncludeNode()
             .OrderByDescending(o => o.LastPlayed)
@@ -134,7 +134,7 @@ public class CurrentUserRepository : ICurrentUserRepository
             .Query()
             .Include(i => i.Node)
             .ThenInclude(t => t!.RootChild)
-            .Where(w => 
+            .Where(w =>
                 w.Node != null &&
                 w.Node.RootChild.RelativePath == nodePath.RootPath &&
                 w.Node.RelativePath == nodePath.RelativePath)
@@ -173,7 +173,7 @@ public class CurrentUserRepository : ICurrentUserRepository
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         return _context.Entry(user);
     }
 }

@@ -15,21 +15,22 @@ public abstract class NotificationService<T>(
     protected ILogger<T> Logger { get; } = logger;
 
     protected IServiceProvider ServiceProvider { get; } = serviceProvider;
-    
+
     public abstract void Initialize();
-    
+
     protected EventHandler<TEvent> CreateHandler<TEvent>(Func<object?, IServiceProvider, TEvent, Task> handler)
     {
         return (sender, e) => HandleEventFunc(sender, e, handler);
     }
-    
+
     private async void HandleEventFunc<TEvent>(object? sender, TEvent e, Func<object?, IServiceProvider, TEvent, Task> handler)
     {
         try
         {
             using var scope = ServiceProvider.CreateScope();
             await handler(sender, scope.ServiceProvider, e);
-        } catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             Logger.LogError(ex, "Error handling event {EventType}", typeof(TEvent).Name);
         }

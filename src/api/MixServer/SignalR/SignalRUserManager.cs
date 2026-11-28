@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 using MixServer.Domain.Users.Services;
 using MixServer.Infrastructure.EF.Entities;
@@ -16,7 +16,7 @@ public interface ISignalRUserManager : IConnectionManager
 
     Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken);
     void UserDisconnected(ClaimsPrincipal contextUser, SignalRConnectionId connectionId);
-    
+
     IReadOnlyList<SignalRConnectionId> GetConnectionsInGroups(params SignalRGroup[] groups);
 }
 
@@ -27,7 +27,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
     public event EventHandler? UserConnected;
 
     public IReadOnlyCollection<SignalRCallbackUser> ConnectedUsers => _users.Values.ToList();
-    
+
     public int UsersConnected => _users.Count;
 
     public async Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken)
@@ -46,12 +46,12 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
         {
             return;
         }
-        
+
         logger.LogInformation("User: {Username} (ID: {UserID}) connected from device: {DeviceId}",
             user.UserName ?? "Unknown",
             user.Id,
             contextUser.FindFirst(CustomClaimTypes.DeviceId)?.Value ?? "Unknown");
-        
+
         var userId = new SignalRUserId(contextUser.GetNameIdentifier());
 
         var groups = GetUserGroups(user, contextUser);
@@ -95,7 +95,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
 
         return connections.Any();
     }
-    
+
     private void RemoveConnection(ClaimsPrincipal contextUser, SignalRConnectionId connectionId)
     {
         var nameIdentifier = new SignalRUserId(contextUser.GetNameIdentifier());
@@ -136,7 +136,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
 
         return groups;
     }
-    
+
     private static void AddConnectionAndSetGroups(SignalRCallbackUser callbackUser,
         SignalRConnectionId connectionId,
         List<SignalRGroup> groups)

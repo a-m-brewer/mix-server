@@ -14,13 +14,13 @@ public static class EfIncludeExtensions
             .Include(i => i.Node)
             .ThenInclude(t => t!.Transcode);
     }
-    
+
     public static IQueryable<FolderSort> IncludeNode(this IQueryable<FolderSort> query)
     {
         return query.Include(session => session.Node)
             .ThenInclude(t => t!.RootChild);
     }
-    
+
     public static IQueryable<Transcode> IncludeNode(this IQueryable<Transcode> query)
     {
         return query

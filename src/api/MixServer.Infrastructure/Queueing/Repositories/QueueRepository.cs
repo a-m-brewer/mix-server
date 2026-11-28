@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Utilities;
@@ -25,7 +25,7 @@ public class QueueRepository(IServiceProvider serviceProvider)
         {
             return queue;
         }
-        
+
         var newQueue = new UserQueue(userId, serviceProvider.GetRequiredService<IReadWriteLock>());
         _queues[userId] = newQueue;
 
@@ -38,7 +38,7 @@ public class QueueRepository(IServiceProvider serviceProvider)
         {
             return queue;
         }
-        
+
         throw new NotFoundException(nameof(UserQueue), userId);
     }
 

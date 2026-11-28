@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Interfaces;
+using MixServer.Domain.Interfaces;
 using MixServer.Domain.Users.Repositories;
 using MixServer.Domain.Users.Services;
 using MixServer.Infrastructure.Users.Repository;
@@ -17,7 +17,7 @@ public class UpdateDevicePlaybackCapabilitiesCommandHandler(
             currentUserRepository.CurrentUserId,
             currentDeviceRepository.DeviceId,
             request.Capabilities);
-        
+
         return Task.CompletedTask;
     }
 }

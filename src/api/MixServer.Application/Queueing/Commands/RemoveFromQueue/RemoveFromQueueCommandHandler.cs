@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MixServer.Application.Queueing.Responses;
 using MixServer.Domain.Interfaces;
 using MixServer.Domain.Queueing.Entities;

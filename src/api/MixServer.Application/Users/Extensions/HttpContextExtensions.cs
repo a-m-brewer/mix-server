@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using MixServer.Domain.Exceptions;
 
 namespace MixServer.Application.Users.Extensions;

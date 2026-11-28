@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Exceptions;
+using MixServer.Domain.Exceptions;
 using MixServer.Domain.FileExplorer.Services.Caching;
 using MixServer.Domain.Persistence;
 using MixServer.Domain.Sessions.Accessors;
@@ -34,7 +34,7 @@ public class SessionService(
         var user = await currentUserRepository.GetCurrentUserAsync();
 
         var device = await requestedPlaybackDeviceAccessor.GetPlaybackDeviceAsync();
-        
+
         var file = await folderPersistenceService.GetFileAsync(request.NodePath, cancellationToken);
 
         canPlayOnDeviceValidator.ValidateCanPlayOrThrow(device, file);
@@ -65,11 +65,11 @@ public class SessionService(
         session.DeviceId = device.DeviceId;
 
         playbackTrackingService.UpdateSessionState(session);
-        
+
         user.CurrentPlaybackSession = session;
 
         await sessionHydrationService.HydrateAsync(session);
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.CurrentSessionUpdated(session.UserId, currentDeviceRepository.DeviceId, session));
         return session;
     }
@@ -77,14 +77,14 @@ public class SessionService(
     public async Task ClearUsersCurrentSessionAsync()
     {
         var user = await currentUserRepository.GetCurrentUserAsync();
-        
+
         if (user.CurrentPlaybackSession != null)
         {
             playbackTrackingService.ClearSession(user.Id);
         }
-        
+
         user.CurrentPlaybackSession = null;
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.CurrentSessionUpdated(user.Id, currentDeviceRepository.DeviceId, null));
     }
 
@@ -93,14 +93,14 @@ public class SessionService(
         var session = await playbackSessionRepository.GetAsync(id, cancellationToken);
 
         await sessionHydrationService.HydrateAsync(session);
-        
+
         return session;
     }
 
     public async Task<PlaybackSession> GetCurrentPlaybackSessionWithFileAsync(CancellationToken cancellationToken)
     {
         var session = await GetCurrentPlaybackSessionAsync(cancellationToken);
-        
+
         await sessionHydrationService.HydrateAsync(session);
 
         return session;

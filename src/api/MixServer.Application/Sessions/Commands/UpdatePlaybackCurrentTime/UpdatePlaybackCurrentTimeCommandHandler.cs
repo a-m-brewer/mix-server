@@ -16,7 +16,7 @@ public class UpdatePlaybackCurrentTimeCommandHandler(
     public async Task HandleAsync(UpdatePlaybackCurrentTimeCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         playbackTrackingService.UpdateAudioPlayerCurrentTime(
             currentUserRepository.CurrentUserId,
             currentDeviceRepository.DeviceId,

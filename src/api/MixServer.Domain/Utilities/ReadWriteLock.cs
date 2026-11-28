@@ -1,4 +1,4 @@
-﻿namespace MixServer.Domain.Utilities;
+namespace MixServer.Domain.Utilities;
 
 /// <summary>
 /// Uses a <see cref="ReaderWriterLockSlim"/> to invoke code.
@@ -12,7 +12,7 @@ public interface IReadWriteLock : IDisposable
     /// <param name="action">the code to invoke</param>
     /// <returns>The result of the action</returns>
     void ForRead(Action action);
-    
+
     /// <summary>
     /// Runs lockable code whose lock can be shared
     /// </summary>
@@ -37,7 +37,7 @@ public interface IReadWriteLock : IDisposable
     /// <param name="action">the code to invoke</param>
     /// <returns>The result of the action</returns>
     void ForUpgradeableRead(Action action);
-    
+
     /// <summary>
     /// Runs lockable code whose lock must be exclusive
     /// </summary>

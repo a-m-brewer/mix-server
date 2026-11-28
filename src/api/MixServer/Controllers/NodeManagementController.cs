@@ -27,7 +27,7 @@ public class NodeManagementController(
 
         return NoContent();
     }
-    
+
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

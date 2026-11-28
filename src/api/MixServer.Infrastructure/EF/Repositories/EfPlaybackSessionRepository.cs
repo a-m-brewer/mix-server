@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Sessions.Entities;
 using MixServer.Domain.Sessions.Repositories;

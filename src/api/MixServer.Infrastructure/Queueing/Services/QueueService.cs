@@ -39,14 +39,14 @@ public class QueueService(
     public async Task<QueueSnapshot> SetQueuePositionAsync(Guid queuePositionId, CancellationToken cancellationToken)
     {
         var queue = await GetOrAddQueueAsync(cancellationToken);
-        
+
         if (!queue.QueueItemExists(queuePositionId))
         {
             throw new NotFoundException(nameof(QueueSnapshot), queuePositionId);
         }
 
         queue.SetQueuePosition(queuePositionId);
-        
+
         var queueSnapshot = await GenerateQueueSnapshotAsync(queue, cancellationToken);
         unitOfWork.InvokeCallbackOnSaved(c =>
             c.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot));
@@ -63,7 +63,7 @@ public class QueueService(
 
         var queue = await GetOrAddQueueAsync(cancellationToken);
         queue.AddToQueue(file);
-        
+
         var queueSnapshot = await GenerateQueueSnapshotAsync(queue, cancellationToken);
         await callbackService.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot);
 
@@ -85,7 +85,7 @@ public class QueueService(
         }
 
         queue.RemoveUserQueueItems(ids);
-        
+
         var queueSnapshot = await GenerateQueueSnapshotAsync(queue, cancellationToken);
         await callbackService.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot);
 
@@ -96,7 +96,7 @@ public class QueueService(
     {
         var queue = await GetOrAddQueueAsync(cancellationToken);
         var queueOrder = queue.QueueOrder;
-        
+
         var currentQueueItemIndex = queueOrder.FindIndex(id => id == queue.CurrentQueuePositionId);
 
         var nextIndex = currentQueueItemIndex + offset;
@@ -114,18 +114,18 @@ public class QueueService(
         var nextQueuePositionId = queueOrder[nextIndex];
 
         queue.SetQueuePosition(nextQueuePositionId);
-        
+
         var queueSnapshot = await GenerateQueueSnapshotAsync(queue, cancellationToken);
         unitOfWork.InvokeCallbackOnSaved(c =>
             c.CurrentQueueUpdated(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, queueSnapshot));
-        
+
         return (PlaylistIncrementResult.Success, queueSnapshot);
     }
 
     public async Task ResortQueueAsync(CancellationToken cancellationToken)
     {
         var queue = await GetOrAddQueueAsync(cancellationToken);
-     
+
         var files = await GetPlayableFilesInFolderAsync(queue.CurrentFolderPath, cancellationToken);
 
         queue.Sort(files);
@@ -162,7 +162,7 @@ public class QueueService(
 
         return await GenerateQueueSnapshotAsync(queue, cancellationToken);
     }
-    
+
     private async Task<UserQueue> GetOrAddQueueAsync(CancellationToken cancellationToken)
     {
         var userId = currentUserRepository.CurrentUserId;
@@ -171,26 +171,26 @@ public class QueueService(
             logger.LogDebug("Skipping initializing queue for user as queue is already initialized");
             return queueRepository.GetOrThrow(userId);
         }
-        
+
         var currentUser = await currentUserRepository.GetCurrentUserAsync();
 
         await currentUserRepository.LoadCurrentPlaybackSessionAsync(cancellationToken);
-        
+
         var queue = queueRepository.GetOrAddQueue(userId);
 
         await SetQueueFolderAsync(queue, currentUser.CurrentPlaybackSession, cancellationToken);
-        
+
         return queue;
     }
-    
+
     private async Task<QueueSnapshot> SetQueueFolderAsync(UserQueue queue, PlaybackSession? nextSession, CancellationToken cancellationToken)
     {
         queue.CurrentFolderPath = nextSession?.NodeEntity.Path.Parent;
         queue.ClearUserQueue();
-        
+
         var files = await GetPlayableFilesInFolderAsync(queue.CurrentFolderPath, cancellationToken);
         var nextSessionPath = nextSession?.NodeEntity.Path;
-        
+
         if (nextSessionPath is not null && files.All(a => !a.Path.IsEqualTo(nextSessionPath)))
         {
             files.Add(await fileService.GetFileAsync(nextSessionPath));
@@ -210,12 +210,12 @@ public class QueueService(
 
         return queueSnapshot;
     }
-    
+
     private async Task<QueueSnapshot> GenerateQueueSnapshotAsync(UserQueue userQueue, CancellationToken cancellationToken)
     {
         return await GenerateQueueSnapshotAsync(userQueue, await GetPlayableFilesInFolderAsync(userQueue.CurrentFolderPath, cancellationToken));
     }
-    
+
     private async Task<QueueSnapshot> GenerateQueueSnapshotAsync(UserQueue userQueue, IEnumerable<IFileExplorerFileNode> folderFiles)
     {
         var userQueueFiles = await fileService.GetFilesAsync(userQueue.UserQueueItemsAbsoluteFilePaths);
@@ -228,14 +228,14 @@ public class QueueService(
             .ToDictionary(k => k.Path, v => v);
 
         var items = userQueue.GenerateQueueSnapshotItems(distinctFiles);
-        
+
         var previousValidOffset = userQueue.CurrentQueuePositionId.HasValue
             ? await GetNextValidQueuePositionAsync(userQueue.CurrentQueuePositionId.Value, false, items)
             : null;
         var nextValidOffset = userQueue.CurrentQueuePositionId.HasValue
             ? await GetNextValidQueuePositionAsync(userQueue.CurrentQueuePositionId.Value, true, items)
             : null;
-        
+
         return new QueueSnapshot(userQueue.CurrentQueuePositionId, previousValidOffset, nextValidOffset, items);
     }
 
@@ -252,7 +252,7 @@ public class QueueService(
             .Where(w => w.PlaybackSupported)
             .ToList();
     }
-    
+
     private async Task<Guid?> GetNextValidQueuePositionAsync(Guid currentQueuePosition,
         bool skip,
         List<QueueSnapshotItem> queueItems)
@@ -261,9 +261,9 @@ public class QueueService(
         {
             return null;
         }
-        
+
         var requestedOffset = skip ? 1 : -1;
-        
+
         var currentIndex = queueItems.FindIndex(f => f.Id == currentQueuePosition);
         var offsetIndex = currentIndex + requestedOffset;
 

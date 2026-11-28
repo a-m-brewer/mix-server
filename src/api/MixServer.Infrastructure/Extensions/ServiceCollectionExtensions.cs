@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MixServer.Domain.FileExplorer.Services;
@@ -47,7 +47,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PlaybackTrackingService>();
         services.AddSingleton<IPlaybackTrackingService>(sp => sp.GetRequiredService<PlaybackTrackingService>());
         services.AddTransient<IPlaybackTrackingAccessor, PlaybackTrackingAccessor>();
-        
+
         services.Scan(s => s.FromAssemblyOf<IRateLimiter>()
             .AddClasses(c => c.AssignableTo<IRateLimiter>())
             .AsImplementedInterfaces()
@@ -65,7 +65,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IRequestedPlaybackDeviceAccessor, RequestedPlaybackDeviceAccessor>();
 
         services.AddTransient<ITagBuilderFactory, TagLibSharpTagBuilderFactory>();
-        
+
         return services;
     }
 }

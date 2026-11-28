@@ -19,7 +19,7 @@ public class SessionHydrationService(
         var currentNode = await fileService.GetFileAsync(session.NodeEntity.Path);
 
         playbackTrackingService.Populate(session);
-        
+
         session.StreamKey = streamKeyService.GenerateKey(session.Id.ToString());
 
         session.File = currentNode;

@@ -19,7 +19,7 @@ public interface IFolderCacheService
     event EventHandler<FolderCacheServiceItemRemovedEventArgs> ItemRemoved;
 
     event EventHandler<IFileExplorerFolder> FolderAdded;
-    
+
     event EventHandler<IFileExplorerFolder> FolderRemoved;
 
     Task<ICacheFolder> GetOrAddAsync(NodePath nodePath);
@@ -144,7 +144,7 @@ public class FolderCacheService : IFolderCacheService
         value.ItemRemoved -= OnItemRemoved;
 
         value.Dispose();
-        
+
         FolderRemoved?.Invoke(this, value.Folder);
     }
 

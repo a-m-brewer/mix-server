@@ -27,7 +27,7 @@ public class SyncPlaybackSessionCommandHandler(
     public async Task<SyncPlaybackSessionResponse> HandleAsync(SyncPlaybackSessionCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         var serverSession = await sessionService.GetCurrentPlaybackSessionWithFileAsync(cancellationToken);
 
         if (serverSession.File is { Parent.BelongsToRootChild: false })
@@ -41,7 +41,7 @@ public class SyncPlaybackSessionCommandHandler(
                 Session = null
             };
         }
-        
+
         if (ClientHasNoPlaybackSession(request) ||
             CurrentPlaybackSessionsDiffer(request, serverSession) ||
             CurrentlyPlayingOnAnotherDevice(serverSession))
@@ -52,7 +52,7 @@ public class SyncPlaybackSessionCommandHandler(
                 Session = converter.Convert(serverSession, false)
             };
         }
-        
+
         if (request.Playing)
         {
             deviceTrackingService.SetInteraction(
@@ -67,7 +67,7 @@ public class SyncPlaybackSessionCommandHandler(
         {
             serverSession.CurrentTime = TimeSpan.FromSeconds(request.CurrentTime);
         }
-        
+
         serverSession.Playing = request.Playing;
 
         playbackTrackingService.UpdateSessionStateIncludingPlaying(serverSession);
@@ -87,7 +87,7 @@ public class SyncPlaybackSessionCommandHandler(
     private static bool CurrentPlaybackSessionsDiffer(SyncPlaybackSessionCommand command, PlaybackSession serverSession) =>
         serverSession.Id != command.PlaybackSessionId;
 
-    private bool PlayedOnAnotherDeviceSinceLastSync(IPlaybackState serverSession) => 
+    private bool PlayedOnAnotherDeviceSinceLastSync(IPlaybackState serverSession) =>
         serverSession.LastPlaybackDeviceId != currentDeviceRepository.DeviceId;
 
     private bool CurrentlyPlayingOnAnotherDevice(PlaybackSession serverSession) =>

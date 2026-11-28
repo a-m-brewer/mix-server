@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 
 namespace MixServer.Infrastructure.Server.Settings;
 
@@ -53,7 +53,7 @@ public class HostSettings
                     {
                         validUrl += $":{port}";
                     }
-                    
+
                     validUrls.Add(validUrl);
                 }
             }

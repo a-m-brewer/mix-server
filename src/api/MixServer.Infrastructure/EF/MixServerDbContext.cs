@@ -1,4 +1,4 @@
-﻿#nullable disable
+#nullable disable
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -13,17 +13,17 @@ namespace MixServer.Infrastructure.EF;
 public class MixServerDbContext(DbContextOptions<MixServerDbContext> options) : IdentityDbContext<DbUser>(options)
 {
     public DbSet<PlaybackSession> PlaybackSessions { get; set; }
-    
+
     public DbSet<FolderSort> FolderSorts { get; set; }
 
     public DbSet<Device> Devices { get; set; }
-    
+
     public DbSet<Transcode> Transcodes { get; set; }
 
     public DbSet<UserCredential> UserCredentials { get; set; }
-    
+
     public DbSet<FileExplorerNodeEntityBase> Nodes { get; set; }
-    
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

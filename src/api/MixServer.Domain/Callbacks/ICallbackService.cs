@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.FileExplorer.Models;
+using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.FileExplorer.Models.Metadata;
 using MixServer.Domain.Queueing.Entities;
 using MixServer.Domain.Sessions.Entities;
@@ -13,7 +13,7 @@ namespace MixServer.Domain.Callbacks;
 public interface ICallbackService
 {
     IReadOnlyCollection<string> ConnectedUserIds { get; }
-    
+
     Task CurrentSessionUpdated(string userId, Guid deviceId, PlaybackSession? session);
     Task CurrentQueueUpdated(string userId, QueueSnapshot queueSnapshot);
     Task CurrentQueueUpdated(string userId, Guid deviceId, QueueSnapshot queueSnapshot);

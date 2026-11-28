@@ -12,7 +12,7 @@ public class EfFolderExplorerNodeEntityRepository(MixServerDbContext context) : 
         IQueryable<TEntity> query = context.Nodes
             .OfType<TEntity>()
             .Include(i => i.RootChild);
-        
+
         if (typeof(TEntity).IsAssignableTo(typeof(FileExplorerFileNodeEntity)))
         {
             query = query
@@ -20,7 +20,7 @@ public class EfFolderExplorerNodeEntityRepository(MixServerDbContext context) : 
                 .Include(i => i.Transcode)
                 .Cast<TEntity>();
         }
-        
+
         return await query
             .FirstOrDefaultAsync(f => f.RelativePath == nodePath.RelativePath && f.RootChild.RelativePath == nodePath.RootPath, cancellationToken);
     }

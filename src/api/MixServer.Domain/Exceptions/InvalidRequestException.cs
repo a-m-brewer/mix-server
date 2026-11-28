@@ -2,7 +2,7 @@ namespace MixServer.Domain.Exceptions;
 
 public class InvalidRequestException : MixServerException
 {
-    public Dictionary<string, string[]> Errors { get; set; } = new ();
+    public Dictionary<string, string[]> Errors { get; set; } = new();
 
     public InvalidRequestException(string message) :
         this(message, new Dictionary<string, string[]>
@@ -19,7 +19,7 @@ public class InvalidRequestException : MixServerException
         })
     {
     }
-    
+
     public InvalidRequestException(string message, Dictionary<string, string[]> errors)
         : base(message)
     {

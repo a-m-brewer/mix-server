@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Persistence;
+using MixServer.Domain.Persistence;
 using MixServer.Domain.Sessions.Entities;
 
 namespace MixServer.Domain.Sessions.Repositories;

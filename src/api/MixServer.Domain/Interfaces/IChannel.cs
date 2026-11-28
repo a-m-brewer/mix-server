@@ -13,7 +13,7 @@ public class RequestDto<T>(T request, Action onComplete) : IDisposable
     public void Dispose()
     {
         GC.SuppressFinalize(this);
-        
+
         onComplete.Invoke();
     }
 }
@@ -60,7 +60,7 @@ public class ChannelBase<T>(bool deDuplicateRequests = true) : IChannel<T>
             });
             return true;
         }
-        
+
         request = null;
         return false;
     }

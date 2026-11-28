@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -36,7 +36,7 @@ public class JwtService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         var tokenOptions = new JwtSecurityToken(
             issuer: jwtSettings.Value.ValidIssuer,
             audience: audience,
@@ -58,18 +58,18 @@ public class JwtService(
     public async Task<(string Username, IReadOnlyCollection<Claim> Claims)> GetUsernameAndClaimsFromTokenAsync(string token)
     {
         var claimsPrincipal = await GetPrincipalFromTokenAsync(token);
-        
+
         var username = GetUsernameFromToken(claimsPrincipal);
-        
+
         var claims = GetClaimsFromToken(claimsPrincipal);
-        
+
         return (username, claims);
     }
 
     public async Task<string> GetUsernameFromTokenAsync(string token)
     {
         var claimsPrincipal = await GetPrincipalFromTokenAsync(token);
-        
+
         return GetUsernameFromToken(claimsPrincipal);
     }
 
@@ -81,14 +81,14 @@ public class JwtService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         return username;
     }
 
     public async Task<IReadOnlyCollection<Claim>> GetClaimsFromTokenAsync(string token)
     {
         var claimsPrincipal = await GetPrincipalFromTokenAsync(token);
-        
+
         return GetClaimsFromToken(claimsPrincipal);
     }
 
@@ -99,7 +99,7 @@ public class JwtService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         var expectedKey = GenerateKey(key, expires).Key;
         if (expectedKey != signedKey)
         {
@@ -134,7 +134,7 @@ public class JwtService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         return validationResult.ClaimsIdentity;
     }
 
@@ -160,7 +160,7 @@ public class JwtService(
             hostSettings.Value,
             jwtSettings.Value,
             validateLifetime);
-    
+
     private SymmetricSecurityKey GetPrivateKey()
     {
         var key = Encoding.UTF8.GetBytes(jwtSettings.Value.SecurityKey);
@@ -168,7 +168,7 @@ public class JwtService(
 
         return secret;
     }
-    
+
     private static SymmetricSecurityKey GetPrivateKey(string securityKey)
     {
         var key = Encoding.UTF8.GetBytes(securityKey);
@@ -181,7 +181,7 @@ public class JwtService(
     {
         return Math.Floor((dateTime - new DateTime(1970, 1, 1)).TotalMilliseconds);
     }
-    
+
     private StreamKey GenerateKey(string value, double expires)
     {
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(jwtSettings.Value.SecurityKey));

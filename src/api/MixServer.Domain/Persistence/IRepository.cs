@@ -1,9 +1,9 @@
-﻿namespace MixServer.Domain.Persistence;
+namespace MixServer.Domain.Persistence;
 
-public interface IRepository {}
+public interface IRepository { }
 
-public interface IScopedRepository : IRepository {}
+public interface IScopedRepository : IRepository { }
 
-public interface ITransientRepository : IRepository {}
+public interface ITransientRepository : IRepository { }
 
-public interface ISingletonRepository : IRepository {}
+public interface ISingletonRepository : IRepository { }

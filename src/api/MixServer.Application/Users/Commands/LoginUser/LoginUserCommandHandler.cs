@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using MixServer.Application.Users.Extensions;
 using MixServer.Domain.Interfaces;
@@ -15,7 +15,7 @@ public class LoginUserCommandHandler(
     public async Task<LoginCommandResponse> HandleAsync(LoginUserCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         request.Audience = httpContextAccessor.GetRequestAuthority();
 
         var response = await userAuthenticationService.LoginAsync(request, cancellationToken);

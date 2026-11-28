@@ -60,7 +60,7 @@ public class PlaybackTrackingService(
     private void UpdateSessionState(IPlaybackSession session, bool includePlaying)
     {
         var nodePath = session.NodeEntity.Path;
-            
+
         if (_playingItems.TryGetValue(session.UserId, out var existingItem))
         {
             existingItem.UpdateWithoutEvents(session, nodePath, includePlaying);
@@ -68,13 +68,13 @@ public class PlaybackTrackingService(
         else
         {
             logger.LogInformation("Started tracking user's ({UserId}) playback state", session.UserId);
-                
+
             var newSession = new PlaybackState(session, loggerFactory.CreateLogger<PlaybackState>())
             {
                 NodePath = nodePath
             };
             newSession.AudioPlayerStateUpdated += OnAudioPlayerStateUpdated;
-                
+
             _playingItems[session.UserId] = newSession;
         }
     }
@@ -102,10 +102,10 @@ public class PlaybackTrackingService(
             logger.LogTrace("Failed to acquire lease to update user: {UserId}'s session due to to many requests", userId);
             return;
         }
-            
+
         if (state.DeviceId != requestingDeviceId)
         {
-            logger.LogWarning("Could not update playback current time for user: {UserId} due mismatching devices" + 
+            logger.LogWarning("Could not update playback current time for user: {UserId} due mismatching devices" +
                               " Requesting Device: {RequestingDeviceId} State DeviceId: {StateDeviceId}",
                 userId,
                 requestingDeviceId,
@@ -121,7 +121,7 @@ public class PlaybackTrackingService(
 
         state.UpdateAudioPlayerCurrentTime(requestingDeviceId, currentTime);
     }
-    
+
     public void WaitForPause(string userId)
     {
         if (!_playingItems.TryGetValue(userId, out var state))
@@ -138,7 +138,7 @@ public class PlaybackTrackingService(
         {
             throw new NotFoundException(nameof(PlaybackState), userId);
         }
-            
+
         state.SetPlaying(playing, currentTime);
     }
 
@@ -151,7 +151,7 @@ public class PlaybackTrackingService(
 
         state.Seek(time);
     }
-    
+
     private async void OnAudioPlayerStateUpdated(object? sender, AudioPlayerStateUpdateType type)
     {
         if (sender is not IPlaybackState playbackState)
@@ -165,7 +165,7 @@ public class PlaybackTrackingService(
             var callbackService = scope.ServiceProvider.GetRequiredService<ICallbackService>();
 
             await callbackService.PlaybackStateUpdated(playbackState, type);
-            
+
             _ = TrySavePlaybackStateAsync(playbackState, type);
         }
         catch (Exception e)
@@ -207,28 +207,28 @@ public class PlaybackTrackingService(
         {
             // Debounce saving
             case AudioPlayerStateUpdateType.CurrentTime:
-            {
-                await _saveSessionStateDebouncer.DebounceAsync(playbackState.SessionId.Value,
-                    async () => { await SavePlaybackStateAsync(playbackState, cancellationToken); }, cancellationToken);
-                break;
-            }
+                {
+                    await _saveSessionStateDebouncer.DebounceAsync(playbackState.SessionId.Value,
+                        async () => { await SavePlaybackStateAsync(playbackState, cancellationToken); }, cancellationToken);
+                    break;
+                }
             // Save immediately
             case AudioPlayerStateUpdateType.Seek:
             case AudioPlayerStateUpdateType.Playing:
-            {
-                await SavePlaybackStateAsync(playbackState, cancellationToken);
-                break;
-            }
+                {
+                    await SavePlaybackStateAsync(playbackState, cancellationToken);
+                    break;
+                }
             // Don't save
             case AudioPlayerStateUpdateType.PlaybackGranted:
             default:
-            {
-                logger.LogTrace("Not saving playback state for update type: {UpdateType}", type);
-                break;
-            }
+                {
+                    logger.LogTrace("Not saving playback state for update type: {UpdateType}", type);
+                    break;
+                }
         }
     }
-    
+
     private async Task SavePlaybackStateAsync(IPlaybackState playbackState, CancellationToken cancellationToken = default)
     {
         try
@@ -241,7 +241,7 @@ public class PlaybackTrackingService(
             logger.LogDebug("Saving Session: {SessionId}", playbackState.SessionId);
             currentUserRepository.SetUserId(playbackState.UserId);
             var currentUser = await currentUserRepository.GetCurrentUserAsync();
-            
+
             if (playbackState.SessionId == null || playbackState.SessionId == Guid.Empty)
             {
                 logger.LogWarning("Failed to save playback state as there is currently no session associated with User: {UserId}", playbackState.UserId);

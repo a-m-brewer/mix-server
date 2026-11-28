@@ -1,4 +1,4 @@
-﻿using MixServer.Application.FileExplorer.Dtos;
+using MixServer.Application.FileExplorer.Dtos;
 
 namespace MixServer.SignalR.Events;
 

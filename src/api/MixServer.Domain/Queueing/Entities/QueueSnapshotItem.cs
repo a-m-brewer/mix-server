@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.FileExplorer.Models;
+using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.Queueing.Enums;
 
 namespace MixServer.Domain.Queueing.Entities;

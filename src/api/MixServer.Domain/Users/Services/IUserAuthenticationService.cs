@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.Users.Enums;
+using MixServer.Domain.Users.Enums;
 using MixServer.Domain.Users.Requests;
 using MixServer.Domain.Users.Responses;
 

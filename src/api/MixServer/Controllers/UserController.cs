@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MixServer.Application.Users.Commands.AddUser;
 using MixServer.Application.Users.Commands.DeleteUser;
@@ -45,7 +45,7 @@ public class UserController(
     {
         return Ok(await addUserCommandHandler.HandleAsync(command, cancellationToken));
     }
-    
+
     [HttpPut("{userId}")]
     [Authorize(Policy = Policies.IsAdminOrOwner)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -55,12 +55,12 @@ public class UserController(
     public async Task<IActionResult> UpdateUser([FromRoute] string userId, [FromBody] UpdateUserCommand command, CancellationToken cancellationToken)
     {
         command.UserId = userId;
-        
+
         await updateUserCommandHandler.HandleAsync(command, cancellationToken);
-        
+
         return NoContent();
     }
-    
+
     [HttpDelete("{userId}")]
     [Authorize(Policy = Policies.IsAdminOrOwner)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -73,10 +73,10 @@ public class UserController(
         {
             UserId = userId
         }, cancellationToken);
-        
+
         return NoContent();
     }
-    
+
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(LoginCommandResponse), StatusCodes.Status200OK)]
@@ -96,10 +96,10 @@ public class UserController(
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command, CancellationToken cancellationToken)
     {
         await resetPasswordCommandHandler.HandleAsync(command, cancellationToken);
-        
+
         return NoContent();
     }
-    
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(RefreshUserResponse), StatusCodes.Status200OK)]

@@ -1,4 +1,4 @@
-﻿using MixServer.Application.FileExplorer.Queries.GetNode;
+using MixServer.Application.FileExplorer.Queries.GetNode;
 using MixServer.Application.Queueing.Responses;
 using MixServer.Application.Sessions.Dtos;
 using MixServer.Application.Sessions.Responses;
@@ -21,7 +21,7 @@ public class PlaybackSessionDtoConverter(
     IConverter<IFileExplorerFileNode, FileExplorerFileNodeResponse> fileNodeConverter,
     IConverter<QueueSnapshot, QueueSnapshotDto> queueSnapshotDtoConverter)
     : IPlaybackSessionDtoConverter
-        
+
 {
     public PlaybackSessionDto Convert(IPlaybackSession value, bool value2)
     {

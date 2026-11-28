@@ -5,7 +5,7 @@ using MixServer.Infrastructure.EF.Entities;
 
 namespace MixServer.Application.Users.Converters;
 
-public class UserDtoConverter 
+public class UserDtoConverter
     : IConverter<DbUser, UserDto>,
         IConverter<IUser, UserDto>
 {

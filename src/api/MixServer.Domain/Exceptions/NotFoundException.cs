@@ -5,7 +5,7 @@ public class NotFoundException : MixServerException
     public NotFoundException(string table, Guid id) : this(table, id.ToString())
     {
     }
-    
+
     public NotFoundException(string table, string id) : base($"Item={id} does not exist in Table={table}")
     {
     }

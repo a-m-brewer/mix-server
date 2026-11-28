@@ -1,4 +1,4 @@
-﻿using MixServer.Domain.FileExplorer.Models;
+using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.Persistence;
 using MixServer.Domain.Streams.Entities;
 

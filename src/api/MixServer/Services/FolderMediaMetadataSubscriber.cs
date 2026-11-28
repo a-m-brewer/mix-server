@@ -14,7 +14,7 @@ public class FolderMediaMetadataSubscriber(
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         await Task.Yield();
-        
+
         folderCacheService.FolderAdded += FolderCacheServiceOnFolderAdded;
         folderCacheService.FolderRemoved += FolderCacheServiceOnFolderRemoved;
         folderCacheService.ItemAdded += FolderCacheServiceOnItemAdded;
@@ -25,14 +25,14 @@ public class FolderMediaMetadataSubscriber(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         await Task.Yield();
-        
+
         folderCacheService.FolderAdded -= FolderCacheServiceOnFolderAdded;
         folderCacheService.FolderRemoved -= FolderCacheServiceOnFolderRemoved;
         folderCacheService.ItemAdded -= FolderCacheServiceOnItemAdded;
         folderCacheService.ItemUpdated -= FolderCacheServiceOnItemUpdated;
         folderCacheService.ItemRemoved -= FolderCacheServiceOnItemRemoved;
     }
-    
+
     private void FolderCacheServiceOnFolderAdded(object? sender, IFileExplorerFolder e)
     {
         var paths = e.Children
@@ -62,29 +62,29 @@ public class FolderMediaMetadataSubscriber(
 
         _ = updateChannel.WriteAsync(new UpdateMediaMetadataRequest([fileNode.Path]));
     }
-    
+
     private void FolderCacheServiceOnItemUpdated(object? sender, FolderCacheServiceItemUpdatedEventArgs e)
     {
         if (e.Item is not IFileExplorerFileNode fileNode || !fileNode.Metadata.IsMedia)
         {
             return;
         }
-        
+
         if (!e.OldPath.IsEqualTo(e.Item.Path))
         {
             _ = removeChannel.WriteAsync(new RemoveMediaMetadataRequest([e.OldPath]));
         }
-        
+
         _ = updateChannel.WriteAsync(new UpdateMediaMetadataRequest([fileNode.Path]));
     }
-    
+
     private void FolderCacheServiceOnItemRemoved(object? sender, FolderCacheServiceItemRemovedEventArgs e)
     {
         if (e.Node is not IFileExplorerFileNode fileNode || !fileNode.Metadata.IsMedia)
         {
             return;
         }
-        
+
         _ = removeChannel.WriteAsync(new RemoveMediaMetadataRequest([fileNode.Path]));
     }
 }

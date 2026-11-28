@@ -15,9 +15,9 @@ public interface IJwtService : IStreamKeyService
         IEnumerable<Claim> claims);
 
     string GenerateRefreshToken();
-    
+
     Task<(string Username, IReadOnlyCollection<Claim> Claims)> GetUsernameAndClaimsFromTokenAsync(string token);
-    
+
     Task<string> GetUsernameFromTokenAsync(string token);
 
     Task<IReadOnlyCollection<Claim>> GetClaimsFromTokenAsync(string token);

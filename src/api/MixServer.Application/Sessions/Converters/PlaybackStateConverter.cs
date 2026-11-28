@@ -5,7 +5,7 @@ using MixServer.Domain.Sessions.Models;
 
 namespace MixServer.Application.Sessions.Converters;
 
-public interface IPlaybackStateConverter : 
+public interface IPlaybackStateConverter :
     IConverter<IPlaybackState, AudioPlayerStateUpdateType, PlaybackStateDto>,
     IConverter<IPlaybackState, bool, PlaybackGrantedDto>
 {

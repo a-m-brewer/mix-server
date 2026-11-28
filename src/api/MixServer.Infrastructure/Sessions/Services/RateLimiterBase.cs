@@ -35,7 +35,7 @@ public abstract class RateLimiterBase<TKey>(IReadWriteLock readWriteLock) : IRat
             return lease.IsAcquired;
         });
     }
-    
+
     protected abstract TimeSpan Window { get; }
 
     private RateLimiter CreateRateLimiter()

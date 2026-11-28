@@ -1,4 +1,4 @@
-﻿namespace MixServer.Infrastructure.Queueing.Models;
+namespace MixServer.Infrastructure.Queueing.Models;
 
 public class FolderQueueSortItem : QueueSortItem
 {

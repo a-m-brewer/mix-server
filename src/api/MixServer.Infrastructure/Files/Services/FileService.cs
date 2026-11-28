@@ -32,7 +32,7 @@ public class FileService(
 
         await currentUserRepository.LoadFileSortByAbsolutePathAsync(nodePath, cancellationToken);
         folder.Sort = (await currentUserRepository.GetCurrentUserAsync()).GetSortOrDefault(nodePath);
-    
+
         return folder;
     }
 
@@ -49,7 +49,7 @@ public class FileService(
         {
             throw new ForbiddenRequestException("You do not have permission to access this folder");
         }
-        
+
         var folder = await GetFolderAsync(nodePath, cancellationToken);
 
         return folder.Node.Exists
@@ -70,12 +70,12 @@ public class FileService(
             var parent = groupedPaths.First(f => f.Folder.Node.Path.IsEqualTo(nodePath.Parent)).Folder;
             var file = parent.Children
                 .OfType<IFileExplorerFileNode>()
-                .FirstOrDefault(f => f.Path.IsEqualTo(nodePath)) ?? 
+                .FirstOrDefault(f => f.Path.IsEqualTo(nodePath)) ??
                        fileExplorerConverter.Convert(new FileInfo(nodePath.AbsolutePath), parent.Node);
 
             files.Add(file);
         }
-        
+
         return files;
     }
 
@@ -100,12 +100,12 @@ public class FileService(
             default:
                 throw new NotFoundException(nameof(destinationPath.Parent), destinationPath.Parent.AbsolutePath);
         }
-        
+
         if (File.Exists(destinationPath.AbsolutePath) && !overwrite)
         {
             throw new ConflictException(destinationPath.Parent.AbsolutePath, destinationPath.FileName);
         }
-        
+
         var type = GetNodeTypeOrThrow(sourcePath);
 
         if (type == FileExplorerNodeType.File)
@@ -129,7 +129,7 @@ public class FileService(
     {
         // check if file or folder
         var type = GetNodeTypeOrThrow(nodePath);
-        
+
         if (type == FileExplorerNodeType.File)
         {
             File.Delete(nodePath.AbsolutePath);
@@ -150,12 +150,12 @@ public class FileService(
         {
             return FileExplorerNodeType.File;
         }
-        
+
         if (Directory.Exists(nodePath.AbsolutePath))
         {
             return FileExplorerNodeType.Folder;
         }
-        
+
         return null;
     }
 

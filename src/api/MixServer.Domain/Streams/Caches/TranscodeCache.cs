@@ -81,8 +81,8 @@ public class TranscodeCache(
 
     public TranscodeState GetTranscodeStatus(NodePath nodePath)
     {
-        var transcode = _transcodeFolders.Values.SingleOrDefault(s => 
-            s.Path.RootPath == nodePath.RootPath && 
+        var transcode = _transcodeFolders.Values.SingleOrDefault(s =>
+            s.Path.RootPath == nodePath.RootPath &&
             s.Path.RelativePath == nodePath.RelativePath);
 
         if (transcode is null)
@@ -110,7 +110,7 @@ public class TranscodeCache(
         var transcode = _transcodeFolders.TryGetValue(transcodeId, out var value)
             ? value
             : throw new NotFoundException(nameof(Transcode), transcodeId);
-        
+
         return transcode.GetPlaylistOrThrow();
     }
 
@@ -123,7 +123,7 @@ public class TranscodeCache(
         {
             throw new NotFoundException(nameof(Transcode), split[0]);
         }
-        
+
         return transcode.GetSegmentOrThrow(segment);
     }
 
@@ -141,7 +141,7 @@ public class TranscodeCache(
             logger.LogWarning("Missing directory name for {Path}", e.Path.AbsolutePath);
             return;
         }
-        
+
         if (!Guid.TryParse(transcodeIdString, out var transcodeId))
         {
             logger.LogWarning("Invalid directory name for {Hash}", transcodeIdString);
@@ -166,7 +166,7 @@ public class TranscodeCache(
             folder.ItemRemoved += TranscodeFolderOnItemRemoved;
 
             var nodePath = transcodeEntity.NodeEntity.Path;
-            
+
             var transcode = new TranscodeCacheItem(loggerFactory.CreateLogger<TranscodeCacheItem>())
             {
                 TranscodeId = transcodeId,
@@ -180,7 +180,7 @@ public class TranscodeCache(
             SendTranscodeStatusUpdated(transcode.Path);
 
             transcode.HasCompletePlaylistChanged += TranscodeOnHasCompletePlaylistChanged;
-            
+
             _transcodeFolders[transcodeId] = transcode;
             logger.LogInformation("Added transcode folder {Hash}", transcodeIdString);
         }
@@ -192,7 +192,7 @@ public class TranscodeCache(
 
     private void CacheFolderOnItemRemoved(object? sender, IFileExplorerNode path)
         => CacheFolderOnItemRemoved(path.Path);
-    
+
     // ReSharper disable once AsyncVoidMethod
     private async void CacheFolderOnItemRemoved(NodePath path)
     {
@@ -211,9 +211,9 @@ public class TranscodeCache(
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             unitOfWork.GetRepository<ITranscodeRepository>()
                 .Remove(transcodeId);
-            
+
             unitOfWork.OnSaved(() => SendTranscodeStatusUpdatedAsync(transcode.Path));
-            
+
             await unitOfWork.SaveChangesAsync();
         }
         catch (Exception e)
@@ -315,7 +315,7 @@ public class TranscodeCache(
             await SendTranscodeStatusUpdatedAsync(nodePath).ConfigureAwait(false);
         });
     }
-    
+
     private Task SendTranscodeStatusUpdatedAsync(NodePath nodePath)
     {
         try
@@ -329,7 +329,7 @@ public class TranscodeCache(
         {
             logger.LogError(e, "Failed to send transcode status updated event");
         }
-        
+
         return Task.CompletedTask;
     }
 }

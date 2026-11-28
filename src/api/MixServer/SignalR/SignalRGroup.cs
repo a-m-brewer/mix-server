@@ -1,4 +1,4 @@
-﻿namespace MixServer.SignalR;
+namespace MixServer.SignalR;
 
 public struct SignalRGroup(string groupName) : IEquatable<SignalRGroup>
 {

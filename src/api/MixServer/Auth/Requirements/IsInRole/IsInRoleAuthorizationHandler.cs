@@ -14,7 +14,7 @@ public class IsInRoleAuthorizationHandler(IServiceProvider serviceProvider) : Au
         var sp = scope.ServiceProvider;
         var userManager = sp.GetRequiredService<UserManager<DbUser>>();
         var roleService = sp.GetRequiredService<IIdentityUserRoleService>();
-        
+
         var userId = context.User.Claims.SingleOrDefault(s => s.Type == CustomClaimTypes.UserId)?.Value;
 
         if (string.IsNullOrWhiteSpace(userId))

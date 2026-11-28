@@ -20,20 +20,20 @@ public class ProcessTranscodeCommandHandler(
     public async Task HandleAsync(TranscodeRequest request, CancellationToken cancellationToken)
     {
         var transcode = await transcodeRepository.GetAsync(request.TranscodeId, cancellationToken);
-        
+
         var transcodeIdString = transcode.Id.ToString();
 
         var transcodeFolder = cacheFolderSettings.Value.GetTranscodeFolder(transcodeIdString);
-        
+
         var bitrate = request.Bitrate == 0
             ? transcodeSettings.Value.DefaultBitrate
             : request.Bitrate;
         var hlsTime = transcodeSettings.Value.HlsTimeInSeconds;
-        
+
         logger.LogInformation("Starting transcode for {AbsoluteFilePath} ({TranscodeId})",
             transcode.NodeEntity.Path.AbsolutePath,
             transcodeIdString);
-        
+
         var result = await Cli.Wrap(ffmpegSettings.Value.Path)
             .WithValidation(CommandResultValidation.None)
             .WithArguments([
@@ -52,7 +52,7 @@ public class ProcessTranscodeCommandHandler(
             .WithStandardOutputPipe(PipeTarget.ToDelegate(line => logger.LogTrace("[{Hash}] {StdOutLine}", transcodeIdString, line)))
             .WithStandardErrorPipe(PipeTarget.ToDelegate(line => logger.LogDebug("[{Hash}] {StdErrLine}", transcodeIdString, line)))
             .ExecuteAsync(cancellationToken);
-        
+
         logger.LogInformation("Transcode {AbsoluteFilePath} ({Hash}) finished after {RunTime} ({StartTime}-{ExitTime}) with exit code {ExitCode}",
             transcode.NodeEntity.Path.AbsolutePath,
             transcodeIdString,
@@ -67,7 +67,7 @@ public class ProcessTranscodeCommandHandler(
         }
         else
         {
-            logger.LogError("Transcode of {AbsoluteFilePath} ({Hash}) failed cleaning up resources", 
+            logger.LogError("Transcode of {AbsoluteFilePath} ({Hash}) failed cleaning up resources",
                 transcode.NodeEntity.Path.AbsolutePath,
                 transcodeIdString);
 

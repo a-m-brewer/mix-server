@@ -17,9 +17,9 @@ public class FileExplorerNodeResponse
     public required FileExplorerNodeType Type { get; init; }
 
     public required bool Exists { get; init; }
-    
+
     public required DateTime CreationTimeUtc { get; init; }
-    
+
     [UsedImplicitly]
     public static IEnumerable<Type> GetKnownTypes()
     {
@@ -46,7 +46,7 @@ public class FileExplorerFolderNodeResponse : FileExplorerNodeResponse
     public required bool BelongsToRoot { get; init; }
 
     public required bool BelongsToRootChild { get; init; }
-    
+
     public required FileExplorerFolderNodeResponse? Parent { get; init; }
 }
 
@@ -61,7 +61,7 @@ public class FileExplorerFolderResponse
     public int TotalCount { get; set; }
 
     public FolderSortDto Sort { get; set; } = FolderSortDto.Default;
-    
+
     [UsedImplicitly]
     public static IEnumerable<Type> GetKnownTypes()
     {

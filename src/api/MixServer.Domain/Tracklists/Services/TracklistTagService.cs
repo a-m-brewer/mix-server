@@ -18,11 +18,11 @@ public class TracklistTagService(
     ILogger<TracklistTagService> logger) : ITracklistTagService
 {
     private const string IdPrefix = "ms-ch-";
-    
+
     public void SaveTags(string absoluteFilePath, ImportTracklistDto tracklist)
     {
         using var tagBuilder = factory.Create(absoluteFilePath);
-        
+
         // TODO: actually compare tags
         tagBuilder.ClearChapters(c => c.Id.StartsWith(IdPrefix));
 
@@ -39,14 +39,14 @@ public class TracklistTagService(
 
             var occurrences = new Dictionary<string, int>();
             var customTags = (from track in cue.Tracks
-                let description = PlayersDescription(track.Name, track.Artist, occurrences)
-                let lines =
-                    (from player in track.Players
-                        let urls = string.Join(",", player.Urls.Select(EncodeUrl))
-                        where urls.Length > 0
-                        select $"{player.Type};{urls}").ToArray()
-                where lines.Length > 0
-                select new CustomTag(description, lines)).ToList();
+                              let description = PlayersDescription(track.Name, track.Artist, occurrences)
+                              let lines =
+                                  (from player in track.Players
+                                   let urls = string.Join(",", player.Urls.Select(EncodeUrl))
+                                   where urls.Length > 0
+                                   select $"{player.Type};{urls}").ToArray()
+                              where lines.Length > 0
+                              select new CustomTag(description, lines)).ToList();
 
             tagBuilder.AddChapter(
                 $"{IdPrefix}{cue.Cue}",
@@ -58,7 +58,7 @@ public class TracklistTagService(
 
         tagBuilder.Save();
     }
-    
+
     public ImportTracklistDto GetTracklist(IReadOnlyTagBuilder tagBuilder)
     {
         var cues = new List<ImportCueDto>();
@@ -74,38 +74,38 @@ public class TracklistTagService(
             var titles = new List<string> { chapter.Title };
             titles.AddRange(chapter.SubTitles);
             var artists = chapter.Artists;
-            
+
             var cue = new ImportCueDto
             {
                 Cue = startTime,
                 Tracks = []
             };
             var occurrences = new Dictionary<string, int>();
-            
+
             for (var i = 0; i < titles.Count; i++)
             {
                 var title = titles[i];
-                
+
                 if (string.IsNullOrWhiteSpace(title))
                 {
                     continue;
                 }
 
                 var artist = i < artists.Length ? artists[i] : "Unknown Artist";
-                
+
                 var track = new ImportTrackDto
                 {
                     Name = title,
                     Artist = artist,
                     Players = ReadPlayers(chapter.CustomTags, PlayersDescription(title, artist, occurrences))
                 };
-                
+
                 cue.Tracks.Add(track);
             }
-            
+
             cues.Add(cue);
         }
-        
+
         return new ImportTracklistDto
         {
             Cues = cues

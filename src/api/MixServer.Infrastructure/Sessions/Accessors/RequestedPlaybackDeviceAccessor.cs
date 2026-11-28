@@ -26,11 +26,11 @@ public class RequestedPlaybackDeviceAccessor(
     private async Task<Guid> GetPlaybackDeviceId()
     {
         var user = await currentUserRepository.GetCurrentUserAsync();
-        
+
         var requestedDeviceId = playbackTrackingService.TryGet(user.Id, out var state) && state.HasDevice
             ? state.DeviceIdOrThrow
             : currentDeviceRepository.DeviceId;
-        
+
         return requestedDeviceId;
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace MixServer.Application.FileExplorer.Dtos;
+namespace MixServer.Application.FileExplorer.Dtos;
 
 public class NodePathRequestDto
 {

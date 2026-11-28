@@ -4,12 +4,17 @@
 # Rules set to `error` fail `dotnet build` (EnforceCodeStyleInBuild in
 # Directory.Build.props) and `make lint` / CI (`dotnet format style`). Each one
 # was measured against the existing code. Whitespace (`dotnet format
-# whitespace`, IDE0055), final newlines, trailing whitespace and BOMs are not
-# enforced: existing files are mixed.
+# whitespace`, IDE0055), final newlines, trailing whitespace and the charset
+# (UTF-8 without BOM, the majority of existing files) are applied by
+# `dotnet format whitespace MixServer.sln` but not yet checked by make lint/CI.
+# Generated code (Migrations, below) is skipped by dotnet format.
 root = true
 
 [*.cs]
+charset = utf-8
 end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 

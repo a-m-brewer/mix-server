@@ -18,7 +18,7 @@ public class TranscodeController(
     public async Task<IActionResult> RequestTranscode([FromBody] RequestTranscodeCommand command, CancellationToken cancellationToken)
     {
         await requestTranscodeCommandHandler.HandleAsync(command, cancellationToken);
-        
+
         return Accepted();
     }
 }

@@ -11,11 +11,11 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
 {
     private readonly DebounceDispatcher _calculateHasCompletePlaylistDebounceThrottle = new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5));
     private bool _hasCompletePlaylist;
-    
+
     public event EventHandler? HasCompletePlaylistChanged;
 
     public required Guid TranscodeId { get; init; }
-    
+
     public required NodePath Path { get; init; }
 
     public bool HasCompletePlaylist
@@ -29,7 +29,7 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
             }
 
             logger.LogInformation("{TranscodeId} HasCompletePlaylist changed from {PreviousHasCompletePlaylist} to {HasCompletePlaylist}", TranscodeId, _hasCompletePlaylist, value);
-            
+
             _hasCompletePlaylist = value;
             HasCompletePlaylistChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -41,7 +41,7 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
     {
         _hasCompletePlaylist = await HasCompletePlaylistAsync();
     }
-    
+
     public void CalculateHasCompletePlaylist(CancellationToken cancellationToken = default)
     {
         _calculateHasCompletePlaylistDebounceThrottle.Debounce(async void () =>
@@ -65,7 +65,7 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
         }
 
         var lines = await File.ReadAllLinesAsync(playlistFile.Path.AbsolutePath, cancellationToken);
-        
+
         return lines.LastOrDefault()?.StartsWith("#EXT-X-ENDLIST") ?? false;
     }
 
@@ -81,7 +81,7 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
             FilePath = playlistFile.Path
         };
     }
-    
+
     private bool TryGetPlaylistFile([MaybeNullWhen(false)] out IFileExplorerNode playlistFile)
     {
         playlistFile = TranscodeFolder.Folder.Children.SingleOrDefault(s => s.Path.Extension == ".m3u8");
@@ -91,12 +91,12 @@ public class TranscodeCacheItem(ILogger<TranscodeCacheItem> logger)
     public HlsSegmentStreamFile GetSegmentOrThrow(string segment)
     {
         var segmentFile = TranscodeFolder.Folder.Children.SingleOrDefault(s => s.Path.FileName == segment);
-        
+
         if (segmentFile is null || !segmentFile.Exists)
         {
             throw new NotFoundException(TranscodeId.ToString(), segment);
         }
-        
+
         return new HlsSegmentStreamFile
         {
             FilePath = segmentFile.Path

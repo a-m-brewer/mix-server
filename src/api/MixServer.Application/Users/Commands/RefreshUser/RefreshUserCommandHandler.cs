@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using MixServer.Application.Users.Extensions;
 using MixServer.Domain.Interfaces;
@@ -17,7 +17,7 @@ public class RefreshUserCommandHandler(
         await validator.ValidateAndThrowAsync(request, cancellationToken);
 
         request.Audience = httpContextAccessor.GetRequestAuthority();
-        
+
         var response = await authenticationService.RefreshAsync(request, cancellationToken);
 
         return new RefreshUserResponse(response);

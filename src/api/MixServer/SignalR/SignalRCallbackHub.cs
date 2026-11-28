@@ -37,7 +37,7 @@ public class SignalRCallbackHub(
                 await SetDeviceOnline(true);
             }
         }
-        
+
         await base.OnConnectedAsync();
     }
 

@@ -40,7 +40,7 @@ public class FileNotificationService(
         }
 
         var expectedIndexes = await GetExpectedIndexesAsync(sp, parent, e);
-        
+
         await callbackService.FileExplorerNodeUpdated(expectedIndexes, e, null);
     }
 
@@ -50,9 +50,9 @@ public class FileNotificationService(
         {
             return;
         }
-        
+
         var expectedIndexes = await GetExpectedIndexesAsync(sp, parent, e.Item);
-        
+
         await callbackService.FileExplorerNodeUpdated(expectedIndexes, e.Item, e.OldPath);
     }
 
@@ -60,16 +60,16 @@ public class FileNotificationService(
     {
         await callbackService.FileExplorerNodeDeleted(e.Parent, e.Node.Path);
     }
-    
+
     private async Task TranscodeCacheOnTranscodeStatusUpdated(object? sender, IServiceProvider sp, TranscodeStatusUpdatedEventArgs e)
     {
         var (parent, file) = await folderCacheService.GetFileAndFolderAsync(e.Path);
-        
+
         var expectedIndexes = await GetExpectedIndexesAsync(sp, parent, file);
-        
+
         await callbackService.FileExplorerNodeUpdated(expectedIndexes, file, null);
     }
-    
+
     private bool IsFileExplorerFolder(object? sender, [MaybeNullWhen(false)] out IFileExplorerFolder parent)
     {
         if (sender is not IFileExplorerFolder fileExplorerFolder)
@@ -100,7 +100,7 @@ public class FileNotificationService(
             var index = list.FindIndex(f => f.Path.RootPath == node.Path.RootPath && f.Path.RelativePath == node.Path.RelativePath);
             expectedIndexes[userId] = index;
         }
-        
+
         return expectedIndexes;
     }
 }

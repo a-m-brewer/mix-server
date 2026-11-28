@@ -21,7 +21,7 @@ public class FileExplorerFileNode(
     public IFileMetadata Metadata { get; } = fileMetadata;
 
     public bool PlaybackSupported => Parent.BelongsToRootChild &&
-                                     Exists && 
+                                     Exists &&
                                      Metadata.IsMedia;
     public IFileExplorerFolderNode Parent { get; } = parent;
 }

@@ -13,10 +13,10 @@ public class SetPlayingCommandHandler(
     public Task HandleAsync(SetPlayingCommand request, CancellationToken cancellationToken = default)
     {
         playbackTrackingService.SetPlaying(
-            currentUserRepository.CurrentUserId, 
+            currentUserRepository.CurrentUserId,
             request.Playing,
             TimeSpan.FromSeconds(request.CurrentTime));
-        
+
         return Task.CompletedTask;
     }
 }

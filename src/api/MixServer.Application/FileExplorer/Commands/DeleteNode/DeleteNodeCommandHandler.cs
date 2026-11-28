@@ -14,7 +14,7 @@ public class DeleteNodeCommandHandler(
     public async Task HandleAsync(DeleteNodeCommand request, CancellationToken cancellationToken = default)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
-        
+
         fileService.DeleteNode(nodePathDtoConverter.Convert(request.NodePath));
     }
 }

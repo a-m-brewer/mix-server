@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.FileExplorer.Entities;
 using MixServer.Domain.FileExplorer.Models;
@@ -22,7 +22,7 @@ public class EfTranscodeRepository(MixServerDbContext context) : ITranscodeRepos
     {
         return context.Transcodes
             .IncludeNode()
-            .SingleOrDefaultAsync(s => 
+            .SingleOrDefaultAsync(s =>
                 s.Node != null &&
                 s.Node.RootChild.RelativePath == nodePath.RootPath && s.Node.RelativePath == nodePath.RelativePath, cancellationToken);
     }
@@ -33,7 +33,7 @@ public class EfTranscodeRepository(MixServerDbContext context) : ITranscodeRepos
     }
 
     public void Remove(Guid transcodeId)
-    { 
+    {
         context.Transcodes.RemoveRange(context.Transcodes.Where(s => s.Id == transcodeId));
     }
 }

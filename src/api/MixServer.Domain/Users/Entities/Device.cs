@@ -18,7 +18,7 @@ public class Device : IDevice
     public DateTime LastSeen { get; set; }
 
     public List<UserCredential> UserCredentials { get; set; } = [];
-    
+
     [NotMapped]
     public Guid DeviceId => Id;
 
@@ -40,7 +40,7 @@ public class Device : IDevice
         {
             return false;
         }
-        
+
         return Capabilities.TryGetValue(sessionFile.Metadata.MimeType, out var supported) && supported;
     }
 

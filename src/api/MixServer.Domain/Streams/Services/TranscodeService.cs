@@ -39,7 +39,7 @@ public class TranscodeService(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        
+
         Directory.CreateDirectory(cacheFolderSettings.Value.GetTranscodeFolder(transcode.Id.ToString()));
         logger.LogDebug("Transcode requested for {AbsoluteFilePath} ({Hash})", file.Path.AbsolutePath, transcode.Id);
 

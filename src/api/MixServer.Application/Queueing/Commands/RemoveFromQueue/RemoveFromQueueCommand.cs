@@ -1,4 +1,4 @@
-﻿namespace MixServer.Application.Queueing.Commands.RemoveFromQueue;
+namespace MixServer.Application.Queueing.Commands.RemoveFromQueue;
 
 public class RemoveFromQueueCommand
 {

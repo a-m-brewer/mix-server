@@ -22,7 +22,7 @@ public class StreamController(IQueryHandler<GetStreamQuery, StreamFile> getStrea
             Id = id,
             SecurityParameters = securityParameters
         }, cancellationToken);
-        
+
         return new PhysicalFileResult(stream.FilePath.AbsolutePath, stream.ContentType)
         {
             EnableRangeProcessing = true

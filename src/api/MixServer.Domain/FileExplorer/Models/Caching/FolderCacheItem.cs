@@ -27,10 +27,10 @@ public class FolderCacheItem : IFolderCacheItem
         ChangeType changeType,
         WatcherChangeTypes watcherChangeType,
         string oldFullName = "");
-    
+
     private readonly CancellationTokenSource _cts = new();
     private readonly BlockingCollection<FolderChangeEvent> _events = new();
-    
+
     private readonly NodePath _nodePath;
     private readonly ILogger<FolderCacheItem> _logger;
     private readonly IFileExplorerConverter _fileExplorerConverter;
@@ -54,14 +54,14 @@ public class FolderCacheItem : IFolderCacheItem
         _logLevel = logLevel;
 
         var directoryInfo = new DirectoryInfo(_nodePath.AbsolutePath);
-        
+
         _folder = new FileExplorerFolder(_fileExplorerConverter.Convert(directoryInfo));
 
         if (!_folder.Node.Exists)
         {
             return;
         }
-        
+
         foreach (var directory in directoryInfo.GetDirectories())
         {
             _folder.AddChild(fileExplorerConverter.Convert(directory));
@@ -85,16 +85,16 @@ public class FolderCacheItem : IFolderCacheItem
         _watcher.Changed += OnChanged;
         _watcher.Renamed += OnRenamed;
         _watcher.Error += WatcherOnError;
-        
+
         _watcher.EnableRaisingEvents = true;
-        
+
         Task.Run(ProcessEvents);
     }
 
     public event EventHandler<IFileExplorerNode>? ItemAdded;
     public event EventHandler<FolderItemUpdatedEventArgs>? ItemUpdated;
     public event EventHandler<IFileExplorerNode>? ItemRemoved;
-    
+
     public IFileExplorerFolder Folder => _folder;
 
     private void OnCreated(object sender, FileSystemEventArgs e) =>
@@ -113,12 +113,12 @@ public class FolderCacheItem : IFolderCacheItem
     {
         _logger.LogError(e.GetException(), "Error occurred in FileSystemWatcher for {AbsolutePath}", _nodePath.AbsolutePath);
     }
-    
+
     private void SubmitCacheUpdate(string fullName, ChangeType changeType, WatcherChangeTypes watcherChangeType, string oldFullName = "")
     {
         _events.Add(new FolderChangeEvent(fullName, changeType, watcherChangeType, oldFullName));
     }
-    
+
     private void ProcessEvents()
     {
         try
@@ -147,7 +147,7 @@ public class FolderCacheItem : IFolderCacheItem
         var fileExists = File.Exists(e.fullName);
         var isFile = fileExists && !directoryExists;
         var nodePath = _rootFolder.GetNodePath(e.fullName);
-        
+
         switch (e.changeType)
         {
             case ChangeType.Created:
@@ -185,7 +185,7 @@ public class FolderCacheItem : IFolderCacheItem
         {
             TryDelete(oldFullName, out _);
         }
-        
+
         return Create(isFile, fullName);
     }
 
@@ -219,7 +219,7 @@ public class FolderCacheItem : IFolderCacheItem
     public void Dispose()
     {
         GC.SuppressFinalize(this);
-        
+
         _cts.Cancel();
 
         if (_watcher is null)

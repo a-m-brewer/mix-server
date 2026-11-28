@@ -20,7 +20,7 @@ public interface IFileExplorerFileNode : IFileExplorerNode
     IFileMetadata Metadata { get; }
 
     bool PlaybackSupported { get; }
-    
+
     IFileExplorerFolderNode Parent { get; }
 }
 
@@ -34,7 +34,7 @@ public interface IFileExplorerFolderNode : IFileExplorerNode
     bool BelongsToRoot { get; }
 
     bool BelongsToRootChild { get; }
-    
+
     IFileExplorerFolderNode? Parent { get; }
 }
 

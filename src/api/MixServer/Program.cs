@@ -164,7 +164,7 @@ builder.Services.AddResponseCompression(options =>
 {
     options.Providers.Add<GzipCompressionProvider>();
     options.MimeTypes =
-        ResponseCompressionDefaults.MimeTypes.Concat(["text/plain", "application/json" ]);
+        ResponseCompressionDefaults.MimeTypes.Concat(["text/plain", "application/json"]);
 });
 
 // Configuration
@@ -258,7 +258,7 @@ builder.Services
 
                 var hasAccessToken = !string.IsNullOrEmpty(accessToken);
                 var isSignalRHub = path.StartsWithSegments("/callbacks");
-                    
+
                 if (hasAccessToken && isSignalRHub)
                 {
                     // Read the token out of the query string
@@ -277,12 +277,12 @@ builder.Services
             .RequireAuthenticatedUser()
             .AddRequirements(new PasswordResetRequirement())
             .Build();
-        
+
         options.AddPolicy(Policies.PasswordReset, policyBuilder =>
         {
             policyBuilder.RequireAuthenticatedUser();
         });
-        
+
         options.AddPolicy(Policies.IsAdminOrOwner, policyBuilder =>
             policyBuilder
                 .RequireAuthenticatedUser()
@@ -332,7 +332,7 @@ if (!runningFromNSwag)
         var path = context.Request.Path.HasValue
             ? context.Request.Path.Value
             : string.Empty;
-        
+
         if (path.StartsWith("/api") ||
             path.StartsWith("/callbacks") ||
             path.StartsWith("/swagger") ||
@@ -345,7 +345,7 @@ if (!runningFromNSwag)
         context.Request.Path = "/index.html";
         await next();
     });
-    
+
     app.UseDefaultFiles(new DefaultFilesOptions
     {
         FileProvider = fileProvider
@@ -355,7 +355,7 @@ if (!runningFromNSwag)
     {
         FileProvider = fileProvider
     });
-    
+
     app.UseWhen(context => context.Request.Path.StartsWithSegments("/swagger"),
         appBuilder =>
         {
@@ -381,7 +381,7 @@ if (!runningFromNSwag)
         Environment.Exit(1);
         return;
     }
-    
+
     using var scope = app.Services.CreateScope();
 
     var bootstrapper = scope.ServiceProvider.GetRequiredService<IBootstrapper>();

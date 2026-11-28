@@ -22,11 +22,11 @@ public partial class FileMetadataConverter(
     [
         "video/vnd.dlna.mpeg-tts"
     ];
-    
+
     public IFileMetadata Convert(FileInfo file)
     {
         var nodePath = rootFileExplorerFolder.GetNodePath(file.FullName);
-        
+
         var mimeType = mimeTypeService.GetMimeType(nodePath);
 
         var isMedia = !string.IsNullOrWhiteSpace(mimeType) &&
@@ -39,7 +39,7 @@ public partial class FileMetadataConverter(
             IsMedia = isMedia
         };
     }
-    
+
     [GeneratedRegex(@"^(audio|video)\/(.*)")]
     private static partial Regex AudioVideoMimeTypeRegex();
 }

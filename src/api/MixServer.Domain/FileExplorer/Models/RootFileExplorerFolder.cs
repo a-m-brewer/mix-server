@@ -14,14 +14,14 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
 
     public RootFileExplorerFolder(
         IOptions<CacheFolderSettings> cacheFolderSettings,
-        IOptions<RootFolderSettings> rootFolderSettings) 
+        IOptions<RootFolderSettings> rootFolderSettings)
         : base(
             new FileExplorerFolderNode(
                 new NodePath(string.Empty, string.Empty),
-                FileExplorerNodeType.Folder, 
-                true, DateTime.MinValue, 
-                false, 
-                false, 
+                FileExplorerNodeType.Folder,
+                true, DateTime.MinValue,
+                false,
+                false,
                 null))
     {
         _cacheFolderSettings = cacheFolderSettings;
@@ -35,17 +35,17 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
         {
             return Node.Path;
         }
-        
+
         if (TryGetNodePath(absolutePath, out var absoluteNodePath))
         {
             return absoluteNodePath;
         }
-        
+
         if (TryGetCacheFolderNodePath(absolutePath, out var cacheNodePath))
         {
             return cacheNodePath;
         }
-        
+
         throw new NotFoundException(nameof(IRootFileExplorerFolder), absolutePath);
     }
 
@@ -78,7 +78,7 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
             : child.Path with { RelativePath = Path.GetRelativePath(child.Path.RootPath, absolutePath) };
         return true;
     }
-    
+
     private bool TryGetCacheFolderNodePath(string? absolutePath, [MaybeNullWhen(false)] out NodePath nodePath)
     {
         if (string.IsNullOrWhiteSpace(absolutePath))
@@ -93,15 +93,15 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
             var relativePath = absolutePath == cacheFolderAbsolutePath
                 ? string.Empty
                 : Path.GetRelativePath(cacheFolderAbsolutePath, absolutePath);
-            
+
             nodePath = new NodePath(cacheFolderAbsolutePath, relativePath);
             return true;
         }
-        
+
         nodePath = null;
         return false;
     }
-    
+
     private static bool IsSameOrDescendantPath(string absolutePath, string folderPath)
     {
         var folder = Path.TrimEndingDirectorySeparator(folderPath);
@@ -111,17 +111,17 @@ public class RootFileExplorerFolder : FileExplorerFolder, IRootFileExplorerFolde
 
         return absolutePath == folder || absolutePath.StartsWith(folderWithSeparator);
     }
-    
+
     public bool DescendantOfRoot(NodePath nodePath)
     {
-        return !nodePath.IsRoot && 
+        return !nodePath.IsRoot &&
                Children.Any(f => f.Path.RootPath == nodePath.RootPath);
     }
-    
+
     public void RefreshChildren()
     {
         ChildNodes.Clear();
-        
+
         foreach (var folder in _rootFolderSettings.Value.ChildrenSplit)
         {
             var directoryInfo = new DirectoryInfo(folder);

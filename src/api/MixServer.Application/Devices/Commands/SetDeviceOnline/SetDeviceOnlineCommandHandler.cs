@@ -16,12 +16,12 @@ public class SetDeviceOnlineCommandHandler(
     public Task HandleAsync(SetDeviceOnlineCommand request, CancellationToken cancellationToken = default)
     {
         deviceTrackingService.SetOnline(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId, request.Online);
-        
+
         if (!request.Online)
         {
             playbackTrackingService.HandleDeviceDisconnected(currentUserRepository.CurrentUserId, currentDeviceRepository.DeviceId);
         }
-        
+
         return Task.CompletedTask;
     }
 }

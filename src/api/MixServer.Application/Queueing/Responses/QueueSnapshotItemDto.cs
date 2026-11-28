@@ -1,4 +1,4 @@
-﻿using MixServer.Application.FileExplorer.Queries.GetNode;
+using MixServer.Application.FileExplorer.Queries.GetNode;
 using MixServer.Domain.Queueing.Enums;
 
 namespace MixServer.Application.Queueing.Responses;

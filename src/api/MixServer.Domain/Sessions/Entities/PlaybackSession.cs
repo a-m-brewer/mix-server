@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using MixServer.Domain.Extensions;
 using MixServer.Domain.FileExplorer.Entities;
 using MixServer.Domain.FileExplorer.Models;
@@ -19,7 +19,7 @@ public interface IPlaybackSession : IPlaybackState
 public class PlaybackSession : IPlaybackSession
 {
     public Guid Id { get; set; }
-    
+
     // TODO: Make this non-nullable after migration to new root, relative paths is complete.
     public FileExplorerFileNodeEntity? Node { get; set; }
     public Guid? NodeId { get; set; }
@@ -29,7 +29,7 @@ public class PlaybackSession : IPlaybackSession
 
     public DateTime LastPlayed { get; set; }
     public TimeSpan CurrentTime { get; set; }
-    
+
     [NotMapped]
     public bool Playing { get; set; }
 
@@ -48,8 +48,8 @@ public class PlaybackSession : IPlaybackSession
     public IFileExplorerFileNode? File { get; set; }
 
     [NotMapped]
-    public StreamKey StreamKey { get; set; } = new () { Expires = 0, Key = string.Empty };
-    
+    public StreamKey StreamKey { get; set; } = new() { Expires = 0, Key = string.Empty };
+
     // Workaround for application code to pretend Node is not nullable
     [NotMapped]
     public required FileExplorerFileNodeEntity NodeEntity
@@ -57,7 +57,7 @@ public class PlaybackSession : IPlaybackSession
         get => Node ?? throw new InvalidOperationException("Node is not set.");
         set => Node = value;
     }
-    
+
     [NotMapped]
     public required Guid NodeIdEntity
     {

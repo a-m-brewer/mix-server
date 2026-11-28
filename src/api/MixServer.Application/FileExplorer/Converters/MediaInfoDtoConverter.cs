@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using MixServer.Application.FileExplorer.Dtos;
 using MixServer.Domain.FileExplorer.Models;
 using MixServer.Domain.FileExplorer.Models.Metadata;
@@ -21,7 +21,7 @@ public class MediaInfoDtoConverter(INodePathDtoConverter nodePathDtoConverter) :
             Tracklist = value.Tracklist
         };
     }
-    
+
     private static string FormatTimespan(TimeSpan duration)
     {
         var sb = new StringBuilder();

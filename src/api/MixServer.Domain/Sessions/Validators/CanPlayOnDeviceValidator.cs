@@ -31,7 +31,7 @@ public class CanPlayOnDeviceValidator(ITranscodeCache transcodeCache,
 
     private bool CanPlay(IDeviceState deviceState, IFileExplorerFileNode file)
     {
-        return file.PlaybackSupported && 
+        return file.PlaybackSupported &&
                (deviceState.CanPlay(file) ||
                 transcodeCache.GetTranscodeStatus(file.Path) == TranscodeState.Completed);
     }

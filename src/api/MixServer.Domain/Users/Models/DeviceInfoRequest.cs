@@ -4,7 +4,7 @@ namespace MixServer.Domain.Users.Models;
 
 public class DeviceInfoRequest : IEquatable<DeviceInfoRequest>
 {
-    public required Guid DeviceId { get; init; } 
+    public required Guid DeviceId { get; init; }
     public required Dictionary<string, StringValues> Headers { get; init; }
 
     public bool Equals(DeviceInfoRequest? other)

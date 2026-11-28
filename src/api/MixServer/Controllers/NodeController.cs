@@ -23,7 +23,7 @@ public class NodeController(
     {
         return Ok(await getFolderNodeQueryHandler.HandleAsync(query, cancellationToken));
     }
-    
+
     [HttpPost("refresh")]
     [ProducesResponseType(typeof(FileExplorerFolderResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

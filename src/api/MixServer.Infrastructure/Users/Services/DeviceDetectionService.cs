@@ -12,13 +12,13 @@ public class DeviceDetectionService(IDeviceCacheRepository deviceCacheRepository
     {
         var userAgent = headers["User-Agent"];
         var otherHeaders = headers.ToDictionary(a => a.Key, a => a.Value.ToArray().FirstOrDefault());
-        
+
         var clientHints = ClientHints.Factory(otherHeaders);
 
         var dd = new DeviceDetectorWrapper(userAgent, clientHints);
-        
+
         dd.SetCache(deviceCacheRepository.Cache);
-        
+
         dd.DiscardBotInformation();
         dd.SkipBotDetection();
 

@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -35,11 +35,11 @@ public class IdentityUserAuthenticationService(
     public async Task<string> RegisterAsync(string username, ICollection<Role> roles)
     {
         var temporaryPassword = passwordGeneratorService.Generate();
-        
+
         var user = await RegisterInternalAsync(username, temporaryPassword);
-        
+
         await userRoleService.EnsureUserIsInRolesAsync(user.Id, roles);
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.UserAdded(user));
 
         return temporaryPassword;
@@ -48,7 +48,7 @@ public class IdentityUserAuthenticationService(
     public async Task RegisterAsync(string username, string temporaryPassword)
     {
         var user = await RegisterInternalAsync(username, temporaryPassword);
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.UserAdded(user));
     }
 
@@ -60,7 +60,7 @@ public class IdentityUserAuthenticationService(
         var user = await GetUserOrThrowAsync(username);
 
         var identityResult = await userManager.ChangePasswordAsync(user, currentPassword, newPassword);
-        
+
         ThrowIfInvalidIdentityResult(identityResult);
 
         user.PasswordResetRequired = false;
@@ -73,7 +73,7 @@ public class IdentityUserAuthenticationService(
             UserName = username,
             PasswordResetRequired = true
         };
-        
+
         var result = await userManager.CreateAsync(user, temporaryPassword);
 
         ThrowIfInvalidIdentityResult(result);
@@ -87,7 +87,7 @@ public class IdentityUserAuthenticationService(
             .Include(i => i.Devices)
             .SingleOrDefaultAsync(s => s.UserName == request.Username, cancellationToken: cancellationToken);
 
-        if (user?.UserName == null || !await userManager.CheckPasswordAsync(user,  request.Password))
+        if (user?.UserName == null || !await userManager.CheckPasswordAsync(user, request.Password))
         {
             throw new UnauthorizedRequestException();
         }
@@ -98,7 +98,7 @@ public class IdentityUserAuthenticationService(
         {
             user.Devices.Add(device);
         }
-        
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.Name, user.UserName),
@@ -131,15 +131,15 @@ public class IdentityUserAuthenticationService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         var roles = await userManager.GetRolesAsync(user);
-        
-        var newToken = GenerateTokens(request.Audience,  claims);
+
+        var newToken = GenerateTokens(request.Audience, claims);
 
         var userCredential = await userCredentialRepository.AddOrUpdateUserCredentialAsync(user.Id, device.Id, newToken, cancellationToken);
 
         deviceService.UpdateDevice(device);
-        
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new TokenRefreshResponse(userCredential, user.PasswordResetRequired, roles.ToList());
@@ -153,9 +153,9 @@ public class IdentityUserAuthenticationService(
         {
             throw new UnauthorizedRequestException();
         }
-        
+
         user.Roles = await userRoleService.GetRolesAsync(user);
-        
+
         return user;
     }
 
@@ -165,23 +165,23 @@ public class IdentityUserAuthenticationService(
         {
             return null;
         }
-        
+
         var user = await userManager.FindByNameAsync(username);
-        
+
         if (user == null)
         {
             return null;
         }
-        
+
         user.Roles = await userRoleService.GetRolesAsync(user);
-        
+
         return user;
     }
 
     public async Task DeleteUserAsync(DbUser user)
     {
         await userManager.DeleteAsync(user);
-        
+
         unitOfWork.InvokeCallbackOnSaved(c => c.UserDeleted(user.Id));
     }
 

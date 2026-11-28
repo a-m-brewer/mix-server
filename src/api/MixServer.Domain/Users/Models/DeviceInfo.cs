@@ -5,17 +5,17 @@ namespace MixServer.Domain.Users.Models;
 public interface IDeviceInfo
 {
     ClientType ClientType { get; }
-    
+
     DeviceType DeviceType { get; }
-    
+
     string? BrowserName { get; }
-    
+
     string? Model { get; }
 
     string? Brand { get; }
-    
+
     string? OsName { get; }
-    
+
     string? OsVersion { get; }
 }
 

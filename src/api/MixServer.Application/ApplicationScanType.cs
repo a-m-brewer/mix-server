@@ -1,4 +1,4 @@
-﻿namespace MixServer.Application;
+namespace MixServer.Application;
 
 public class ApplicationScanType
 {
