@@ -14,7 +14,7 @@ public interface IMediaInfoCache
 
 public class MediaInfoCache : IMediaInfoCache
 {
-    private ConcurrentDictionary<NodePath, MediaInfo> _cache = new();
+    private readonly ConcurrentDictionary<NodePath, MediaInfo> _cache = new();
     
     public bool TryGet(NodePath absoluteFilePath, [MaybeNullWhen(false)] out MediaInfo mediaInfo)
     {

@@ -4,7 +4,7 @@ namespace MixServer.Domain.FileExplorer.Models;
 
 public interface IFolderSort
 {
-    public bool Descending { get; }
+    bool Descending { get; }
 
-    public FolderSortMode SortMode { get; }
+    FolderSortMode SortMode { get; }
 }

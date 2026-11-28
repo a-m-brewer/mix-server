@@ -2,5 +2,5 @@
 
 public interface IUpdateSessionRequest
 {
-    public TimeSpan CurrentTime { get; }
+    TimeSpan CurrentTime { get; }
 }
