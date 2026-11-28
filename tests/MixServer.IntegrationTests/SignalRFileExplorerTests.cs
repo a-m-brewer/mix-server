@@ -6,7 +6,8 @@ namespace MixServer.IntegrationTests;
 /// <summary>
 /// File explorer events. Refresh is answered over HTTP and sent to the other devices; file changes in a folder the
 /// server has cached are picked up by its FileSystemWatcher (inotify, no polling) and sent to every connection, so
-/// those tests wait for the event about their file rather than asserting the exact sequence.
+/// those tests wait for the event about their file rather than asserting the exact sequence (each change is
+/// announced by its own concurrent handler, so their order is not guaranteed).
 /// </summary>
 public sealed class SignalRFileExplorerTests : IAsyncDisposable
 {
@@ -68,8 +69,9 @@ public sealed class SignalRFileExplorerTests : IAsyncDisposable
         // Assert
         foreach (var device in new[] { deviceA, deviceB })
         {
-            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated, e => e.Node.Path == InMedia("copy.mp3"), ct);
-            added.OldPath.ShouldBeNull();
+            // The copy is also reported as changed (attributes), from a concurrent handler, so it may arrive first.
+            var added = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
+                e => e.Node.Path == InMedia("copy.mp3") && e.OldPath is null, ct);
             // -1: the user has no saved sort for the folder, and the client then appends the node.
             added.Index.ShouldBe(-1);
             var mediaInfo = await device.WaitForAsync<MediaInfoUpdatedEvent>(MediaInfoUpdated,
@@ -93,8 +95,8 @@ public sealed class SignalRFileExplorerTests : IAsyncDisposable
         // Assert
         foreach (var device in new[] { deviceA, deviceB })
         {
-            var renamed = await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated, e => e.Node.Path == InMedia("renamed.mp3"), ct);
-            renamed.OldPath.ShouldBe(InMedia("mix.mp3"));
+            await device.WaitForAsync<NodeUpdatedEvent>(NodeUpdated,
+                e => e.Node.Path == InMedia("renamed.mp3") && e.OldPath == InMedia("mix.mp3"), ct);
             await device.WaitForAsync<MediaInfoRemovedEvent>(MediaInfoRemoved, e => e.NodePaths.Contains(InMedia("mix.mp3")), ct);
         }
     }
