@@ -52,7 +52,12 @@ cd src/clients/mix-server-client
 npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
 ```
-`make verify-fast` runs the backend and Angular unit tests on the host.
+`make lint` runs `scripts/check-tracked-files.sh` (fails if git tracks
+`data/`, databases, `appsettings.Local.json` or mp3s outside
+`tests/**/Fixtures/`; tested by `scripts/check-tracked-files.test.sh`) and
+`dotnet format style MixServer.sln --verify-no-changes --no-restore`. CI runs
+both. `make verify-fast` runs `make lint`, then the backend and Angular unit
+tests on the host.
 
 ## Verify in isolation (CI-style, Docker + Make only)
 - `make test-unit` — builds `Dockerfile.test`: restores and builds
@@ -118,7 +123,8 @@ the snapshot.
 
 ## Always
 - Run `dotnet build MixServer.sln` and `dotnet test --solution MixServer.sln`
-  plus the client build/tests for the area you touched; run `make test-unit` before handing off, and `make test-image` after
+  plus the client build/tests for the area you touched, and `make lint`; run
+  `make test-unit` before handing off, and `make test-image` after
   Dockerfile changes.
 - Regenerate the TypeScript client after API-contract changes.
 - Follow the patterns of neighbouring files over anything written here.
@@ -126,6 +132,7 @@ the snapshot.
 ## Never
 - Commit, mount, or copy `data/`, media files, SQLite databases, or
   `src/api/MixServer/appsettings.Local.json` (including into test containers).
+  Committing them is caught by `scripts/check-tracked-files.sh`.
 - Edit `src/app/generated-clients/` by hand.
 - Claim tests ran or passed without running them. Backend tests live in
   `tests/MixServer.UnitTests` and `tests/MixServer.IntegrationTests`; client
@@ -135,8 +142,11 @@ the snapshot.
   task requires it.
 
 ## C# conventions
-- Four-space indentation; file-scoped namespaces; nullable and implicit usings
-  are enabled for every project in `Directory.Build.props`.
+- Style and naming are enforced by the root `.editorconfig` as build errors
+  (`dotnet build`, `make lint`): file-scoped namespaces, `var`, I-prefixed
+  interfaces, `_camelCase` private fields, PascalCase types, methods and
+  constants. `tests/.editorconfig` relaxes method naming for tests. Whitespace
+  is not checked: use four spaces and match the file.
 - Dependencies come in through primary constructors, for example
   `public class AddToQueueCommandHandler(IFileService fileService, ...)
   : ICommandHandler<AddToQueueCommand, QueueSnapshotDto>`.
@@ -146,8 +156,10 @@ the snapshot.
   `CancellationToken`.
 - Handlers validate first with FluentValidation
   (`await validator.ValidateAndThrowAsync(request, cancellationToken)`).
-- `_camelCase` private fields, `I`-prefixed interfaces, `Dto` suffix on
-  transfer types, `Async` suffix on async methods.
+- `Dto` suffix on transfer types, `Async` suffix on async methods (not
+  enforced; controller actions and SignalR hub methods have no suffix).
+- Tests are snake_case sentences, e.g. `removing_the_current_item_returns_400`,
+  with `// Arrange`, `// Act`, `// Assert` comments.
 
 ## Angular conventions
 - NgModule-based app (`app.module.ts`); components declare
@@ -160,4 +172,5 @@ the snapshot.
 - Specs use Vitest (`describe`/`it`, `vi.fn()` mocks), names like
   `method_Scenario_Expectation`, and `// Arrange`, `// Act`, `// Assert`
   sections; see
-  `src/app/services/repositories/history-repository.service.spec.ts`.
+  `src/app/services/repositories/history-repository.service.spec.ts` (the
+  only other spec is the CLI-generated `should create`).

@@ -1,0 +1,6 @@
+# Backend tests. Inherits the root .editorconfig; only the differences are here.
+
+[*.cs]
+# Test methods are snake_case sentences (`removing_the_current_item_returns_400`),
+# helpers are PascalCase, so method naming is not checked here.
+dotnet_naming_rule.methods_are_pascal_case.severity = none
