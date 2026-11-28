@@ -95,6 +95,10 @@ public class PlaybackState(IPlaybackState session, ILogger<PlaybackState> logger
         {
             _sessionId = session.SessionId;
             _deviceId = session.DeviceId;
+            if (_deviceId.HasValue)
+            {
+                _lastPlaybackDeviceId = _deviceId;
+            }
             _nodePath = nodePath;
 
             if (includePlaying)

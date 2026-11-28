@@ -265,6 +265,25 @@ public sealed class PlaybackStateTests
         _events.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void update_without_events_records_the_new_device_as_the_last_playback_device_and_keeps_it_when_cleared(
+        bool newSessionHasDevice)
+    {
+        // Arrange
+        var state = CreateState(deviceId: null);
+        state.DeviceId = PlayingDevice;
+        var expectedLastDevice = newSessionHasDevice ? OtherDevice : PlayingDevice;
+        var newSession = Session(deviceId: newSessionHasDevice ? OtherDevice : null);
+
+        // Act
+        state.UpdateWithoutEvents(newSession.Object, Mix, includePlaying: true);
+
+        // Assert
+        state.LastPlaybackDeviceId.ShouldBe(expectedLastDevice);
+    }
+
     [Fact]
     public async Task wait_for_pause_blocks_until_another_thread_pauses_playback()
     {
