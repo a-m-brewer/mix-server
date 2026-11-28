@@ -9,7 +9,7 @@ GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
 # The nswag CLI must match the NSwag.AspNetCore package the API references.
 NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint check-warnings verify-fast verify-e2e check-generated-client test-unit test-image test-all
+.PHONY: bootstrap client-deps lint check-warnings verify-fast verify verify-e2e check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -43,6 +43,13 @@ check-warnings:
 verify-fast: lint
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
+
+# Everything short of the browser: the host-native checks, the generated-client
+# check, then the containerized backend/client tests and production client
+# build (test-unit) and the production image (test-image). Browser tests:
+# verify-e2e.
+verify: verify-fast check-generated-client test-unit test-image
+	@echo "=== verify: lint, tests, generated client, builds and image passed ==="
 
 # Playwright browser tests of the production image against generated fixture
 # tracks (e2e/docker-compose.yml). Always tears the stack down, also on failure;

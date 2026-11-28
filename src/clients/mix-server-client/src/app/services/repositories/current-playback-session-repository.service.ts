@@ -70,6 +70,11 @@ export class CurrentPlaybackSessionRepositoryService {
               this.currentSession = dto.session
                 ? this._playbackSessionConverter.fromDto(dto.session)
                 : null;
+            }).error(err => {
+              // 404: the server has no current session (e.g. cleared on another device while this one was offline).
+              if (err?.status === 404) {
+                this.currentSession = null;
+              }
             }));
         }
 
