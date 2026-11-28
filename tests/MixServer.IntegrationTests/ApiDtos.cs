@@ -1,7 +1,9 @@
 namespace MixServer.IntegrationTests;
 
 // The subset of the API's response shapes these tests read.
-public sealed record SessionDto(Guid Id, bool Playing, double CurrentTime, Guid? DeviceId, FileDto File);
+public sealed record SessionDto(Guid Id, bool Playing, double CurrentTime, Guid? DeviceId, FileDto File, StreamKeyDto StreamKey);
+
+public sealed record StreamKeyDto(string Key, double Expires);
 
 public sealed record FileDto(PathDto Path);
 

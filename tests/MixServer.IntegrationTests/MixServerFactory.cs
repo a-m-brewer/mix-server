@@ -59,9 +59,9 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
 
     /// <summary>
     /// Logs in as the initial user from a new device (resetting the temporary password on first use) and returns a
-    /// client authenticated as that device, which has been interacted with and can play audio/mpeg.
+    /// client authenticated as that device, which has been interacted with and reports whether it can play audio/mpeg.
     /// </summary>
-    public async Task<DeviceClient> CreateDeviceClientAsync(CancellationToken cancellationToken)
+    public async Task<DeviceClient> CreateDeviceClientAsync(CancellationToken cancellationToken, bool canPlayMpeg = true)
     {
         var client = CreateClient();
 
@@ -91,7 +91,7 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
 
         (await client.PostAsJsonAsync("api/device/capabilities",
-            new { capabilities = new Dictionary<string, bool> { ["audio/mpeg"] = true } },
+            new { capabilities = new Dictionary<string, bool> { ["audio/mpeg"] = canPlayMpeg } },
             cancellationToken)).EnsureSuccessStatusCode();
         (await client.PostAsJsonAsync("api/device/interacted", new { interacted = true }, cancellationToken))
             .EnsureSuccessStatusCode();

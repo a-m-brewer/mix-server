@@ -2,6 +2,10 @@
 # or appsettings.Local.json (see .dockerignore), and docker run has no mounts.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build_backend
 ARG TARGETARCH
+# Transcode integration tests run real ffmpeg.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 
 COPY ["Directory.Build.props", "Directory.Build.props"]
@@ -24,7 +28,8 @@ COPY ["src/api/MixServer.Infrastructure/", "src/api/MixServer.Infrastructure/"]
 COPY ["tests/", "tests/"]
 
 RUN dotnet build "MixServer.sln" -c Release --no-restore
-RUN dotnet test --solution "MixServer.sln" -c Release --no-build
+# CI=true makes a missing ffmpeg fail the transcode tests instead of skipping them.
+RUN CI=true dotnet test --solution "MixServer.sln" -c Release --no-build
 
 FROM node:22-alpine AS build_client
 WORKDIR /usr/local/app
