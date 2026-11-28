@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(dotnet restore:*)",
+      "Bash(dotnet run:*)",
+      "Bash(dotnet watch:*)",
+      "Bash(npx ng:*)",
+      "Bash(npm test:*)",
+      "Bash(npm ci)",
+      "Bash(make bootstrap)",
+      "Bash(make test-unit)",
+      "Bash(make test-image)",
+      "Bash(make test-all)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  }
+}

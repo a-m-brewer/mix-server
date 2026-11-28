@@ -154,24 +154,12 @@ Tracklists are imported using JSON and must match the following schema
 
 Mix Server is developed using ASP.NET Core 10.0 and Angular 22. Using Powershell Core for development scripts
 
-1. Download .NET 10.0 SDK, Node.js (`^22.22.3 || ^24.15.0 || >=26.0.0`) and Powershell Core
-2. Open the client (`src/clients/mix-server-client`) project and run the following
-   1. `npm install`
-   2. `ng build`
-   3. `ng serve`
-3. Open the API Project (`MixServer.sln`)
-   1. Run `pwsh scripts/link_wwwroot.ps1`
-   2. Create a data directory in the root of the repo
-   3. Create a `appsettings.Local.json` file and specify your media directory
-```json
-{
-    "RootFolder": {
-        "Children": "./media"
-    }
-}
-```
-4. Run the project
-5. Access the angular UI on `http://localhost:4200` and the API on `http://localhost:5225`
+1. Download .NET 10.0 SDK and Node.js (`^22.22.3 || ^24.15.0 || >=26.0.0`). Powershell Core is needed for the `scripts/*.ps1` helpers
+2. Run `make bootstrap` from the repo root. It creates `data/media/`, copies `src/api/MixServer/appsettings.Local.json.template` to `appsettings.Local.json` (media root `../../../data/media`, relative to `src/api/MixServer`), installs and builds the client, links wwwroot and restores .NET packages
+3. Run the API with `dotnet watch --project src/api/MixServer/MixServer.csproj` and the client with `npx ng serve` in `src/clients/mix-server-client`
+4. Access the angular UI on `http://localhost:4200` and the API on `http://localhost:5225`
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ### Regenerating API Clients
 
