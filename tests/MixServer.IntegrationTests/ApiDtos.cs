@@ -47,3 +47,5 @@ public sealed record UserEvent(string UserId, string Username, List<string> Role
 public sealed record UserDeletedEvent(string UserId);
 
 public sealed record DeviceDeletedEvent(Guid DeviceId);
+
+public sealed record TokenPairDto(string AccessToken, string RefreshToken, Guid DeviceId);
