@@ -154,14 +154,20 @@ Access at: http://localhost:5225
 These need only Docker and Make; source is baked into the image and no local `data/`, media, or `appsettings.Local.json` is mounted:
 
 ```bash
-make test-unit   # Angular unit tests, then backend + Angular production build
+make test-unit   # Backend + Angular unit tests and builds
 make test-image  # Production Docker image build
 make test-all    # Both
 ```
 
 ### Backend Tests
 
-`MixServer.sln` currently contains no backend test projects. Use `dotnet build MixServer.sln` to check the backend compiles.
+Backend unit tests live in `tests/MixServer.UnitTests` (xunit.v3 on Microsoft Testing Platform):
+
+```bash
+dotnet test --solution MixServer.sln
+```
+
+`make verify-fast` runs the backend and frontend unit tests together.
 
 ### Frontend Tests
 
