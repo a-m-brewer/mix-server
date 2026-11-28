@@ -16,6 +16,11 @@ public static class HttpContextExtensions
 
         var host = request.Host.Value;
 
+        if (string.IsNullOrEmpty(host))
+        {
+            throw new UnauthorizedRequestException();
+        }
+
         return host;
     }
 }
