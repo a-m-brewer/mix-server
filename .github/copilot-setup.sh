@@ -110,7 +110,7 @@ if command_exists ng; then
     echo "  [✓] Angular CLI already installed: $NG_VERSION"
 else
     echo "  [!] Angular CLI not found, installing..."
-    npm install -g @angular/cli@21
+    npm install -g @angular/cli@22
     echo "  [✓] Angular CLI installed"
 fi
 
