@@ -391,3 +391,5 @@ if (!runningFromNSwag)
 app.Run();
 
 # endregion
+
+public partial class Program;
