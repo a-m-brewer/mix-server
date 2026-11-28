@@ -33,7 +33,8 @@ public class SignalRCallbackHub(
                 await signalRUserManager.UserConnectedAsync(
                     Context.User,
                     new SignalRConnectionId(Context.ConnectionId),
-                    accessToken);
+                    accessToken,
+                    Context.Abort);
                 await SetDeviceOnline(true);
             }
         }

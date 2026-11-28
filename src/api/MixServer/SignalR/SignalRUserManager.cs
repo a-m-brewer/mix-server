@@ -14,8 +14,11 @@ public interface ISignalRUserManager : IConnectionManager
     IReadOnlyCollection<SignalRCallbackUser> ConnectedUsers { get; }
     int UsersConnected { get; }
 
-    Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken);
+    Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken, Action abort);
     void UserDisconnected(ClaimsPrincipal contextUser, SignalRConnectionId connectionId);
+
+    /// <summary>Stops sending events to a deleted device and closes its connections.</summary>
+    void DisconnectDevice(Guid deviceId);
 
     IReadOnlyList<SignalRConnectionId> GetConnectionsInGroups(params SignalRGroup[] groups);
 }
@@ -23,6 +26,7 @@ public interface ISignalRUserManager : IConnectionManager
 public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProvider serviceProvider) : ISignalRUserManager
 {
     private readonly ConcurrentDictionary<SignalRUserId, SignalRCallbackUser> _users = new();
+    private readonly ConcurrentDictionary<SignalRConnectionId, Action> _aborts = new();
 
     public event EventHandler? UserConnected;
 
@@ -30,7 +34,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
 
     public int UsersConnected => _users.Count;
 
-    public async Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken)
+    public async Task UserConnectedAsync(ClaimsPrincipal contextUser, SignalRConnectionId signalRConnectionId, string accessToken, Action abort)
     {
         using var scope = serviceProvider.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<IIdentityUserAuthenticationService>();
@@ -70,6 +74,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
             return existingUser;
         }
 
+        _aborts[signalRConnectionId] = abort;
         _users.AddOrUpdate(userId, AddNewUser, UpdateExistingUser);
         UserConnected?.Invoke(this, EventArgs.Empty);
     }
@@ -77,6 +82,28 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
     public void UserDisconnected(ClaimsPrincipal contextUser, SignalRConnectionId connectionId)
     {
         RemoveConnection(contextUser, connectionId);
+    }
+
+    public void DisconnectDevice(Guid deviceId)
+    {
+        var deviceGroup = new SignalRGroup(deviceId.ToString());
+        foreach (var (userId, callbackUser) in _users)
+        {
+            foreach (var connectionId in callbackUser.GetConnectionsInGroup(deviceGroup))
+            {
+                logger.LogInformation("Disconnecting connection: {ConnectionId} of deleted device: {DeviceId}", connectionId, deviceId);
+                callbackUser.RemoveConnection(connectionId);
+                if (_aborts.TryRemove(connectionId, out var abort))
+                {
+                    abort();
+                }
+            }
+
+            if (!callbackUser.GetConnections().Any())
+            {
+                _users.TryRemove(userId, out _);
+            }
+        }
     }
 
     public IReadOnlyList<SignalRConnectionId> GetConnectionsInGroups(params SignalRGroup[] groups)
@@ -98,6 +125,7 @@ public class SignalRUserManager(ILogger<SignalRUserManager> logger, IServiceProv
 
     private void RemoveConnection(ClaimsPrincipal contextUser, SignalRConnectionId connectionId)
     {
+        _aborts.TryRemove(connectionId, out _);
         var nameIdentifier = new SignalRUserId(contextUser.GetNameIdentifier());
         if (!_users.TryGetValue(nameIdentifier, out var callbackUser))
         {

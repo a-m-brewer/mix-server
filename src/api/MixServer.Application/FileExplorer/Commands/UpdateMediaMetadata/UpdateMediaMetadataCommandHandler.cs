@@ -72,7 +72,9 @@ public class UpdateMediaMetadataCommandHandler(
         transformBlock.Complete();
         await actionBlock.Completion;
 
-        var mediaInfosList = mediaInfos.ToList();
+        // A file deleted while it was read has had (or will have) its removal handled on the other channel; adding it
+        // now would bring back media info for a file that no longer exists.
+        var mediaInfosList = mediaInfos.Where(m => File.Exists(m.Path.AbsolutePath)).ToList();
 
         mediaInfoCache.AddOrReplace(mediaInfosList);
         await callbackService.MediaInfoUpdated(mediaInfosList);

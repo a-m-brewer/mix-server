@@ -13,7 +13,9 @@ public class RemoveMediaMetadataCommandHandler(
 {
     public async Task HandleAsync(RemoveMediaMetadataRequest request, CancellationToken cancellationToken)
     {
-        var removedItems = mediaInfoCache.Remove(request.NodePaths);
-        await callbackService.MediaInfoRemoved(removedItems);
+        mediaInfoCache.Remove(request.NodePaths);
+        // Announce every path, not only cached ones: the read of a file deleted soon after it appeared may not have
+        // finished yet, and clients may still show media info for it.
+        await callbackService.MediaInfoRemoved(request.NodePaths);
     }
 }

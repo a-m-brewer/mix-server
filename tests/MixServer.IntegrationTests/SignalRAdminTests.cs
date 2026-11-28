@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.SignalR.Client;
 using MixServer.SignalR;
 
 namespace MixServer.IntegrationTests;
@@ -27,6 +28,33 @@ public sealed class SignalRAdminTests : IAsyncDisposable
             (await device.NextAsync<DeviceDeletedEvent>(nameof(ISignalRCallbackClient.DeviceDeleted), ct))
                 .DeviceId.ShouldBe(deviceB.DeviceId);
         }
+    }
+
+    [Fact]
+    public async Task deleting_device_b_closes_its_connection_and_a_keeps_receiving_events()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var deviceA = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceB = await SignalRDevice.ConnectAsync(_factory, ct);
+        await using var deviceC = await SignalRDevice.ConnectAsync(_factory, ct);
+        var bClosed = new TaskCompletionSource();
+        deviceB.Connection.Closed += _ =>
+        {
+            bClosed.TrySetResult();
+            return Task.CompletedTask;
+        };
+
+        // Act
+        (await deviceA.Http.DeleteAsync($"api/device/{deviceB.DeviceId}", ct)).EnsureSuccessStatusCode();
+
+        // Assert
+        await bClosed.Task.WaitAsync(SignalRDevice.Timeout, ct);
+        deviceB.Connection.State.ShouldBe(HubConnectionState.Disconnected);
+        deviceA.Connection.State.ShouldBe(HubConnectionState.Connected);
+        (await deviceA.Http.DeleteAsync($"api/device/{deviceC.DeviceId}", ct)).EnsureSuccessStatusCode();
+        await deviceA.WaitForAsync<DeviceDeletedEvent>(nameof(ISignalRCallbackClient.DeviceDeleted),
+            e => e.DeviceId == deviceC.DeviceId, ct);
     }
 
     [Fact]
