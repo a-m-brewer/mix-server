@@ -26,6 +26,8 @@ export class NodeCacheService {
   // and announced before the folder response arrived), applied to the response. Latest per file name; dropped
   // once applied and on (re)connect, when the cached folders are requested again.
   private _pendingMediaInfo = new Map<string, Map<string, MediaInfo | null>>();
+  // Loading keys of folder requests in flight, including the background refetches that do not set the loading state.
+  private _fetching = new Set<string>();
 
   constructor(
     private _fileExplorerNodeConverter: FileExplorerNodeConverterService,
@@ -47,7 +49,8 @@ export class NodeCacheService {
     // announced for them while SignalR was (re)connecting was never received, so they are requested again.
     this._folderSignalRClient.connected$().subscribe(() => {
       this._pendingMediaInfo.clear();
-      Object.values(this._folders$.value).forEach(folder => void this.fetchDirectory(folder.node.path));
+      // In the background: clicks are ignored while anything is loading, and this runs right after every login.
+      Object.values(this._folders$.value).forEach(folder => void this.fetchDirectory(folder.node.path, false));
     });
 
     this._folderSignalRClient.folderRefreshed$().subscribe(updatedFolder => {
@@ -200,18 +203,17 @@ export class NodeCacheService {
     return this.fetchDirectory(path);
   }
 
-  private async fetchDirectory(path: NodePathHeader): Promise<NodePathHeader> {
+  private async fetchDirectory(path: NodePathHeader, triggerLoading = true): Promise<NodePathHeader> {
     const loadingKey = this.toLoadingKey(path.key);
 
-    if (this._loadingRepository.isLoading(loadingKey)) {
+    if (this.isFetching(loadingKey)) {
       return path;
     }
 
-    const result = await this._nodeClient.request(
-      loadingKey,
-      client => client.getNode(path.rootPath, path.relativePath),
-      'Error loading directory'
-    );
+    this._fetching.add(loadingKey);
+    const result = await this._nodeClient
+      .request(loadingKey, client => client.getNode(path.rootPath, path.relativePath), 'Error loading directory', {triggerLoading})
+      .finally(() => this._fetching.delete(loadingKey));
 
     if (result.result) {
       const folder = this._fileExplorerNodeConverter.fromFileExplorerFolder(result.result);
@@ -264,8 +266,12 @@ export class NodeCacheService {
     return folderKey === '' ? 'root' : folderKey;
   }
 
+  private isFetching(loadingKey: string): boolean {
+    return this._fetching.has(loadingKey) || this._loadingRepository.isLoading(loadingKey);
+  }
+
   private holdMediaInfo(folderKey: string, updates: [string, MediaInfo | null][]): void {
-    if (this._folders$.value[folderKey] && !this._loadingRepository.isLoading(this.toLoadingKey(folderKey))) {
+    if (this._folders$.value[folderKey] && !this.isFetching(this.toLoadingKey(folderKey))) {
       return;
     }
 
