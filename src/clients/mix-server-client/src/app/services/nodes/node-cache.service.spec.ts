@@ -129,4 +129,85 @@ describe('NodeCacheService', () => {
     // Assert
     expect(nodeApi.request).not.toHaveBeenCalled();
   });
+
+  it('mediaInfoUpdated_FolderNotCachedYet_AppliedWhenTheFolderIsLoaded', async () => {
+    // Arrange
+    mediaInfoUpdated$.next(updated('a.mp3'));
+
+    // Act
+    await service.loadDirectory(folderPath);
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toEqual(mediaInfo);
+  });
+
+  it('mediaInfoUpdated_WhileTheFolderRequestIsInFlight_AppliedToTheResponse', async () => {
+    // Arrange
+    const release = holdNextResponse();
+    const load = service.loadDirectory(folderPath);
+    mediaInfoUpdated$.next(updated('a.mp3'));
+
+    // Act
+    release();
+    await load;
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toEqual(mediaInfo);
+  });
+
+  it('mediaInfoUpdated_WhileACachedFolderIsRefetched_NotOverwrittenByTheResponse', async () => {
+    // Arrange
+    await service.loadDirectory(folderPath);
+    const release = holdNextResponse();
+    connected$.next();
+    mediaInfoUpdated$.next(updated('a.mp3'));
+
+    // Act
+    release();
+    await flushPromises();
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toEqual(mediaInfo);
+  });
+
+  it('mediaInfoRemoved_WhileTheFolderRequestIsInFlight_AppliedToTheResponse', async () => {
+    // Arrange
+    serverMediaInfo = { 'a.mp3': mediaInfo };
+    const release = holdNextResponse();
+    const load = service.loadDirectory(folderPath);
+    mediaInfoRemoved$.next({ nodePaths: [filePath('a.mp3')] });
+
+    // Act
+    release();
+    await load;
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toBeNull();
+  });
+
+  it('mediaInfoUpdated_AppliedOnce_NotAppliedAgainToALaterResponse', async () => {
+    // Arrange
+    mediaInfoUpdated$.next(updated('a.mp3'));
+    await service.loadDirectory(folderPath);
+
+    // Act
+    connected$.next();
+    await flushPromises();
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toBeNull();
+  });
+
+  it('mediaInfoUpdated_FolderNeverLoadedBeforeReconnect_DroppedOnReconnect', async () => {
+    // Arrange
+    // What the server answers after a reconnect is newer than what was held from before it.
+    mediaInfoUpdated$.next(updated('a.mp3'));
+    connected$.next();
+
+    // Act
+    await service.loadDirectory(folderPath);
+
+    // Assert
+    expect(await cachedMediaInfo('a.mp3')).toBeNull();
+  });
 });
