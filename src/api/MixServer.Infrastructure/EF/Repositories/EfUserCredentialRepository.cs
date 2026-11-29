@@ -16,6 +16,7 @@ public class EfUserCredentialRepository(MixServerDbContext context) : IUserCrede
         string userId,
         Guid deviceId,
         IToken token,
+        DateTime refreshTokenExpiresAt,
         CancellationToken cancellationToken)
     {
         var credential = await context.UserCredentials.SingleOrDefaultAsync(s => s.UserId == userId && s.DeviceId == deviceId, cancellationToken: cancellationToken);
@@ -28,14 +29,15 @@ public class EfUserCredentialRepository(MixServerDbContext context) : IUserCrede
                 DeviceId = deviceId,
                 UserId = userId,
                 AccessToken = token.AccessToken,
-                RefreshToken = token.RefreshToken
+                RefreshToken = token.RefreshToken,
+                RefreshTokenExpiresAt = refreshTokenExpiresAt
             };
 
             await context.UserCredentials.AddAsync(credential, cancellationToken);
         }
         else
         {
-            credential.UpdateToken(token);
+            credential.UpdateToken(token, refreshTokenExpiresAt);
         }
 
         return credential;
