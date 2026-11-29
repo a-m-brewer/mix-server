@@ -247,4 +247,55 @@ describe('NodeCacheService', () => {
     // Assert
     expect(await cachedMediaInfo('a.mp3')).toBeNull();
   });
+
+  describe('loadDirectory loading state', () => {
+    let release: (() => void) | undefined;
+
+    beforeEach(() => {
+      // Hold the response so the request stays in flight
+      nodeApi.request.mockImplementation(async (key: string, _call: unknown, _message: unknown, options: ApiRequestOptions = {}) => {
+        const triggerLoading = options.triggerLoading ?? true;
+        if (triggerLoading) loading.startLoading(key);
+        await new Promise<void>(resolve => (release = resolve));
+        if (triggerLoading) loading.stopLoading(key);
+        return respond();
+      });
+    });
+
+    it('loadDirectory_Background_LeavesGlobalLoadingStateFalseWhileInFlight', async () => {
+      // Act
+      // e.g. the folders of the queue, preloaded when the queue arrives on login
+      void service.loadDirectory(folderPath, true);
+      await flushPromises();
+
+      // Assert
+      expect(nodeApi.request).toHaveBeenCalledTimes(1);
+      expect(loading.status.loading).toBe(false);
+      release?.();
+    });
+
+    it('loadDirectory_Background_SecondCallWhileInFlightIsNotSentAgain', async () => {
+      // Arrange
+      void service.loadDirectory(folderPath, true);
+      await flushPromises();
+
+      // Act
+      void service.loadDirectory(folderPath, true);
+      await flushPromises();
+
+      // Assert
+      expect(nodeApi.request).toHaveBeenCalledTimes(1);
+      release?.();
+    });
+
+    it('loadDirectory_Default_SetsGlobalLoadingStateWhileInFlight', async () => {
+      // Act
+      void service.loadDirectory(folderPath);
+      await flushPromises();
+
+      // Assert
+      expect(loading.status.loading).toBe(true);
+      release?.();
+    });
+  });
 });

@@ -27,11 +27,13 @@ export class QueueRepositoryService {
     private _queueClient: QueueApiService,
     private _queueEditFormRepository: QueueEditFormRepositoryService
   ) {
+    // Fired on every login, so in the background: rows and controls ignore clicks while anything is loading.
     this._authenticationService.connected$.subscribe(connected => {
       if (connected) {
         this._queueClient
           .request('GetQueue', client => client.queue(), 'Failed to get queue', {
-            validStatusCodes: [404]
+            validStatusCodes: [404],
+            triggerLoading: false
           })
           .then(result => result.success(dto => this.nextQueue(dto)));
       }
@@ -131,7 +133,11 @@ export class QueueRepositoryService {
 
   public async fetchRange(startIndex: number, endIndex: number): Promise<{items: QueueItem[]; totalCount: number}> {
     const loadingId = `LoadQueueRange-${startIndex}-${endIndex}`;
-    const result = await this._queueClient.request(loadingId, c => c.queue(startIndex, endIndex), 'Failed to fetch queue range');
+    // In the background: the queue page fetches on connect, on every queue change and while scrolling;
+    // QueueDataSource guards against overlapping fetches itself.
+    const result = await this._queueClient.request(loadingId, c => c.queue(startIndex, endIndex), 'Failed to fetch queue range', {
+      triggerLoading: false
+    });
 
     const queueDto = result.result;
     if (!queueDto || !queueDto.items) {
@@ -143,7 +149,7 @@ export class QueueRepositoryService {
     // Pre-load directories for these queue items
     const folders = [...new Set(queue.items.map(item => item.file.parent.path))];
     folders.forEach(folder => {
-      void this._nodeCache.loadDirectory(folder);
+      void this._nodeCache.loadDirectory(folder, true);
     });
 
     return {
@@ -155,7 +161,7 @@ export class QueueRepositoryService {
   public setNextQueue(queue: Queue) {
     const folders = [...new Set(queue.items.map(item => item.file.parent.path))];
     folders.forEach(folder => {
-      void this._nodeCache.loadDirectory(folder);
+      void this._nodeCache.loadDirectory(folder, true);
     });
 
     this._queueBehaviourSubject$.value.destroy();

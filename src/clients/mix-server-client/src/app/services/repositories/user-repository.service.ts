@@ -27,7 +27,8 @@ export class UserRepositoryService {
       .subscribe(([serverConnectionState, isAdmin]) => {
         if (serverConnectionState === ServerConnectionState.Connected && isAdmin) {
           userClient
-            .request('GetAllUsers', client => client.getAll(), 'Failed to fetch users')
+            // Fired on login, so in the background: rows and controls ignore clicks while anything is loading.
+            .request('GetAllUsers', client => client.getAll(), 'Failed to fetch users', {triggerLoading: false})
             .then(result =>
               result
                 .success(response => {

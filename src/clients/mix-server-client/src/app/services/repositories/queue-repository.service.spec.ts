@@ -72,7 +72,10 @@ describe('QueueRepositoryService', () => {
     await flushPromises();
 
     // Assert
-    expect(queueApi.request).toHaveBeenCalledWith('GetQueue', expect.any(Function), 'Failed to get queue', {validStatusCodes: [404]});
+    expect(queueApi.request).toHaveBeenCalledWith('GetQueue', expect.any(Function), 'Failed to get queue', {
+      validStatusCodes: [404],
+      triggerLoading: false
+    });
     expect(service.queue).toBe(fetched);
   });
 
@@ -93,7 +96,10 @@ describe('QueueRepositoryService', () => {
 
     // Assert
     expect(service.queue).toBe(updated);
-    expect(nodeCache.loadDirectory.mock.calls).toEqual([['root/x'], ['root/y']]);
+    expect(nodeCache.loadDirectory.mock.calls).toEqual([
+      ['root/x', true],
+      ['root/y', true]
+    ]);
   });
 
   it('setNextQueue_DestroysPreviousQueue', () => {
