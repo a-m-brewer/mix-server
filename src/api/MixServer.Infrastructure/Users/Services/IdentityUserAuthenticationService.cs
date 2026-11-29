@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Persistence;
 using MixServer.Domain.Users.Enums;
@@ -12,8 +13,10 @@ using MixServer.Domain.Users.Repositories;
 using MixServer.Domain.Users.Requests;
 using MixServer.Domain.Users.Responses;
 using MixServer.Domain.Users.Services;
+using MixServer.Domain.Utilities;
 using MixServer.Infrastructure.EF.Entities;
 using MixServer.Infrastructure.Users.Constants;
+using MixServer.Infrastructure.Users.Settings;
 
 namespace MixServer.Infrastructure.Users.Services;
 
@@ -25,7 +28,9 @@ public interface IIdentityUserAuthenticationService : IUserAuthenticationService
 }
 
 public class IdentityUserAuthenticationService(
+    IDateTimeProvider dateTimeProvider,
     IDeviceService deviceService,
+    IOptions<JwtSettings> jwtSettings,
     IJwtService jwtService,
     IPasswordGeneratorService passwordGeneratorService,
     IUnitOfWork unitOfWork,
@@ -112,7 +117,7 @@ public class IdentityUserAuthenticationService(
 
         var newToken = GenerateTokens(request.Audience, claims);
 
-        var userCredential = await userCredentialRepository.AddOrUpdateUserCredentialAsync(user.Id, device.Id, newToken, cancellationToken);
+        var userCredential = await userCredentialRepository.AddOrUpdateUserCredentialAsync(user.Id, device.Id, newToken, NewRefreshTokenExpiry(), cancellationToken);
 
         deviceService.UpdateDevice(device);
 
@@ -132,7 +137,8 @@ public class IdentityUserAuthenticationService(
 
         if (credential == null || !CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(credential.RefreshToken),
-                Encoding.UTF8.GetBytes(request.RefreshToken)))
+                Encoding.UTF8.GetBytes(request.RefreshToken)) ||
+            credential.IsRefreshTokenExpired(dateTimeProvider.UtcNow))
         {
             throw new UnauthorizedRequestException();
         }
@@ -148,7 +154,7 @@ public class IdentityUserAuthenticationService(
 
         var newToken = GenerateTokens(request.Audience, claims);
 
-        var userCredential = await userCredentialRepository.AddOrUpdateUserCredentialAsync(user.Id, device.Id, newToken, cancellationToken);
+        var userCredential = await userCredentialRepository.AddOrUpdateUserCredentialAsync(user.Id, device.Id, newToken, NewRefreshTokenExpiry(), cancellationToken);
 
         deviceService.UpdateDevice(device);
 
@@ -208,6 +214,9 @@ public class IdentityUserAuthenticationService(
 
         return user;
     }
+
+    // Rolling expiry: every login and refresh issues a new refresh token, valid for one lifetime from now.
+    private DateTime NewRefreshTokenExpiry() => dateTimeProvider.UtcNow + jwtSettings.Value.RefreshTokenLifetime;
 
     private IToken GenerateTokens(
         string audience,

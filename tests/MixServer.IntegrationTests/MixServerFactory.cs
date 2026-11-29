@@ -2,7 +2,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using MixServer.Domain.Utilities;
 
 namespace MixServer.IntegrationTests;
 
@@ -60,6 +63,9 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
     }
 
     public string RootDirectory { get; }
+
+    /// <summary>The server's clock (<see cref="IDateTimeProvider"/>): real time plus an offset tests can advance.</summary>
+    public OffsetDateTimeProvider Clock { get; } = new();
 
     /// <summary>Keeps <see cref="RootDirectory"/> on dispose, to start a new factory on it.</summary>
     public bool KeepDirectoryOnDispose { get; set; }
@@ -142,7 +148,8 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
             .UseSetting("HostSettings:ValidDomains:0", "localhost")
             .UseSetting("HostSettings:ValidPorts:0", "")
             .UseSetting("InitialUser:Username", InitialUsername)
-            .UseSetting("InitialUser:TemporaryPassword", InitialPassword);
+            .UseSetting("InitialUser:TemporaryPassword", InitialPassword)
+            .ConfigureTestServices(services => services.AddSingleton<IDateTimeProvider>(Clock));
     }
 
     public override async ValueTask DisposeAsync()
@@ -154,6 +161,19 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
             Directory.Delete(RootDirectory, recursive: true);
         }
     }
+}
+
+public sealed class OffsetDateTimeProvider : IDateTimeProvider
+{
+    private readonly DateTimeProvider _inner = new();
+
+    public TimeSpan Offset { get; set; }
+
+    public DateTime UtcNow => _inner.UtcNow + Offset;
+
+    public DateTime CreateUtcTime(DateTime utcTime) => _inner.CreateUtcTime(utcTime);
+
+    public DateTime? CreateUtcTime(DateTime? utcTime) => _inner.CreateUtcTime(utcTime);
 }
 
 public sealed record DeviceClient(HttpClient Http, Guid DeviceId);
