@@ -12,6 +12,7 @@ import {SessionService} from "../services/sessions/session.service";
 import {AuthenticationService} from "../services/auth/authentication.service";
 import {HistoryDataSource} from "./history-data-source";
 import {CurrentPlaybackSessionRepositoryService} from "../services/repositories/current-playback-session-repository.service";
+import {PlaybackSession} from "../services/repositories/models/playback-session";
 
 @Component({
     selector: 'app-history-page',
@@ -70,6 +71,11 @@ export class HistoryPageComponent implements OnInit, OnDestroy {
           this.dataSource.handleNewSession(session);
         }
       });
+  }
+
+  // Placeholders (pages not fetched yet) are undefined; key them by index.
+  public trackById(index: number, item: PlaybackSession | undefined): string | number {
+    return item?.id ?? index;
   }
 
   public ngOnDestroy(): void {

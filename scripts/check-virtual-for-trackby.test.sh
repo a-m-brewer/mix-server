@@ -9,7 +9,6 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 APP=src/clients/mix-server-client/src/app
-HISTORY=$APP/history-page/history-page.component.html
 QUEUE=$APP/queue-page/queue-page.component.html
 UNTRACKED='<ng-container *cdkVirtualFor="let x of dataSource; let last = last"></ng-container>'
 TRACKED='<ng-container *cdkVirtualFor="let x of dataSource; trackBy: trackByKey"></ng-container>'
@@ -17,13 +16,10 @@ TRACKED='<ng-container *cdkVirtualFor="let x of dataSource; trackBy: trackByKey"
 failures=0
 
 # new_tree <name> <file> <content> [<file> <content>]...: prints the tree root.
-# The allow-listed templates get a violation unless given.
 new_tree() {
     local root="$WORK/$1"
     shift
-    mkdir -p "$root/$(dirname "$HISTORY")" "$root/$(dirname "$QUEUE")"
-    echo "$UNTRACKED" > "$root/$HISTORY"
-    echo "$UNTRACKED" > "$root/$QUEUE"
+    mkdir -p "$root/$APP"
     while (($# > 0)); do
         mkdir -p "$root/$(dirname "$1")"
         printf '%s\n' "$2" > "$root/$1"
@@ -65,7 +61,11 @@ expect 1 "$(new_tree untracked-multiline "$APP/a.html" $'<div>\n  <p>ok</p>\n  <
 expect 1 "$(new_tree untracked-second "$APP/a.html" $'<div>\n'"$TRACKED"$'\n</div>\n'"$UNTRACKED")" "  $APP/a.html:4"
 expect 1 "$(new_tree untracked-input "$APP/a.html" \
     '<ng-template cdkVirtualFor [cdkVirtualForOf]="items"></ng-template>')" "  $APP/a.html:1"
-expect 1 "$(new_tree allow-listed-fixed "$QUEUE" "$TRACKED")" "remove them from ALLOWED" "  $QUEUE"
+# The real allow-list is empty: the formerly listed queue page is checked.
+expect 1 "$(new_tree queue-untracked "$QUEUE" "$UNTRACKED")" "  $QUEUE:1"
+# Ratchet: an allow-listed template may stay untracked, and fails once fixed.
+TRACKBY_ALLOWED="$QUEUE" expect 0 "$(new_tree allow-listed "$QUEUE" "$UNTRACKED")"
+TRACKBY_ALLOWED="$QUEUE" expect 1 "$(new_tree allow-listed-fixed "$QUEUE" "$TRACKED")" "remove them from ALLOWED" "  $QUEUE"
 
 if ((failures > 0)); then
     echo "check-virtual-for-trackby.test: $failures failure(s)"

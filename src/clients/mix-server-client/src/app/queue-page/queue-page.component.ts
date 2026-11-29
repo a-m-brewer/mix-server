@@ -18,6 +18,7 @@ import {
 import {SessionService} from "../services/sessions/session.service";
 import {QueueDataSource} from "./queue-data-source";
 import {AuthenticationService} from "../services/auth/authentication.service";
+import {QueueItem} from "../services/repositories/models/queue-item";
 
 @Component({
     selector: 'app-queue-page',
@@ -86,6 +87,11 @@ export class QueuePageComponent implements OnInit, OnDestroy {
       .subscribe(status => {
         this.loadingStatus = status;
       });
+  }
+
+  // Placeholders (pages not fetched yet) are undefined; key them by index.
+  public trackById(index: number, item: QueueItem | undefined): string | number {
+    return item?.id ?? index;
   }
 
   public ngOnDestroy(): void {

@@ -11,12 +11,11 @@ set -euo pipefail
 
 # Templates with an untracked cdkVirtualFor today. This list may only shrink:
 # the check fails when a listed file is fixed, so remove it from here then.
-ALLOWED=(
-    # Rows are sessions keyed by session id; needs a trackBy in HistoryPageComponent.
-    "src/clients/mix-server-client/src/app/history-page/history-page.component.html"
-    # Rows are queue items keyed by id; needs a trackBy in QueuePageComponent.
-    "src/clients/mix-server-client/src/app/queue-page/queue-page.component.html"
-)
+# TRACKBY_ALLOWED (space-separated paths) replaces it; only the self-test sets it.
+ALLOWED=()
+if [[ -n "${TRACKBY_ALLOWED:-}" ]]; then
+    read -ra ALLOWED <<<"$TRACKBY_ALLOWED"
+fi
 
 cd "${1:-$(git rev-parse --show-toplevel)}"
 CLIENT_SRC="src/clients/mix-server-client/src"
