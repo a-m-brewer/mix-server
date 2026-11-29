@@ -65,7 +65,8 @@ check; when a rule can be checked, add a guard or test rather than a sentence.
    `check-integration-test-sleeps.sh` (no `Task.Delay`/`Thread.Sleep` in
    `tests/MixServer.IntegrationTests`; exact-count allow-list) and
    `check-build-warnings.test.sh`; then `dotnet format MixServer.sln
-   --verify-no-changes --no-restore` and the client's `npm run lint`.
+   --verify-no-changes --no-restore`, the client's `npm run lint` and
+   Prettier (`npm run format:check`; `make format` rewrites the files).
    Deterministic too, but outside `lint`: `.editorconfig` errors in `dotnet
    build`, the ArchUnitNET rules (`tests/MixServer.UnitTests/Architecture`)
    and `MixServerDbContextTests` (they run with the tests), `make
@@ -94,7 +95,7 @@ the skill's smoke run only when real files matter. A bug fix lands red-first:
 a test that fails without the fix, then the fix.
 
 CI (`.github/workflows/`): required `backend` (guards, `dotnet format`,
-Release build with the warning ratchet, tests) and `client` (ESLint, Vitest,
+Release build with the warning ratchet, tests) and `client` (ESLint, Prettier, Vitest,
 production build, `check-generated-client`); non-required `build`
 (`docker-image.yml`, multi-arch production image, pushed only from `main` and
 tags) and `e2e` (`make verify-e2e`). `backend` and `client` also upload line
@@ -118,8 +119,8 @@ client with the pinned nswag CLI (via `npx`) and fails if it differs from the
 committed file. CI runs it in the `client` job; it is part of `verify-fast`
 (a few seconds warm).
 
-Prettier is configured (`npm run format:check`) but not enforced: most
-existing files do not match it yet. Do not reformat unrelated code.
+Prettier (`npm run format:check`) is enforced by `make lint` and the CI
+`client` job; run `make format` (or `npm run format`) after editing client files.
 
 ## Verify in isolation (CI-style, Docker + Make only)
 - `make test-unit` — builds `Dockerfile.test`: restores and builds

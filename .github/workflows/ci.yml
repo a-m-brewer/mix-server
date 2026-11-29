@@ -103,6 +103,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Prettier
+        run: npm run format:check
+
       # With line coverage (lcov + HTML), reported but never enforced.
       - name: Unit tests
         run: npm test -- --watch=false --coverage --coverage-reporters=lcov --coverage-reporters=text-summary

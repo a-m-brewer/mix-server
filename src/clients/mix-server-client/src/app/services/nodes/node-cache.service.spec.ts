@@ -11,7 +11,7 @@ import {FolderSort} from '../../main-content/file-explorer/models/folder-sort';
 import {MediaInfo} from '../../main-content/file-explorer/models/media-info';
 import {NodePath, NodePathHeader} from '../../main-content/file-explorer/models/node-path';
 import {TracklistForm} from '../tracklist/models/tracklist-form.interface';
-import {ApiResult, NodeApiService} from '../api.service';
+import {ApiRequestOptions, ApiResult, NodeApiService} from '../api.service';
 import {FileExplorerNodeConverterService} from '../converters/file-explorer-node-converter.service';
 import {NodePathConverterService} from '../converters/node-path-converter.service';
 import {LoadingRepositoryService} from '../repositories/loading-repository.service';
@@ -80,12 +80,13 @@ describe('NodeCacheService', () => {
     mediaInfoRemoved$ = new Subject();
     loading = new LoadingRepositoryService();
     serverMediaInfo = {'a.mp3': null};
-    // Mirrors ApiService.request: the key is loading until the response arrives
+    // Mirrors ApiService.request: the key is loading until the response arrives, unless triggerLoading is false
     nodeApi = {
-      request: vi.fn(async (key: string) => {
-        loading.startLoading(key);
+      request: vi.fn(async (key: string, _call: unknown, _message: unknown, options: ApiRequestOptions = {}) => {
+        const triggerLoading = options.triggerLoading ?? true;
+        if (triggerLoading) loading.startLoading(key);
         const result = respond();
-        loading.stopLoading(key);
+        if (triggerLoading) loading.stopLoading(key);
         return result;
       })
     };
@@ -111,11 +112,12 @@ describe('NodeCacheService', () => {
   // A request whose response the test releases, to send events while it is in flight
   const holdNextResponse = () => {
     let release!: () => void;
-    nodeApi.request.mockImplementationOnce(async (key: string) => {
-      loading.startLoading(key);
+    nodeApi.request.mockImplementationOnce(async (key: string, _call: unknown, _message: unknown, options: ApiRequestOptions = {}) => {
+      const triggerLoading = options.triggerLoading ?? true;
+      if (triggerLoading) loading.startLoading(key);
       await new Promise<void>(resolve => (release = resolve));
       const result = respond();
-      loading.stopLoading(key);
+      if (triggerLoading) loading.stopLoading(key);
       return result;
     });
     return () => release();
@@ -135,6 +137,24 @@ describe('NodeCacheService', () => {
     // Assert
     expect(nodeApi.request).toHaveBeenCalledTimes(2);
     expect(await cachedMediaInfo('a.mp3')).toEqual(mediaInfo);
+  });
+
+  it('connected_FolderCached_RefetchDoesNotSetTheGlobalLoadingState', async () => {
+    // Arrange
+    // Right after login SignalR connects and the cached folders are requested again. Clicks on a folder are
+    // ignored while anything is loading, so a background refetch must not set the global loading state.
+    await service.loadDirectory(folderPath);
+    const release = holdNextResponse();
+
+    // Act
+    connected$.next();
+    await flushPromises();
+
+    // Assert
+    expect(nodeApi.request).toHaveBeenCalledTimes(2);
+    expect(loading.status.loading).toBe(false);
+    release();
+    await flushPromises();
   });
 
   it('connected_NothingCached_DoesNotRequestAnything', async () => {
