@@ -55,6 +55,10 @@ export class FakeHubConnection {
     this.reconnectingCallbacks.forEach(c => c(err));
   }
 
+  public fireReconnected(id?: string): void {
+    this.reconnectedCallbacks.forEach(c => c(id));
+  }
+
   public asHubConnection(): HubConnection {
     return this as unknown as HubConnection;
   }

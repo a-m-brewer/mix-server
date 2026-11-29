@@ -10,6 +10,7 @@ import {ServerConnectionState} from "../auth/enums/ServerConnectionState";
 import {FileExplorerFolder} from "../../main-content/file-explorer/models/file-explorer-folder";
 import {NodeCacheService} from "../nodes/node-cache.service";
 import {NodePathHeader} from "../../main-content/file-explorer/models/node-path";
+import {MixServerSignalrConnectionServiceService} from "../signalr/mix-server-signalr-connection-service.service";
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,8 @@ export class FileExplorerNodeRepositoryService {
               private _loadingRepository: LoadingRepositoryService,
               private _nodeCache: NodeCacheService,
               private _route: ActivatedRoute,
-              private _router: Router) {
+              private _router: Router,
+              private _signalRConnection: MixServerSignalrConnectionServiceService) {
     this._authenticationService.serverConnectionStatus$
       .subscribe(serverConnectionStatus => {
         this._loggedIn = serverConnectionStatus === ServerConnectionState.Connected;
@@ -34,6 +36,15 @@ export class FileExplorerNodeRepositoryService {
           this.clear();
         }
       })
+
+    // The folder is requested while the SignalR connection is still starting (or reconnecting after a server
+    // restart), so what was announced for it in between (e.g. its media info) is requested again.
+    this._signalRConnection.connected$
+      .subscribe(() => {
+        if (this._loggedIn) {
+          this.loadDirectoryFromPathName(window.location.pathname);
+        }
+      });
 
     this._router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))

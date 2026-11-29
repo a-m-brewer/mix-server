@@ -132,14 +132,13 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
     this._folderSignalRClient.mediaInfoUpdated$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
+        // The data source keeps updates for children it has not fetched yet: this can arrive before the folder.
         for (const item of event.mediaInfo) {
-          if (item.nodePath.parent.key === this.folderNode.path.key) {
-            this.dataSource.updateNodeMetadata(item.nodePath.key, node => {
-              if (node instanceof FileExplorerFileNode) {
-                node.metadata.mediaInfo = item.info;
-              }
-            });
-          }
+          this.dataSource.updateNodeMetadata(item.nodePath, node => {
+            if (node instanceof FileExplorerFileNode) {
+              node.metadata.mediaInfo = item.info;
+            }
+          });
         }
       });
 
@@ -148,13 +147,11 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         for (const nodePath of event.nodePaths) {
-          if (nodePath.parent.key === this.folderNode.path.key) {
-            this.dataSource.updateNodeMetadata(nodePath.key, node => {
-              if (node instanceof FileExplorerFileNode) {
-                node.metadata.mediaInfo = null;
-              }
-            });
-          }
+          this.dataSource.updateNodeMetadata(nodePath, node => {
+            if (node instanceof FileExplorerFileNode) {
+              node.metadata.mediaInfo = null;
+            }
+          });
         }
       });
 

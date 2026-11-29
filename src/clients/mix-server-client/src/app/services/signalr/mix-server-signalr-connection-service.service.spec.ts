@@ -118,6 +118,49 @@ describe('MixServerSignalrConnectionServiceService', () => {
     expect(auth.setServerConnectionStatus).toHaveBeenCalledWith(ServerConnectionState.Disconnected, 'SignalR connection reconnecting');
   });
 
+  it('connect_Started_EmitsConnected', async () => {
+    // Arrange
+    const connected = vi.fn();
+    service.connected$.subscribe(connected);
+
+    // Act
+    await service.connect();
+
+    // Assert
+    expect(connected).toHaveBeenCalledTimes(1);
+  });
+
+  it('connect_StartFails_DoesNotEmitConnected', async () => {
+    // Arrange
+    factory.buildConnection.mockImplementationOnce(() => {
+      const connection = new FakeHubConnection();
+      connection.start.mockRejectedValue(new Error('negotiate failed'));
+      connections.push(connection);
+      return connection.asHubConnection();
+    });
+    const connected = vi.fn();
+    service.connected$.subscribe(connected);
+
+    // Act
+    await service.connect();
+
+    // Assert
+    expect(connected).not.toHaveBeenCalled();
+  });
+
+  it('connection_Reconnected_EmitsConnected', async () => {
+    // Arrange
+    await service.connect();
+    const connected = vi.fn();
+    service.connected$.subscribe(connected);
+
+    // Act
+    connections[0].fireReconnected('new-connection-id');
+
+    // Assert
+    expect(connected).toHaveBeenCalledTimes(1);
+  });
+
   it('disconnect_Connected_StopsConnectionOnce', async () => {
     // Arrange
     await service.connect();

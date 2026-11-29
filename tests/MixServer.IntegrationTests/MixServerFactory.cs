@@ -23,7 +23,15 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
     // Obviously fake, test-only signing key (>= 256 bits); not a secret.
     private const string JwtSecurityKey = "integration-tests-only-fake-jwt-signing-key-not-a-secret";
 
-    public MixServerFactory()
+    public MixServerFactory() : this(rootDirectory: null)
+    {
+    }
+
+    /// <summary>
+    /// A server on <paramref name="rootDirectory"/> (another factory's <see cref="RootDirectory"/>, disposed with
+    /// <see cref="KeepDirectoryOnDispose"/>), reusing its database, cache and media: a restart of that server.
+    /// </summary>
+    public MixServerFactory(string? rootDirectory)
     {
         // Program.cs adds MIX_SERVER_* environment variables after our settings, so they would win (e.g. pointing
         // RootFolder or CacheSettings at real folders). Test processes run nothing else, so clear them, not restore.
@@ -31,6 +39,14 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
                      .Where(n => n.StartsWith("MIX_SERVER_", StringComparison.OrdinalIgnoreCase)))
         {
             Environment.SetEnvironmentVariable(name, null);
+        }
+
+        if (rootDirectory is not null)
+        {
+            RootDirectory = rootDirectory;
+            // The previous server already reset the initial user's temporary password.
+            _passwordReset = true;
+            return;
         }
 
         RootDirectory = Directory.CreateTempSubdirectory("mix-server-integration-").FullName;
@@ -44,6 +60,9 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
     }
 
     public string RootDirectory { get; }
+
+    /// <summary>Keeps <see cref="RootDirectory"/> on dispose, to start a new factory on it.</summary>
+    public bool KeepDirectoryOnDispose { get; set; }
     public string ContentRoot => Path.Join(RootDirectory, "content");
     public string DatabasePath => Path.Join(RootDirectory, "data", "mix-server.db");
     public string CacheDirectory => Path.Join(RootDirectory, "cache");
@@ -130,7 +149,10 @@ public sealed class MixServerFactory : WebApplicationFactory<Program>
     {
         await base.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        Directory.Delete(RootDirectory, recursive: true);
+        if (!KeepDirectoryOnDispose)
+        {
+            Directory.Delete(RootDirectory, recursive: true);
+        }
     }
 }
 
