@@ -8,8 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "eslint",
-    "format": "prettier --write \"src/**/*.{ts,html,scss,json}\" \"*.{json,mjs}\" .prettierrc.json",
-    "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\" \"*.{json,mjs}\" .prettierrc.json"
+    "format": "prettier --config .prettierrc.json --write \"src/**/*.{ts,html,scss,json}\" \"*.{json,mjs}\" .prettierrc.json \"../../../e2e/**/*.ts\"",
+    "format:check": "prettier --config .prettierrc.json --check \"src/**/*.{ts,html,scss,json}\" \"*.{json,mjs}\" .prettierrc.json \"../../../e2e/**/*.ts\""
   },
   "private": true,
   "engines": {
