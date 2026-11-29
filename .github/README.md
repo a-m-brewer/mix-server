@@ -1,104 +1,52 @@
 # GitHub Configuration
 
-This directory contains GitHub-specific configuration files for the Mix Server project.
+GitHub-specific configuration for Mix Server. Agent and contributor
+instructions live in [AGENTS.md](../AGENTS.md).
 
-## Files
+## Environment setup
 
-### `copilot-setup.sh`
+Every environment gets set up the same way, with `make bootstrap`
+(`scripts/bootstrap.sh`). It checks for the .NET 10 SDK and a Node version in
+the client's `package.json` `engines` range, creates `data/media/`, copies
+`appsettings.Local.json.template` to `appsettings.Local.json` if it is missing,
+runs `npm ci` and `ng build` in the client, links the API's `wwwroot` to the
+client build output and restores `MixServer.sln`. You can run it again safely.
 
-This script automatically sets up the development environment for GitHub Copilot Agents. When a Copilot agent starts working on this repository, this script runs to ensure all necessary tools and dependencies are available.
+- **Local machine:** install the .NET 10 SDK, Node 24 (or another version in
+  the `engines` range) and ffmpeg, then run `make bootstrap`.
+- **Dev container:** `.devcontainer/` builds on `mcr.microsoft.com/dotnet/sdk:10.0`
+  and adds ffmpeg, git, make and Node 24. Its `postCreateCommand` runs
+  `make bootstrap`, so the container is ready to build and test once it has
+  been created.
+- **GitHub Copilot coding agent:** `workflows/copilot-setup-steps.yml`
+  ([docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment)).
+  GitHub runs its single `copilot-setup-steps` job before the agent starts. It
+  installs .NET from `global.json` and Node 24 (with an npm cache), installs
+  ffmpeg if it is missing, then runs `make bootstrap`. It does not run tests.
+  The job also runs on `workflow_dispatch` and on pushes and pull requests
+  that change the workflow file, so a broken setup shows up as a failed check.
 
-**What it does:**
-- Installs .NET 10 SDK if not present
-- Installs Node.js LTS if not present
-- Installs Angular CLI globally
-- Installs PowerShell Core if not present
-- Installs ffmpeg (optional, for transcoding features)
-- Creates the `data/` directory structure
-- Creates `appsettings.Local.json` with default configuration
-- Installs Angular dependencies
-- Restores .NET dependencies
-- Builds the Angular client
-- Links the wwwroot directory to the Angular build output
+## Workflows
 
-**Documentation:**
-- [Customizing Copilot Agent Environment](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-environment)
-- [Preinstalling Tools or Dependencies](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-environment#preinstalling-tools-or-dependencies-in-copilots-environment)
+- `workflows/ci.yml`: runs on pull requests and pushes to `main`.
+  - `backend` (required): repo guards, `dotnet format`, a Release build with
+    the warning ratchet, the unit and integration tests, and a coverage report.
+  - `client` (required): ESLint, Prettier, Vitest with coverage, the
+    production build, and `make check-generated-client`.
+  - `e2e` (not required): `make verify-e2e`, which runs Playwright against the
+    production image.
+- `workflows/docker-image.yml` (`build`, not required): builds the multi-arch
+  (amd64, arm64) production image and pushes it to Docker Hub
+  (`adammbrewer/mix-server`) and GHCR (`ghcr.io/a-m-brewer/mix-server`). It
+  pushes only from `main` and from `*.*.*` tags.
+- `workflows/copilot-setup-steps.yml`: the Copilot agent setup described
+  above.
 
-**Manual Testing:**
+## Changing tool versions
 
-To test the setup script manually:
-
-```bash
-./.github/copilot-setup.sh
-```
-
-**Note:** This script is designed to be idempotent - it can be run multiple times safely and will only install missing components.
-
-### `workflows/`
-
-Contains GitHub Actions workflow definitions for CI/CD pipelines.
-
-#### `docker-image.yml`
-
-Builds multi-architecture Docker images (amd64, arm64) and publishes them to:
-- Docker Hub: `adammbrewer/mix-server`
-- GitHub Container Registry: `ghcr.io/a-m-brewer/mix-server`
-
-Triggered on:
-- Push to `main` branch
-- Tags matching `*.*.*`
-- Pull requests to `main`
-
-## Development
-
-For local development setup, see:
-- [CONTRIBUTING.md](../CONTRIBUTING.md) - Manual setup instructions
-- `scripts/dev-setup.ps1` - Automated setup script for local development
-
-## Copilot Agent Usage
-
-When a GitHub Copilot agent is assigned to work on this repository, it will automatically:
-
-1. Clone the repository
-2. Execute `.github/copilot-setup.sh`
-3. Have a fully configured environment ready to:
-   - Build the .NET solution
-   - Build the Angular frontend
-   - Run tests
-   - Make code changes
-   - Test changes locally
-
-This ensures agents can immediately start working on features, bug fixes, or other tasks without manual intervention.
-
-## Environment Variables
-
-The Copilot setup script respects the following environment variables:
-
-- `PATH` - Automatically updated to include installed tools
-- `NVM_DIR` - Node Version Manager directory (if nvm is used)
-- Standard .NET and Node.js environment variables
-
-## Troubleshooting
-
-If the Copilot setup script fails:
-
-1. Check the agent's console output for specific error messages
-2. Verify the script has execute permissions: `chmod +x .github/copilot-setup.sh`
-3. Test the script manually in a clean environment
-4. Check if the required tools can be downloaded (network issues, permissions)
-
-Common issues:
-- **Permission denied**: The script needs sudo access for some installations on Linux
-- **Network timeouts**: Installing tools requires internet access
-- **Disk space**: Ensure adequate disk space for .NET SDK, Node.js, and npm packages
-
-## Maintenance
-
-When updating tool versions:
-
-1. Update `.github/copilot-setup.sh` with new version numbers or URLs
-2. Update `AGENTS.md` to reflect the new versions in the Tech Stack section
-3. Update `CONTRIBUTING.md` prerequisites section
-4. Test the setup script in a clean environment
-5. Update any Docker images or CI/CD workflows that depend on specific versions
+- .NET: `global.json`. CI and the Copilot setup both read it.
+- Node: the `engines` field in `src/clients/mix-server-client/package.json`,
+  `node-version` in `copilot-setup-steps.yml`, and the `node` stage in
+  `.devcontainer/Dockerfile`. CI's `client` job pins its own Node version.
+- After any setup change, run `make bootstrap` locally. The Copilot workflow
+  validates itself when you push a change to it.
