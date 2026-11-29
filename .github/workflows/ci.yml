@@ -144,6 +144,9 @@ jobs:
 
       - name: Playwright e2e
         run: make verify-e2e
+        env:
+          # amd64 apt fallback for archive/security.ubuntu.com outages.
+          APT_MIRROR: http://azure.archive.ubuntu.com/ubuntu
 
       - name: Upload Playwright report, traces and server log
         if: failure()
