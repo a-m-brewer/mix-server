@@ -31,11 +31,10 @@
 
   &-part.non-thumb-hover.inactive {
     background-color: var(--mat-slider-inactive-track-color);
-    opacity: .24;
+    opacity: 0.24;
   }
 
   &-part.non-thumb-hover.active {
     background-color: var(--mat-slider-active-track-color);
   }
 }
-

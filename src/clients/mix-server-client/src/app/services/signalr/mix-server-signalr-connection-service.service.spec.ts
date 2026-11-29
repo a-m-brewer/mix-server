@@ -1,36 +1,48 @@
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { HubConnectionState } from "@microsoft/signalr";
-import { FakeHubConnection } from "../../testing/fake-hub-connection";
-import { AuthenticationService } from "../auth/authentication.service";
-import { ServerConnectionState } from "../auth/enums/ServerConnectionState";
-import { DeviceConverterService } from "../converters/device-converter.service";
-import { FileExplorerNodeConverterService } from "../converters/file-explorer-node-converter.service";
-import { FileMetadataConverterService } from "../converters/file-metadata-converter.service";
-import { NodePathConverterService } from "../converters/node-path-converter.service";
-import { PlaybackSessionConverterService } from "../converters/playback-session-converter.service";
-import { QueueConverterService } from "../converters/queue-converter.service";
-import { UserConverterService } from "../converters/user-converter.service";
-import { DevicesSignalrClientService } from "./devices-signalr-client.service";
-import { FolderSignalrClientService } from "./folder-signalr-client.service";
-import { LogSignalrClientService } from "./log-signalr-client.service";
-import { MixServerSignalrConnectionServiceService } from "./mix-server-signalr-connection-service.service";
-import { QueueSignalrClientService } from "./queue-signalr-client.service";
-import { SessionSignalrClientService } from "./session-signalr-client.service";
-import { SignalrConnectionFactoryService } from "./signalr-connection-factory.service";
-import { UserSignalrClientService } from "./user-signalr-client.service";
+import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {HubConnectionState} from '@microsoft/signalr';
+import {FakeHubConnection} from '../../testing/fake-hub-connection';
+import {AuthenticationService} from '../auth/authentication.service';
+import {ServerConnectionState} from '../auth/enums/ServerConnectionState';
+import {DeviceConverterService} from '../converters/device-converter.service';
+import {FileExplorerNodeConverterService} from '../converters/file-explorer-node-converter.service';
+import {FileMetadataConverterService} from '../converters/file-metadata-converter.service';
+import {NodePathConverterService} from '../converters/node-path-converter.service';
+import {PlaybackSessionConverterService} from '../converters/playback-session-converter.service';
+import {QueueConverterService} from '../converters/queue-converter.service';
+import {UserConverterService} from '../converters/user-converter.service';
+import {DevicesSignalrClientService} from './devices-signalr-client.service';
+import {FolderSignalrClientService} from './folder-signalr-client.service';
+import {LogSignalrClientService} from './log-signalr-client.service';
+import {MixServerSignalrConnectionServiceService} from './mix-server-signalr-connection-service.service';
+import {QueueSignalrClientService} from './queue-signalr-client.service';
+import {SessionSignalrClientService} from './session-signalr-client.service';
+import {SignalrConnectionFactoryService} from './signalr-connection-factory.service';
+import {UserSignalrClientService} from './user-signalr-client.service';
 
 describe('MixServerSignalrConnectionServiceService', () => {
   const hubEvents = [
-    'DeviceUpdated', 'DeviceDeleted', 'DeviceStateUpdated',
-    'FolderRefreshed', 'FolderSorted', 'FileExplorerNodeUpdated', 'FileExplorerNodeDeleted', 'MediaInfoUpdated', 'MediaInfoRemoved',
+    'DeviceUpdated',
+    'DeviceDeleted',
+    'DeviceStateUpdated',
+    'FolderRefreshed',
+    'FolderSorted',
+    'FileExplorerNodeUpdated',
+    'FileExplorerNodeDeleted',
+    'MediaInfoUpdated',
+    'MediaInfoRemoved',
     'CurrentQueueUpdated',
-    'CurrentSessionUpdated', 'PlaybackStateUpdated', 'PauseRequested', 'PlaybackGranted',
-    'UserAdded', 'UserUpdated', 'UserDeleted'
+    'CurrentSessionUpdated',
+    'PlaybackStateUpdated',
+    'PauseRequested',
+    'PlaybackGranted',
+    'UserAdded',
+    'UserUpdated',
+    'UserDeleted'
   ];
 
   let connections: FakeHubConnection[];
-  let factory: { buildConnection: Mock };
-  let auth: { setServerConnectionStatus: Mock };
+  let factory: {buildConnection: Mock};
+  let auth: {setServerConnectionStatus: Mock};
   let folderClient: FolderSignalrClientService;
   let service: MixServerSignalrConnectionServiceService;
 
@@ -44,8 +56,12 @@ describe('MixServerSignalrConnectionServiceService', () => {
         return connection.asHubConnection();
       })
     };
-    auth = { setServerConnectionStatus: vi.fn() };
-    folderClient = new FolderSignalrClientService({} as FileMetadataConverterService, {} as FileExplorerNodeConverterService, {} as NodePathConverterService);
+    auth = {setServerConnectionStatus: vi.fn()};
+    folderClient = new FolderSignalrClientService(
+      {} as FileMetadataConverterService,
+      {} as FileExplorerNodeConverterService,
+      {} as NodePathConverterService
+    );
 
     service = new MixServerSignalrConnectionServiceService(
       auth as unknown as AuthenticationService,
@@ -56,7 +72,8 @@ describe('MixServerSignalrConnectionServiceService', () => {
       new QueueSignalrClientService({} as QueueConverterService),
       new SessionSignalrClientService({} as PlaybackSessionConverterService),
       new UserSignalrClientService({} as UserConverterService),
-      'https://mix.example');
+      'https://mix.example'
+    );
   });
 
   afterEach(() => {

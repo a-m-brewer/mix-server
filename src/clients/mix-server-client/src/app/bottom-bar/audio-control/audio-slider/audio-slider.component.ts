@@ -2,23 +2,24 @@ import {
   AfterViewChecked,
   AfterViewInit,
   ChangeDetectorRef,
-  Component, ElementRef, Input,
+  Component,
+  ElementRef,
+  Input,
   OnDestroy,
   OnInit,
-  QueryList, ViewChild,
+  QueryList,
+  ViewChild,
   ViewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { AsyncPipe, NgClass, NgStyle } from "@angular/common";
-import {FormsModule} from "@angular/forms";
-import {MatSlider, MatSliderDragEvent, MatSliderThumb} from "@angular/material/slider";
-import {AudioPlayerService} from "../../../services/audio-player/audio-player.service";
-import {BehaviorSubject, combineLatestWith, debounce, filter, interval, Subject, takeUntil} from "rxjs";
-import {MatTooltip} from "@angular/material/tooltip";
-import {
-  CurrentPlaybackSessionRepositoryService
-} from "../../../services/repositories/current-playback-session-repository.service";
-import {timespanToTotalSeconds} from "../../../utils/timespan-helpers";
+import {AsyncPipe, NgClass, NgStyle} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {MatSlider, MatSliderDragEvent, MatSliderThumb} from '@angular/material/slider';
+import {AudioPlayerService} from '../../../services/audio-player/audio-player.service';
+import {BehaviorSubject, combineLatestWith, debounce, filter, interval, Subject, takeUntil} from 'rxjs';
+import {MatTooltip} from '@angular/material/tooltip';
+import {CurrentPlaybackSessionRepositoryService} from '../../../services/repositories/current-playback-session-repository.service';
+import {timespanToTotalSeconds} from '../../../utils/timespan-helpers';
 
 export interface SliderMarker {
   positionSeconds: number;
@@ -31,19 +32,11 @@ interface SliderMarkerDetails extends SliderMarker {
 }
 
 @Component({
-    selector: 'app-audio-slider',
-    imports: [
-    AsyncPipe,
-    FormsModule,
-    MatSlider,
-    MatSliderThumb,
-    NgClass,
-    NgStyle,
-    MatTooltip
-],
-    templateUrl: './audio-slider.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './audio-slider.component.scss'
+  selector: 'app-audio-slider',
+  imports: [AsyncPipe, FormsModule, MatSlider, MatSliderThumb, NgClass, NgStyle, MatTooltip],
+  templateUrl: './audio-slider.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './audio-slider.component.scss'
 })
 export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
   private _unsubscribe$ = new Subject();
@@ -65,9 +58,10 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
   public thumbInHoverMarker: boolean = false;
   public isThumbActive: boolean = false;
 
-  constructor(public audioPlayer: AudioPlayerService,
-              private _sessionRepository: CurrentPlaybackSessionRepositoryService) {
-  }
+  constructor(
+    public audioPlayer: AudioPlayerService,
+    private _sessionRepository: CurrentPlaybackSessionRepositoryService
+  ) {}
 
   @Input()
   public showTooltips: boolean = true;
@@ -85,9 +79,7 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
         this._currentTime = currentTime;
         this.duration = duration;
 
-        const cues = session?.currentNode.metadata.mediaInfo
-          ? session.currentNode.metadata.mediaInfo.tracklist.value.cues
-          : null;
+        const cues = session?.currentNode.metadata.mediaInfo ? session.currentNode.metadata.mediaInfo.tracklist.value.cues : null;
         if (cues) {
           const markers: SliderMarker[] = cues.map(cue => ({
             positionSeconds: timespanToTotalSeconds(cue.cue),
@@ -110,7 +102,8 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
         this.hoverMarkerIndex = hoverMarkerIndex;
         this.thumbMarkerIndex = thumbMarkerIndex;
 
-        this.thumbInHoverMarker = this.hoverMarkerIndex > -1 && this.thumbMarkerIndex > -1 && this.hoverMarkerIndex === this.thumbMarkerIndex
+        this.thumbInHoverMarker =
+          this.hoverMarkerIndex > -1 && this.thumbMarkerIndex > -1 && this.hoverMarkerIndex === this.thumbMarkerIndex;
 
         if (this._thumb && this._thumbContainer) {
           const focus = document.querySelector('.mat-mdc-slider-focus-ripple') as HTMLElement | null | undefined;
@@ -137,7 +130,6 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
               focus.style.left = '0px';
               focus.style.top = '0px';
             }
-
           } else {
             this._thumbContainer.style.width = '48px';
             this._thumbContainer.style.height = '48px';
@@ -226,7 +218,7 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
     this.sliderDragEnded({value: this._currentTime} as MatSliderDragEvent);
   }
 
-  private  updateMarkers(nextMarkers: SliderMarker[]) {
+  private updateMarkers(nextMarkers: SliderMarker[]) {
     const nextMarkerDetails: SliderMarkerDetails[] = [];
 
     const percentages = nextMarkers.map(marker => (marker.positionSeconds / this.duration) * 100);
@@ -238,8 +230,8 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
       const nextMarkerDetail = {
         ...nextMarkers[i],
         width: nextMarkerPosition - currentPosition,
-        positionPercentage: currentPosition,
-      }
+        positionPercentage: currentPosition
+      };
 
       nextMarkerDetails.push(nextMarkerDetail);
     }
@@ -252,7 +244,7 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
   onSliderHover(e: MouseEvent | TouchEvent) {
     const sliderContainer = e.currentTarget as HTMLElement;
     const rect = sliderContainer.getBoundingClientRect();
-    const clientX = ('touches' in e) ? e.touches[0].clientX : e.clientX;
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const positionRaw = ((clientX - rect.left) / rect.width) * 100;
     const position = Math.min(100, Math.max(0, positionRaw));
 
@@ -274,9 +266,10 @@ export class AudioSliderComponent implements OnInit, OnDestroy, AfterViewInit {
       this._thumbMarkerIndex$.next(thumbIndex);
     }
 
-    this.percentageThroughCurrentMarker = this.thumbMarkerIndex !== -1
-      ? ((position - this.markers[this.thumbMarkerIndex].positionPercentage) / this.markers[this.thumbMarkerIndex].width) * 100
-      : 0;
+    this.percentageThroughCurrentMarker =
+      this.thumbMarkerIndex !== -1
+        ? ((position - this.markers[this.thumbMarkerIndex].positionPercentage) / this.markers[this.thumbMarkerIndex].width) * 100
+        : 0;
   }
 
   private calculateHoverMarkerIndex(position: number): number {

@@ -1,8 +1,7 @@
 <div>
   <div #navBar>
     @if (initialized) {
-      <app-nav-bar>
-      </app-nav-bar>
+      <app-nav-bar> </app-nav-bar>
     }
   </div>
 
@@ -16,14 +15,11 @@
 
   <div id="app-bottom-bar" #bottomBar>
     @if (initialized) {
-      <app-bottom-bar>
-      </app-bottom-bar>
+      <app-bottom-bar> </app-bottom-bar>
     }
   </div>
 </div>
 
 @if (disconnected) {
-  <app-spinner-overlay
-    [reason]="disconnectedReason"
-    />
+  <app-spinner-overlay [reason]="disconnectedReason" />
 }

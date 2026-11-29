@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { HubConnectionState } from "@microsoft/signalr";
-import { BehaviorSubject, firstValueFrom, Observable, of, throwError } from "rxjs";
+import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {HubConnectionState} from '@microsoft/signalr';
+import {BehaviorSubject, firstValueFrom, Observable, of, throwError} from 'rxjs';
 import {
   PlaybackGrantedDto,
   PlaybackSessionDto,
@@ -10,25 +10,25 @@ import {
   SetPlayingCommand,
   SyncPlaybackSessionCommand,
   SyncPlaybackSessionResponse
-} from "../../generated-clients/mix-server-clients";
-import { FileExplorerFileNode } from "../../main-content/file-explorer/models/file-explorer-file-node";
-import { FakeAudioElement } from "../../testing/fake-audio-element";
-import { FakeHubConnection } from "../../testing/fake-hub-connection";
-import { SessionApiService } from "../api.service";
-import { AudioElementRepositoryService } from "../audio-player/audio-element-repository.service";
-import { AuthenticationService } from "../auth/authentication.service";
-import { ServerConnectionState } from "../auth/enums/ServerConnectionState";
-import { FileExplorerNodeConverterService } from "../converters/file-explorer-node-converter.service";
-import { PlaybackSessionConverterService } from "../converters/playback-session-converter.service";
-import { TracklistConverterService } from "../converters/tracklist-converter.service";
-import { NodeCacheService } from "../nodes/node-cache.service";
-import { SessionSignalrClientService } from "../signalr/session-signalr-client.service";
-import { ToastService } from "../toasts/toast-service";
-import { CurrentPlaybackSessionRepositoryService } from "./current-playback-session-repository.service";
-import { LoadingRepositoryService } from "./loading-repository.service";
-import { PlaybackGrantedEvent } from "./models/playback-granted-event";
-import { PlaybackSession } from "./models/playback-session";
-import { PlaybackState } from "./models/playback-state";
+} from '../../generated-clients/mix-server-clients';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {FakeAudioElement} from '../../testing/fake-audio-element';
+import {FakeHubConnection} from '../../testing/fake-hub-connection';
+import {SessionApiService} from '../api.service';
+import {AudioElementRepositoryService} from '../audio-player/audio-element-repository.service';
+import {AuthenticationService} from '../auth/authentication.service';
+import {ServerConnectionState} from '../auth/enums/ServerConnectionState';
+import {FileExplorerNodeConverterService} from '../converters/file-explorer-node-converter.service';
+import {PlaybackSessionConverterService} from '../converters/playback-session-converter.service';
+import {TracklistConverterService} from '../converters/tracklist-converter.service';
+import {NodeCacheService} from '../nodes/node-cache.service';
+import {SessionSignalrClientService} from '../signalr/session-signalr-client.service';
+import {ToastService} from '../toasts/toast-service';
+import {CurrentPlaybackSessionRepositoryService} from './current-playback-session-repository.service';
+import {LoadingRepositoryService} from './loading-repository.service';
+import {PlaybackGrantedEvent} from './models/playback-granted-event';
+import {PlaybackSession} from './models/playback-session';
+import {PlaybackState} from './models/playback-state';
 
 // The repository runs against the real SessionApiService, SessionSignalrClientService and
 // PlaybackSessionConverterService; only the generated SessionClient (HTTP), the hub connection,
@@ -39,18 +39,18 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
 
   let status$: BehaviorSubject<ServerConnectionState>;
   let sessionClient: Record<'syncPlaybackSession' | 'requestPlayback' | 'requestPause' | 'setPlaying' | 'seek', Mock>;
-  let toast: { logServerError: Mock };
+  let toast: {logServerError: Mock};
   let loading: LoadingRepositoryService;
   let audio: FakeAudioElement;
   let hub: FakeHubConnection;
-  let tracklistConverter: { createTracklistForm: Mock };
+  let tracklistConverter: {createTracklistForm: Mock};
   let service: CurrentPlaybackSessionRepositoryService;
 
-  const sessionJson = (id: string, overrides: Partial<{ currentTime: number, deviceId: string, playing: boolean }> = {}) => ({
+  const sessionJson = (id: string, overrides: Partial<{currentTime: number; deviceId: string; playing: boolean}> = {}) => ({
     id,
     fileDirectory: 'root/folder',
-    file: { name: `${id}.mp3` },
-    streamKey: { key: `key-${id}`, expires: 1 },
+    file: {name: `${id}.mp3`},
+    streamKey: {key: `key-${id}`, expires: 1},
     lastPlayed: new Date(0).toISOString(),
     playing: false,
     currentTime: 0,
@@ -63,14 +63,14 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       useClientState,
       session: session ? PlaybackSessionDto.fromJS(session) : undefined
     });
-  const notFound = () => throwError(() => ({ status: 404 }));
+  const notFound = () => throwError(() => ({status: 404}));
   const flushPromises = async () => {
     for (let i = 0; i < 10; i++) {
       await Promise.resolve();
     }
   };
   const loadSession = async (json = sessionJson('session-1')) => {
-    hub.emit('CurrentSessionUpdated', { currentPlaybackSession: json });
+    hub.emit('CurrentSessionUpdated', {currentPlaybackSession: json});
     return service.currentSession!;
   };
 
@@ -83,32 +83,34 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       setPlaying: vi.fn(() => of(undefined)),
       seek: vi.fn(() => of(undefined))
     };
-    toast = { logServerError: vi.fn() };
+    toast = {logServerError: vi.fn()};
     loading = new LoadingRepositoryService();
     audio = new FakeAudioElement();
     hub = new FakeHubConnection();
-    tracklistConverter = { createTracklistForm: vi.fn() };
+    tracklistConverter = {createTracklistForm: vi.fn()};
 
     const nodeConverter = {
-      fromFileExplorerFileNode: vi.fn(file => ({ name: file.name, metadata: { isMedia: true } }) as unknown as FileExplorerFileNode)
+      fromFileExplorerFileNode: vi.fn(file => ({name: file.name, metadata: {isMedia: true}}) as unknown as FileExplorerFileNode)
     };
     const nodeCache = {
       getFileByNode$: vi.fn((node: FileExplorerFileNode) => new BehaviorSubject(node).asObservable())
     };
     const converter = new PlaybackSessionConverterService(
       nodeConverter as unknown as FileExplorerNodeConverterService,
-      nodeCache as unknown as NodeCacheService);
+      nodeCache as unknown as NodeCacheService
+    );
     const signalR = new SessionSignalrClientService(converter);
     signalR.registerMethods(hub.asHubConnection());
 
     service = new CurrentPlaybackSessionRepositoryService(
-      { audio: audio.asAudio() } as unknown as AudioElementRepositoryService,
+      {audio: audio.asAudio()} as unknown as AudioElementRepositoryService,
       converter,
       loading,
       new SessionApiService(sessionClient as unknown as SessionClient, toast as unknown as ToastService, loading),
       signalR,
       tracklistConverter as unknown as TracklistConverterService,
-      { serverConnectionStatus$: status$, deviceId: thisDevice } as unknown as AuthenticationService);
+      {serverConnectionStatus$: status$, deviceId: thisDevice} as unknown as AuthenticationService
+    );
   });
 
   describe('sync on connect', () => {
@@ -117,7 +119,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       audio.duration = 120;
       audio.paused = false;
       audio.currentTime = 33;
-      sessionClient.syncPlaybackSession.mockReturnValue(of(syncResponse(false, sessionJson('server-session', { currentTime: 40 }))));
+      sessionClient.syncPlaybackSession.mockReturnValue(of(syncResponse(false, sessionJson('server-session', {currentTime: 40}))));
 
       // Act
       status$.next(ServerConnectionState.Connected);
@@ -148,8 +150,8 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
 
     it('connected_UseClientState_KeepsLocalSession', async () => {
       // Arrange
-      const local = await loadSession(sessionJson('local', { currentTime: 10 }));
-      sessionClient.syncPlaybackSession.mockReturnValue(of(syncResponse(true, sessionJson('local', { currentTime: 99 }))));
+      const local = await loadSession(sessionJson('local', {currentTime: 10}));
+      sessionClient.syncPlaybackSession.mockReturnValue(of(syncResponse(true, sessionJson('local', {currentTime: 99}))));
 
       // Act
       status$.next(ServerConnectionState.Connected);
@@ -192,7 +194,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
     it('connected_ServerError_KeepsLocalSessionAndShowsToast', async () => {
       // Arrange
       const local = await loadSession();
-      sessionClient.syncPlaybackSession.mockReturnValue(throwError(() => ({ status: 500 })));
+      sessionClient.syncPlaybackSession.mockReturnValue(throwError(() => ({status: 500})));
 
       // Act
       status$.next(ServerConnectionState.Connected);
@@ -200,7 +202,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
 
       // Assert
       expect(service.currentSession).toBe(local);
-      expect(toast.logServerError).toHaveBeenCalledWith({ status: 500 }, 'Failed to sync playback session');
+      expect(toast.logServerError).toHaveBeenCalledWith({status: 500}, 'Failed to sync playback session');
     });
 
     it('disconnected_DoesNotSync', async () => {
@@ -266,7 +268,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       service.currentPlaybackDevice$.subscribe(d => devices.push(d));
 
       // Act
-      hub.emit('PlaybackStateUpdated', { currentTime: 12, deviceId: otherDevice, playing: true });
+      hub.emit('PlaybackStateUpdated', {currentTime: 12, deviceId: otherDevice, playing: true});
 
       // Assert
       expect(service.currentSession?.state).toEqual(new PlaybackState(12, otherDevice, true));
@@ -282,7 +284,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       service.currentState$.subscribe(s => states.push(s));
 
       // Act
-      hub.emit('PlaybackStateUpdated', { currentTime: 12, deviceId: otherDevice, playing: true });
+      hub.emit('PlaybackStateUpdated', {currentTime: 12, deviceId: otherDevice, playing: true});
 
       // Assert
       expect(service.currentSession).toBeNull();
@@ -303,17 +305,17 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
 
     it('playbackGranted_ToThisDevice_UpdatesStateAndEmitsGrantedEvent', async () => {
       // Arrange
-      await loadSession(sessionJson('session-1', { deviceId: otherDevice }));
+      await loadSession(sessionJson('session-1', {deviceId: otherDevice}));
       const granted: PlaybackGrantedEvent[] = [];
       service.playbackGranted$.subscribe(g => granted.push(g));
 
       // Act
-      hub.emit('PlaybackGranted', { currentTime: 50, deviceId: thisDevice, playing: true, useDeviceCurrentTime: true });
+      hub.emit('PlaybackGranted', {currentTime: 50, deviceId: thisDevice, playing: true, useDeviceCurrentTime: true});
 
       // Assert
       expect(service.currentPlaybackDevice).toBe(thisDevice);
       expect(service.currentSession?.state.currentTime).toBe(50);
-      expect(granted).toEqual([{ useDeviceCurrentTime: true, granted: true, currentTime: 50 }]);
+      expect(granted).toEqual([{useDeviceCurrentTime: true, granted: true, currentTime: 50}]);
     });
 
     it('playbackGranted_ToOtherDevice_HandsOverWithoutGrantedEventAndStopsLoading', async () => {
@@ -324,7 +326,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       service.playbackGranted$.subscribe(g => granted.push(g));
 
       // Act
-      hub.emit('PlaybackGranted', { currentTime: 7, deviceId: otherDevice, playing: true, useDeviceCurrentTime: false });
+      hub.emit('PlaybackGranted', {currentTime: 7, deviceId: otherDevice, playing: true, useDeviceCurrentTime: false});
 
       // Assert
       expect(service.currentPlaybackDevice).toBe(otherDevice);
@@ -336,10 +338,17 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
   describe('commands', () => {
     it('requestPlayback_NullDevice_SendsUndefinedAndAppliesGrant', async () => {
       // Arrange
-      await loadSession(sessionJson('session-1', { deviceId: otherDevice }));
-      sessionClient.requestPlayback.mockReturnValue(of(PlaybackGrantedDto.fromJS({
-        currentTime: 3, deviceId: thisDevice, playing: true, useDeviceCurrentTime: false
-      })));
+      await loadSession(sessionJson('session-1', {deviceId: otherDevice}));
+      sessionClient.requestPlayback.mockReturnValue(
+        of(
+          PlaybackGrantedDto.fromJS({
+            currentTime: 3,
+            deviceId: thisDevice,
+            playing: true,
+            useDeviceCurrentTime: false
+          })
+        )
+      );
       const granted: PlaybackGrantedEvent[] = [];
       service.playbackGranted$.subscribe(g => granted.push(g));
 
@@ -350,16 +359,23 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       const command = sessionClient.requestPlayback.mock.calls[0][0] as RequestPlaybackCommand;
       expect(command.deviceId).toBeUndefined();
       expect(service.currentPlaybackDevice).toBe(thisDevice);
-      expect(granted).toEqual([{ useDeviceCurrentTime: false, granted: true, currentTime: 3 }]);
+      expect(granted).toEqual([{useDeviceCurrentTime: false, granted: true, currentTime: 3}]);
       expect(loading.status.isLoadingAction('RequestPlayback')).toBe(false);
     });
 
     it('requestPlaybackOnCurrentPlaybackDevice_SendsSessionDevice', async () => {
       // Arrange
-      await loadSession(sessionJson('session-1', { deviceId: otherDevice }));
-      sessionClient.requestPlayback.mockReturnValue(of(PlaybackGrantedDto.fromJS({
-        currentTime: 3, deviceId: otherDevice, playing: true, useDeviceCurrentTime: false
-      })));
+      await loadSession(sessionJson('session-1', {deviceId: otherDevice}));
+      sessionClient.requestPlayback.mockReturnValue(
+        of(
+          PlaybackGrantedDto.fromJS({
+            currentTime: 3,
+            deviceId: otherDevice,
+            playing: true,
+            useDeviceCurrentTime: false
+          })
+        )
+      );
 
       // Act
       await service.requestPlaybackOnCurrentPlaybackDevice();
@@ -372,14 +388,14 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
     it('requestPlayback_Fails_KeepsStateAndShowsToast', async () => {
       // Arrange
       await loadSession();
-      sessionClient.requestPlayback.mockReturnValue(throwError(() => ({ status: 500 })));
+      sessionClient.requestPlayback.mockReturnValue(throwError(() => ({status: 500})));
 
       // Act
       await service.requestPlayback(otherDevice);
 
       // Assert
       expect(service.currentPlaybackDevice).toBe(thisDevice);
-      expect(toast.logServerError).toHaveBeenCalledWith({ status: 500 }, 'Failed to request playback');
+      expect(toast.logServerError).toHaveBeenCalledWith({status: 500}, 'Failed to request playback');
       expect(loading.status.isLoadingAction('RequestPlayback')).toBe(false);
     });
 
@@ -422,14 +438,14 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
       service.updatePlaybackState(6);
 
       // Assert
-      expect(hub.send.mock.calls).toEqual([['UpdatePlaybackState', { currentTime: 6 }]]);
+      expect(hub.send.mock.calls).toEqual([['UpdatePlaybackState', {currentTime: 6}]]);
     });
   });
 
   describe('local state', () => {
     it('setDevicePlayingState_UpdatesOnlyPlaying', async () => {
       // Arrange
-      await loadSession(sessionJson('session-1', { currentTime: 15 }));
+      await loadSession(sessionJson('session-1', {currentTime: 15}));
 
       // Act
       service.setDevicePlayingState(true);
@@ -441,7 +457,7 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
 
     it('setDevicePlayingStateCurrentTime_UpdatesOnlyTime', async () => {
       // Arrange
-      await loadSession(sessionJson('session-1', { currentTime: 15, playing: true }));
+      await loadSession(sessionJson('session-1', {currentTime: 15, playing: true}));
 
       // Act
       service.setDevicePlayingStateCurrentTime(80);
@@ -462,8 +478,8 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
     it('updateCurrentSessionTracklist_SetsFormOnMediaInfoAndNotifies', async () => {
       // Arrange
       const session = await loadSession();
-      (session.currentNode.metadata as unknown as { mediaInfo: object }).mediaInfo = {};
-      const form = { markAsDirty: vi.fn(), controls: {} };
+      (session.currentNode.metadata as unknown as {mediaInfo: object}).mediaInfo = {};
+      const form = {markAsDirty: vi.fn(), controls: {}};
       tracklistConverter.createTracklistForm.mockReturnValue(form);
       const changes: Array<PlaybackSession | null> = [];
       service.currentSessionTracklistChanged$.subscribe(s => changes.push(s));

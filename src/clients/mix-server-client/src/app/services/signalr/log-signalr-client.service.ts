@@ -1,14 +1,13 @@
 import {Injectable} from '@angular/core';
-import {SignalrClientBase} from "./signalr-client-base";
-import {ISignalrClient} from "./signalr-client.interface";
+import {SignalrClientBase} from './signalr-client-base';
+import {ISignalrClient} from './signalr-client.interface';
 import {HubConnection} from '@microsoft/signalr';
-import {DebugMessageDto, LogLevel} from "../../generated-clients/mix-server-clients";
+import {DebugMessageDto, LogLevel} from '../../generated-clients/mix-server-clients';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LogSignalrClientService extends SignalrClientBase implements ISignalrClient {
-
   constructor() {
     super();
   }
@@ -18,9 +17,12 @@ export class LogSignalrClientService extends SignalrClientBase implements ISigna
   }
 
   public log(level: LogLevel, message: string): void {
-    this.send('Log', new DebugMessageDto({
-      level,
-      message
-    }).toJSON());
+    this.send(
+      'Log',
+      new DebugMessageDto({
+        level,
+        message
+      }).toJSON()
+    );
   }
 }

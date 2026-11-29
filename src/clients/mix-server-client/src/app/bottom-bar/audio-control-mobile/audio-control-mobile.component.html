@@ -1,7 +1,5 @@
 @if (playbackSession) {
-  <app-expansion-panel
-    (expanded)="onExpanded($event)"
-    >
+  <app-expansion-panel (expanded)="onExpanded($event)">
     <div headerText class="audio-control-header-text">
       <div class="session">
         <strong>{{ playbackSession.currentNode.path.fileName }}</strong>
@@ -15,24 +13,27 @@
       </div>
     </div>
     @if (!expanded) {
-      <div headerMeta class="audio-control-header-meta"
-        >
+      <div headerMeta class="audio-control-header-meta">
         <app-switch-device-menu />
-        @if(audioPlayer.playing$ | async) {
-          <button mat-mini-fab color="primary"
+        @if (audioPlayer.playing$ | async) {
+          <button
+            mat-mini-fab
+            color="primary"
             class="audio-control-button"
             [disabled]="audioPlayer.playbackDisabled$ | async"
-            (click)="pause()">
+            (click)="pause()"
+          >
             <mat-icon>pause</mat-icon>
           </button>
         } @else {
-          <button mat-mini-fab color="primary"
+          <button
+            mat-mini-fab
+            color="primary"
             class="audio-control-button"
             [disabled]="audioPlayer.playbackDisabled$ | async"
-            (click)="play()">
-            <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab"
-              [diameter]="24"
-              [loading]="playLoading">
+            (click)="play()"
+          >
+            <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab" [diameter]="24" [loading]="playLoading">
               play_arrow
             </app-loading-fab-icon>
           </button>
@@ -40,16 +41,11 @@
       </div>
     }
     @if (!expanded) {
-      <mat-progress-bar
-        headerFooter
-        mode="determinate"
-        [value]="audioPlayer.currentTimePercentage$ | async">
-      </mat-progress-bar>
+      <mat-progress-bar headerFooter mode="determinate" [value]="audioPlayer.currentTimePercentage$ | async"> </mat-progress-bar>
     }
     <div content class="audio-control-mobile-content" fxLayout="column">
       <app-audio-progress-slider [onMobile]="true" />
-      <div fxLayout="row" fxLayoutAlign="space-around center" app-audio-control-buttons>
-      </div>
+      <div fxLayout="row" fxLayoutAlign="space-around center" app-audio-control-buttons></div>
     </div>
   </app-expansion-panel>
 }

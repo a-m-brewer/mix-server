@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Hls from "hls.js";
-import { AudioElementRepositoryService } from "./audio-element-repository.service";
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import Hls from 'hls.js';
+import {AudioElementRepositoryService} from './audio-element-repository.service';
 
 describe('AudioElementRepositoryService', () => {
   let service: AudioElementRepositoryService;
@@ -20,11 +20,16 @@ describe('AudioElementRepositoryService', () => {
     Object.defineProperty(audio, 'currentTime', {
       get: () => currentTime,
       configurable: true,
-      set: (value: number) => { currentTime = value; calls.push(`currentTime=${value}`); }
+      set: (value: number) => {
+        currentTime = value;
+        calls.push(`currentTime=${value}`);
+      }
     });
     vi.spyOn(audio, 'load').mockImplementation(() => calls.push('load'));
     vi.spyOn(audio, 'pause').mockImplementation(() => calls.push('pause'));
-    vi.spyOn(audio, 'play').mockImplementation(async () => { calls.push('play'); });
+    vi.spyOn(audio, 'play').mockImplementation(async () => {
+      calls.push('play');
+    });
   });
 
   afterEach(() => {
@@ -75,7 +80,11 @@ describe('AudioElementRepositoryService', () => {
     let currentTime = 0;
     Object.defineProperty(audio, 'currentTime', {
       get: () => currentTime,
-      set: (value: number) => { if (metadataLoaded) { currentTime = value; } }
+      set: (value: number) => {
+        if (metadataLoaded) {
+          currentTime = value;
+        }
+      }
     });
 
     // Act
@@ -89,6 +98,5 @@ describe('AudioElementRepositoryService', () => {
     // Assert
     expect(timeAfterMetadata).toBe(90);
     expect(currentTime).toBe(5); // the listener runs once
-
   });
 });

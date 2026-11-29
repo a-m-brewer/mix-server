@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import Hls from "hls.js";
+import {Injectable} from '@angular/core';
+import Hls from 'hls.js';
 
 @Injectable({
   providedIn: 'root'
@@ -29,10 +29,10 @@ export class AudioElementRepositoryService {
 
     const loadedMetadata = () => {
       this.audio.currentTime = currentTime;
-      this.audio.removeEventListener("loadedmetadata", loadedMetadata);
-    }
-    if(this.audio.currentTime !== currentTime){
-      this.audio.addEventListener("loadedmetadata", loadedMetadata);
+      this.audio.removeEventListener('loadedmetadata', loadedMetadata);
+    };
+    if (this.audio.currentTime !== currentTime) {
+      this.audio.addEventListener('loadedmetadata', loadedMetadata);
     }
 
     await this.audio.play();
@@ -42,10 +42,9 @@ export class AudioElementRepositoryService {
     if (transcode && Hls.isSupported()) {
       this._hls.loadSource(streamUrl);
       this._hls.attachMedia(this.audio);
-    } else{
+    } else {
       this._hls.detachMedia();
       this.audio.src = streamUrl;
     }
   }
-
 }

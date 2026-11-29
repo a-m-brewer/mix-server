@@ -1,13 +1,12 @@
-import { Injectable } from '@angular/core';
-import {LogSignalrClientService} from "./signalr/log-signalr-client.service";
-import {LogLevel} from "../generated-clients/mix-server-clients";
+import {Injectable} from '@angular/core';
+import {LogSignalrClientService} from './signalr/log-signalr-client.service';
+import {LogLevel} from '../generated-clients/mix-server-clients';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LoggingService {
-
-  constructor(private _logClient: LogSignalrClientService) { }
+  constructor(private _logClient: LogSignalrClientService) {}
 
   public debug(message: string) {
     this.log(LogLevel.Debug, message);
@@ -28,8 +27,7 @@ export class LoggingService {
   private log(level: LogLevel, message: string): void {
     try {
       this._logClient.log(level, message);
-    }
-    catch (e) {
+    } catch (e) {
       // Logging must never throw.
     }
   }

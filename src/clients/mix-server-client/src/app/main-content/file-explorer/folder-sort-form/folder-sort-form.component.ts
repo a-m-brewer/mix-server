@@ -1,12 +1,12 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {FileExplorerFolderSortMode} from "../enums/file-explorer-folder-sort-mode";
-import {FileExplorerNodeRepositoryService} from "../../../services/repositories/file-explorer-node-repository.service";
-import {Subject, takeUntil} from "rxjs";
-import {MatButtonToggleChange, MatButtonToggleModule} from "@angular/material/button-toggle";
-import {LoadingRepositoryService} from "../../../services/repositories/loading-repository.service";
-import { KeyValuePipe } from "@angular/common";
-import {MatIconModule} from "@angular/material/icon";
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {FileExplorerFolderSortMode} from '../enums/file-explorer-folder-sort-mode';
+import {FileExplorerNodeRepositoryService} from '../../../services/repositories/file-explorer-node-repository.service';
+import {Subject, takeUntil} from 'rxjs';
+import {MatButtonToggleChange, MatButtonToggleModule} from '@angular/material/button-toggle';
+import {LoadingRepositoryService} from '../../../services/repositories/loading-repository.service';
+import {KeyValuePipe} from '@angular/common';
+import {MatIconModule} from '@angular/material/icon';
 
 interface IFolderSortForm {
   descending: FormControl<boolean>;
@@ -14,16 +14,11 @@ interface IFolderSortForm {
 }
 
 @Component({
-    selector: 'app-folder-sort-form',
-    templateUrl: './folder-sort-form.component.html',
-    imports: [
-    ReactiveFormsModule,
-    MatButtonToggleModule,
-    KeyValuePipe,
-    MatIconModule
-],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./folder-sort-form.component.scss']
+  selector: 'app-folder-sort-form',
+  templateUrl: './folder-sort-form.component.html',
+  imports: [ReactiveFormsModule, MatButtonToggleModule, KeyValuePipe, MatIconModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./folder-sort-form.component.scss']
 })
 export class FolderSortFormComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -37,9 +32,11 @@ export class FolderSortFormComponent implements OnInit, OnDestroy {
   public showForm: boolean = false;
   public form: FormGroup<IFolderSortForm>;
 
-  constructor(private _formBuilder: FormBuilder,
-              private _loadingRepository: LoadingRepositoryService,
-              private _nodeRepository: FileExplorerNodeRepositoryService) {
+  constructor(
+    private _formBuilder: FormBuilder,
+    private _loadingRepository: LoadingRepositoryService,
+    private _nodeRepository: FileExplorerNodeRepositoryService
+  ) {
     this.form = this._formBuilder.nonNullable.group<IFolderSortForm>({
       descending: _formBuilder.nonNullable.control<boolean>(false),
       sortMode: _formBuilder.nonNullable.control<FileExplorerFolderSortMode>(this._lastSortMode)
@@ -47,18 +44,17 @@ export class FolderSortFormComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
-    this._nodeRepository.currentFolder$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(value => {
-        this.showForm = !value.node.path.empty;
+    this._nodeRepository.currentFolder$.pipe(takeUntil(this._unsubscribe$)).subscribe(value => {
+      this.showForm = !value.node.path.empty;
 
-        this.form.get(this.descendingKey)?.setValue(value.sort.descending);
-        this.form.get(this.sortModeKey)?.setValue(value.sort.sortMode);
+      this.form.get(this.descendingKey)?.setValue(value.sort.descending);
+      this.form.get(this.sortModeKey)?.setValue(value.sort.sortMode);
 
-        this._lastSortMode = value.sort.sortMode;
-      })
+      this._lastSortMode = value.sort.sortMode;
+    });
 
-    this._loadingRepository.status$()
+    this._loadingRepository
+      .status$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(status => {
         this.disabled = status.loading;

@@ -1,13 +1,9 @@
 <app-loading-bar></app-loading-bar>
 
 @if (windowType === WindowType.Desktop) {
-  <app-audio-control
-    id="audio-control-component">
-  </app-audio-control>
+  <app-audio-control id="audio-control-component"> </app-audio-control>
 }
 
 @if (windowType === WindowType.Mobile) {
-  <app-audio-control-mobile
-    id="audio-control-mobile-component">
-  </app-audio-control-mobile>
+  <app-audio-control-mobile id="audio-control-mobile-component"> </app-audio-control-mobile>
 }

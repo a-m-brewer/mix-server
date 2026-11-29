@@ -1,10 +1,10 @@
 <mat-icon
   [ngClass]="{
-  'mat-list-item-icon': true,
-  'node-list-item-container-current-session ': !loading && !disabled && playingState !== FileExplorerPlayingState.None
+    'mat-list-item-icon': true,
+    'node-list-item-container-current-session ': !loading && !disabled && playingState !== FileExplorerPlayingState.None
   }"
-  (click)="onEditCheckboxClicked()">
-
+  (click)="onEditCheckboxClicked()"
+>
   @if (loading) {
     @if (loading) {
       <mat-spinner color="primary" diameter="20"></mat-spinner>
@@ -26,5 +26,4 @@
   } @else {
     <span>{{ defaultIcon }}</span>
   }
-
 </mat-icon>

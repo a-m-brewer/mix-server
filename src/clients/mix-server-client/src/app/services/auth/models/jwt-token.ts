@@ -1,5 +1,5 @@
 export interface IJwtToken {
-  get value(): string,
+  get value(): string;
   get expires(): Date;
   get expired(): boolean;
 }

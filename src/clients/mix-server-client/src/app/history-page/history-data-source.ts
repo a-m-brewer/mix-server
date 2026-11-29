@@ -1,20 +1,18 @@
-import { DataSource, CollectionViewer } from '@angular/cdk/collections';
-import { Observable, BehaviorSubject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
-import { PlaybackSession } from '../services/repositories/models/playback-session';
+import {DataSource, CollectionViewer} from '@angular/cdk/collections';
+import {Observable, BehaviorSubject, Subscription} from 'rxjs';
+import {debounceTime} from 'rxjs/operators';
+import {PlaybackSession} from '../services/repositories/models/playback-session';
 
 export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
   private _cachedData = new Map<number, PlaybackSession>();
-  private _fetchedRanges: { start: number; end: number }[] = [];
+  private _fetchedRanges: {start: number; end: number}[] = [];
   private _dataStream$ = new BehaviorSubject<(PlaybackSession | undefined)[]>([]);
   private _subscription = new Subscription();
   private _hasMore = true;
   private _fetchingRanges = new Set<string>();
   private _isFetching = false;
 
-  constructor(
-    private _fetchRange: (start: number, end: number) => Promise<PlaybackSession[]>
-  ) {
+  constructor(private _fetchRange: (start: number, end: number) => Promise<PlaybackSession[]>) {
     super();
   }
 
@@ -59,7 +57,7 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
       this._cachedData.set(index, session);
     });
 
-    this._fetchedRanges.push({ start: 0, end: initialData.length });
+    this._fetchedRanges.push({start: 0, end: initialData.length});
 
     // If we got less than requested, there's no more data
     this._hasMore = initialData.length === 50;
@@ -74,9 +72,7 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
   }
 
   private _isRangeFetched(start: number, end: number): boolean {
-    return this._fetchedRanges.some(
-      range => range.start <= start && range.end >= end
-    );
+    return this._fetchedRanges.some(range => range.start <= start && range.end >= end);
   }
 
   private async _fetchRangeData(start: number, end: number): Promise<void> {
@@ -113,11 +109,11 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
       });
 
       // Record the fetched range
-      this._fetchedRanges.push({ start: fetchStart, end: fetchStart + data.length });
+      this._fetchedRanges.push({start: fetchStart, end: fetchStart + data.length});
       this._mergeFetchedRanges();
 
       // If we got less data than requested, we've reached the end
-      if (data.length < (fetchEnd - fetchStart)) {
+      if (data.length < fetchEnd - fetchStart) {
         this._hasMore = false;
       }
 
@@ -136,7 +132,7 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
     this._fetchedRanges.sort((a, b) => a.start - b.start);
 
     // Merge overlapping and adjacent ranges
-    const merged: { start: number; end: number }[] = [];
+    const merged: {start: number; end: number}[] = [];
     for (const range of this._fetchedRanges) {
       if (merged.length === 0) {
         merged.push(range);
@@ -205,13 +201,12 @@ export class HistoryDataSource extends DataSource<PlaybackSession | undefined> {
         newEnd--;
       }
 
-      return { start: newStart, end: newEnd };
+      return {start: newStart, end: newEnd};
     });
 
     // Add the new first item as a fetched range
-    this._fetchedRanges.unshift({ start: 0, end: 1 });
+    this._fetchedRanges.unshift({start: 0, end: 1});
     this._mergeFetchedRanges();
-
 
     this._updateDataStream();
   }

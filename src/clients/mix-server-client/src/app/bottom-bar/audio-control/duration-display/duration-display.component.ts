@@ -1,5 +1,5 @@
 import {Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
-import {ComponentChanges} from "../../../utils/component-changes";
+import {ComponentChanges} from '../../../utils/component-changes';
 
 @Component({
   selector: 'app-duration-display',
@@ -26,8 +26,12 @@ export class DurationDisplayComponent implements OnChanges {
 
     const totalMinutes = Math.floor(durationInSeconds / 60);
 
-    const seconds = Math.floor(durationInSeconds % 60).toString().padStart(2, '0');
-    const hours = (Math.floor(totalMinutes / 60)).toString().padStart(2, '0');
+    const seconds = Math.floor(durationInSeconds % 60)
+      .toString()
+      .padStart(2, '0');
+    const hours = Math.floor(totalMinutes / 60)
+      .toString()
+      .padStart(2, '0');
     const minutes = (totalMinutes % 60).toString().padStart(2, '0');
 
     return `${hours}:${minutes}:${seconds}`;

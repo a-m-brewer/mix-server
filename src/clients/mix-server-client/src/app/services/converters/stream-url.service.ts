@@ -1,15 +1,15 @@
 import {Inject, Injectable} from '@angular/core';
-import {MIXSERVER_BASE_URL} from "../../generated-clients/mix-server-clients";
-import {AuthenticationService} from "../auth/authentication.service";
+import {MIXSERVER_BASE_URL} from '../../generated-clients/mix-server-clients';
+import {AuthenticationService} from '../auth/authentication.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StreamUrlService {
-
-  constructor(private _authenticationService: AuthenticationService,
-              @Inject(MIXSERVER_BASE_URL) private _baseUrl: string) {
-  }
+  constructor(
+    private _authenticationService: AuthenticationService,
+    @Inject(MIXSERVER_BASE_URL) private _baseUrl: string
+  ) {}
 
   public getStreamUrl(playbackSessionId: string, key: string, expires: number): string {
     const deviceId = this._authenticationService.deviceId ?? '';

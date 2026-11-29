@@ -1,27 +1,30 @@
 import {Injectable} from '@angular/core';
-import {Router} from "@angular/router";
-import {PageRoutes} from "../../page-routes.enum";
-import {ApiException} from "../../generated-clients/mix-server-clients";
-import {BehaviorSubject, distinctUntilChanged, map, Observable} from "rxjs";
-import {JwtToken} from "./models/jwt-token";
+import {Router} from '@angular/router';
+import {PageRoutes} from '../../page-routes.enum';
+import {ApiException} from '../../generated-clients/mix-server-clients';
+import {BehaviorSubject, distinctUntilChanged, map, Observable} from 'rxjs';
+import {JwtToken} from './models/jwt-token';
 import {
   LoginCommandResponse,
   LoginUserCommand,
   ProblemDetails,
   RefreshUserCommand,
-  RefreshUserResponse, ResetPasswordCommand
-} from "../../generated-clients/mix-server-clients";
-import {ToastService} from "../toasts/toast-service";
-import {ServerConnectionState} from "./enums/ServerConnectionState";
-import {RoleRepositoryService} from "../repositories/role-repository.service";
-import {ServerConnectionStateEvent} from "./models/server-connection-state-event";
-import {UserApiService} from "../api.service";
+  RefreshUserResponse,
+  ResetPasswordCommand
+} from '../../generated-clients/mix-server-clients';
+import {ToastService} from '../toasts/toast-service';
+import {ServerConnectionState} from './enums/ServerConnectionState';
+import {RoleRepositoryService} from '../repositories/role-repository.service';
+import {ServerConnectionStateEvent} from './models/server-connection-state-event';
+import {UserApiService} from '../api.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthenticationService {
-  private _connectionStatusBehaviourSubject$ = new BehaviorSubject<ServerConnectionStateEvent>(new ServerConnectionStateEvent(ServerConnectionState.Initializing, 'Class Initialization'));
+  private _connectionStatusBehaviourSubject$ = new BehaviorSubject<ServerConnectionStateEvent>(
+    new ServerConnectionStateEvent(ServerConnectionState.Initializing, 'Class Initialization')
+  );
   private _jwtTokenBehaviour$ = new BehaviorSubject<JwtToken | null>(null);
 
   private _refreshScheduleTimeout: number = 0;
@@ -30,14 +33,17 @@ export class AuthenticationService {
   private _refreshTokenKey: string = 'refreshToken';
   private _deviceIdKey: string = 'deviceId';
 
-  constructor(private _rolesRepository: RoleRepositoryService,
-              private _router: Router,
-              private _toastService: ToastService,
-              private _userClient: UserApiService) {
+  constructor(
+    private _rolesRepository: RoleRepositoryService,
+    private _router: Router,
+    private _toastService: ToastService,
+    private _userClient: UserApiService
+  ) {
     this.unauthorized$.subscribe(unauthorized => {
       if (unauthorized) {
-        this._router.navigate([PageRoutes.Login])
-          .catch((err) => this._toastService.logServerError(err, 'Failed to navigate'))
+        this._router
+          .navigate([PageRoutes.Login])
+          .catch(err => this._toastService.logServerError(err, 'Failed to navigate'))
           .then();
       }
     });
@@ -56,14 +62,11 @@ export class AuthenticationService {
   }
 
   public get serverConnectionStatus$(): Observable<ServerConnectionState> {
-    return this._connectionStatusBehaviourSubject$
-      .pipe(map(s => s.state));
+    return this._connectionStatusBehaviourSubject$.pipe(map(s => s.state));
   }
 
   public get connected$(): Observable<boolean> {
-    return this._connectionStatusBehaviourSubject$
-      .pipe(map(s => s.state === ServerConnectionState.Connected))
-      .pipe(distinctUntilChanged());
+    return this._connectionStatusBehaviourSubject$.pipe(map(s => s.state === ServerConnectionState.Connected)).pipe(distinctUntilChanged());
   }
 
   public get connected(): boolean {
@@ -105,12 +108,18 @@ export class AuthenticationService {
   public async login(username: string, password: string): Promise<void> {
     const deviceId = this.deviceId ?? undefined;
 
-    const result = await this._userClient.request('Login',
-      client => client.login(new LoginUserCommand({
-        username,
-        password,
-        deviceId
-      })), 'Failed to login');
+    const result = await this._userClient.request(
+      'Login',
+      client =>
+        client.login(
+          new LoginUserCommand({
+            username,
+            password,
+            deviceId
+          })
+        ),
+      'Failed to login'
+    );
 
     const response = result.result ?? this.handleAuthError(result.err);
 
@@ -121,7 +130,7 @@ export class AuthenticationService {
       this._rolesRepository.roles = response.roles;
 
       if (response.passwordResetRequired) {
-        this.setServerConnectionStatus(ServerConnectionState.AwaitingPasswordReset, 'Password Reset Required')
+        this.setServerConnectionStatus(ServerConnectionState.AwaitingPasswordReset, 'Password Reset Required');
         await this._router.navigate([PageRoutes.ResetPassword], {
           state: {
             loginPassword: password
@@ -140,20 +149,24 @@ export class AuthenticationService {
     this.setServerConnectionStatus(response, 'Failed to login');
   }
 
-  public async resetPassword(currentPassword: string,
-                             newPassword: string,
-                             newPasswordConfirmation: string): Promise<boolean> {
-    const result = await this._userClient.request('ResetPassword',
-      client => client.resetPassword(new ResetPasswordCommand({
-        currentPassword,
-        newPassword,
-        newPasswordConfirmation
-      })), 'Failed to reset password');
+  public async resetPassword(currentPassword: string, newPassword: string, newPasswordConfirmation: string): Promise<boolean> {
+    const result = await this._userClient.request(
+      'ResetPassword',
+      client =>
+        client.resetPassword(
+          new ResetPasswordCommand({
+            currentPassword,
+            newPassword,
+            newPasswordConfirmation
+          })
+        ),
+      'Failed to reset password'
+    );
 
-    const success = !result.err
+    const success = !result.err;
 
     if (success) {
-      this.setServerConnectionStatus(ServerConnectionState.Connected, 'Password Reset')
+      this.setServerConnectionStatus(ServerConnectionState.Connected, 'Password Reset');
       await this._router.navigate([PageRoutes.Files]);
     }
 
@@ -182,8 +195,7 @@ export class AuthenticationService {
   }
 
   public get currentUserId$(): Observable<string | null | undefined> {
-    return this._jwtTokenBehaviour$
-      .pipe(map(m => m?.userId));
+    return this._jwtTokenBehaviour$.pipe(map(m => m?.userId));
   }
 
   private set accessToken(value: JwtToken | null) {
@@ -242,7 +254,7 @@ export class AuthenticationService {
   // One refresh in flight at a time, shared by every caller: the server rotates the refresh token, so a second
   // concurrent refresh with the same token would be rejected.
   private performTokenRefresh(): Promise<ServerConnectionStateEvent> {
-    this._tokenRefresh ??= this.requestTokenRefresh().finally(() => this._tokenRefresh = null);
+    this._tokenRefresh ??= this.requestTokenRefresh().finally(() => (this._tokenRefresh = null));
     return this._tokenRefresh;
   }
 
@@ -250,23 +262,35 @@ export class AuthenticationService {
     const accessToken = this.accessToken;
     const refreshToken = this.refreshToken;
     const deviceId = this.deviceId;
-    if (!accessToken || !refreshToken|| !deviceId) {
+    if (!accessToken || !refreshToken || !deviceId) {
       return new ServerConnectionStateEvent(ServerConnectionState.Unauthorized, 'No Access Token, Refresh Token, or Device Id');
     }
 
-    const result = await this._userClient.request('RefreshUser',
-     client => client.refresh(new RefreshUserCommand({
-       accessToken: accessToken.value,
-       refreshToken: refreshToken,
-       deviceId: deviceId,
-     })), undefined, {
+    const result = await this._userClient.request(
+      'RefreshUser',
+      client =>
+        client.refresh(
+          new RefreshUserCommand({
+            accessToken: accessToken.value,
+            refreshToken: refreshToken,
+            deviceId: deviceId
+          })
+        ),
+      undefined,
+      {
         triggerLoading: false
-      });
+      }
+    );
 
     // Another tab of this device refreshed first, so the server already rotated the token this request sent:
     // use the pair that tab stored instead of logging out.
-    if ((result.err instanceof ApiException || result.err instanceof ProblemDetails) && result.err.status === 401 &&
-      this.refreshToken && this.refreshToken !== refreshToken && this.accessToken) {
+    if (
+      (result.err instanceof ApiException || result.err instanceof ProblemDetails) &&
+      result.err.status === 401 &&
+      this.refreshToken &&
+      this.refreshToken !== refreshToken &&
+      this.accessToken
+    ) {
       return new ServerConnectionStateEvent(ServerConnectionState.Connected, 'Token Refreshed by Another Tab');
     }
 
@@ -292,7 +316,7 @@ export class AuthenticationService {
         return new ServerConnectionStateEvent(ServerConnectionState.AwaitingPasswordReset, 'Password Reset Required');
       }
 
-      return new ServerConnectionStateEvent(ServerConnectionState.Connected, 'Token Refreshed')
+      return new ServerConnectionStateEvent(ServerConnectionState.Connected, 'Token Refreshed');
     }
 
     return new ServerConnectionStateEvent(refreshResponse, 'Failed to refresh token');
@@ -311,16 +335,14 @@ export class AuthenticationService {
       return;
     }
 
-    const connected = connectionStatus === ServerConnectionState.Connected ||
-      connectionStatus === ServerConnectionState.AwaitingPasswordReset;
+    const connected =
+      connectionStatus === ServerConnectionState.Connected || connectionStatus === ServerConnectionState.AwaitingPasswordReset;
 
     // the number of seconds to try to refresh the token before it *actually* expires
-    const timeout = accessTokenExpiration && connected
-      ? accessTokenExpiration.getTime() - Date.now() - (30 * 1000)
-      : 5 * 1000;
+    const timeout = accessTokenExpiration && connected ? accessTokenExpiration.getTime() - Date.now() - 30 * 1000 : 5 * 1000;
 
     this._refreshScheduleTimeout = setTimeout(async () => {
-      const result = await this.performTokenRefresh()
+      const result = await this.performTokenRefresh();
       this.setServerConnectionStatus(result.state, result.reason);
 
       if (this.serverConnectionStatus === ServerConnectionState.Unauthorized) {
@@ -329,7 +351,6 @@ export class AuthenticationService {
 
       this.scheduleRefresh();
     }, timeout);
-
   }
 
   private cancelScheduledRefresh(): void {
@@ -337,13 +358,12 @@ export class AuthenticationService {
   }
 
   private handleAuthError(err: any): ServerConnectionState {
-    if ((err instanceof ApiException || err instanceof ProblemDetails)) {
+    if (err instanceof ApiException || err instanceof ProblemDetails) {
       if (err.status === 401 || err.status === 403) {
-        this._toastService.error('Failed to refresh token', ServerConnectionState.Unauthorized)
+        this._toastService.error('Failed to refresh token', ServerConnectionState.Unauthorized);
         return ServerConnectionState.Unauthorized;
-      }
-      else {
-        this._toastService.logServerError(err, 'Failed to refresh token')
+      } else {
+        this._toastService.logServerError(err, 'Failed to refresh token');
         return ServerConnectionState.Disconnected;
       }
     }

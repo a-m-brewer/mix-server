@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
-import {BehaviorSubject, map, Observable} from "rxjs";
-import {Device} from "./models/device";
-import {AuthenticationService} from "../auth/authentication.service";
-import {SetDeviceInteractionCommand} from "../../generated-clients/mix-server-clients";
-import {DeviceConverterService} from "../converters/device-converter.service";
-import {DevicesSignalrClientService} from "../signalr/devices-signalr-client.service";
-import {cloneDeep} from "lodash";
-import {DeviceApiService} from "../api.service";
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, map, Observable} from 'rxjs';
+import {Device} from './models/device';
+import {AuthenticationService} from '../auth/authentication.service';
+import {SetDeviceInteractionCommand} from '../../generated-clients/mix-server-clients';
+import {DeviceConverterService} from '../converters/device-converter.service';
+import {DevicesSignalrClientService} from '../signalr/devices-signalr-client.service';
+import {cloneDeep} from 'lodash';
+import {DeviceApiService} from '../api.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,55 +14,56 @@ import {DeviceApiService} from "../api.service";
 export class DeviceRepositoryService {
   private _devicesBehaviourSubject$ = new BehaviorSubject<Device[]>([]);
 
-  constructor(private _authenticationService: AuthenticationService,
-              _deviceConverter: DeviceConverterService,
-              private  _deviceClient: DeviceApiService,
-              private _deviceSignalRClient: DevicesSignalrClientService) {
-    _authenticationService.connected$
-      .subscribe(connected => {
-        if (connected) {
-          this._deviceClient.request('GetDevices', c => c.devices(), 'Failed to fetch user devices')
-            .then(result => result.success(dto => {
+  constructor(
+    private _authenticationService: AuthenticationService,
+    _deviceConverter: DeviceConverterService,
+    private _deviceClient: DeviceApiService,
+    private _deviceSignalRClient: DevicesSignalrClientService
+  ) {
+    _authenticationService.connected$.subscribe(connected => {
+      if (connected) {
+        this._deviceClient
+          .request('GetDevices', c => c.devices(), 'Failed to fetch user devices')
+          .then(result =>
+            result.success(dto => {
               const devices = _deviceConverter.fromDtoList(dto.devices);
               this.next(devices);
-            }));
-        }
-      });
+            })
+          );
+      }
+    });
 
-    _deviceSignalRClient.deviceUpdated$
-      .subscribe(device => {
-        const devices = cloneDeep(this._devicesBehaviourSubject$.value).filter(f => f.id !== device.id);
+    _deviceSignalRClient.deviceUpdated$.subscribe(device => {
+      const devices = cloneDeep(this._devicesBehaviourSubject$.value).filter(f => f.id !== device.id);
 
-        devices.unshift(device);
+      devices.unshift(device);
 
-        this.next(devices);
-      });
+      this.next(devices);
+    });
 
-    _deviceSignalRClient.deviceStateUpdated$
-      .subscribe(state => {
-        const devices = cloneDeep(this._devicesBehaviourSubject$.value);
+    _deviceSignalRClient.deviceStateUpdated$.subscribe(state => {
+      const devices = cloneDeep(this._devicesBehaviourSubject$.value);
 
-        const device = devices.find(f => f.id === state.deviceId);
+      const device = devices.find(f => f.id === state.deviceId);
 
-        if (!device) {
-          return;
-        }
+      if (!device) {
+        return;
+      }
 
-        device.updateFromState(state, _authenticationService.accessToken?.userId);
+      device.updateFromState(state, _authenticationService.accessToken?.userId);
 
-        this.next(devices);
-      })
+      this.next(devices);
+    });
 
-    _deviceSignalRClient.deviceDeleted$
-      .subscribe(deviceId => {
-        const devices = cloneDeep(this._devicesBehaviourSubject$.value).filter(f => f.id !== deviceId);
+    _deviceSignalRClient.deviceDeleted$.subscribe(deviceId => {
+      const devices = cloneDeep(this._devicesBehaviourSubject$.value).filter(f => f.id !== deviceId);
 
-        this.next(devices);
+      this.next(devices);
 
-        if (deviceId === _authenticationService.deviceId) {
-          _authenticationService.logout();
-        }
-      });
+      if (deviceId === _authenticationService.deviceId) {
+        _authenticationService.logout();
+      }
+    });
   }
 
   public get devices$(): Observable<Device[]> {
@@ -70,32 +71,29 @@ export class DeviceRepositoryService {
   }
 
   public get onlineDevices$(): Observable<Device[]> {
-    return this._devicesBehaviourSubject$
-      // Require the device is interacted with unless its this device because to do anything they would have to interact anyway
-      .pipe(map(m => this.filterOnlineDevices(m)));
+    return (
+      this._devicesBehaviourSubject$
+        // Require the device is interacted with unless its this device because to do anything they would have to interact anyway
+        .pipe(map(m => this.filterOnlineDevices(m)))
+    );
   }
 
   public get currentDevice$(): Observable<Device | null | undefined> {
-    return this._devicesBehaviourSubject$
-      .pipe(map(devices => devices.find(f => f.id === this._authenticationService.deviceId)));
+    return this._devicesBehaviourSubject$.pipe(map(devices => devices.find(f => f.id === this._authenticationService.deviceId)));
   }
 
   public getDevice(deviceId: string | null | undefined): Device | null | undefined {
-    return this._devicesBehaviourSubject$
-      .getValue()
-      .find(d => d.id === deviceId);
+    return this._devicesBehaviourSubject$.getValue().find(d => d.id === deviceId);
   }
 
   public delete(device: Device): void {
-    this._deviceClient.request('DeleteDevice',
-        client => client.deleteDevice(device.id),
-      `Failed to delete device: ${device.displayName}`)
-      .then()
+    this._deviceClient
+      .request('DeleteDevice', client => client.deleteDevice(device.id), `Failed to delete device: ${device.displayName}`)
+      .then();
   }
 
   public setUserInteractedWithPage(interacted: boolean): void {
-    const device = this._devicesBehaviourSubject$.getValue()
-      .find(f => f.id === this._authenticationService.deviceId);
+    const device = this._devicesBehaviourSubject$.getValue().find(f => f.id === this._authenticationService.deviceId);
 
     if (!device) {
       return;
@@ -106,15 +104,22 @@ export class DeviceRepositoryService {
     }
 
     if (interacted) {
-      this._deviceClient.request('SetDeviceInteraction',
-        client => client.setDeviceInteracted(new SetDeviceInteractionCommand({
-          interacted
-        })), 'Failed to set device interaction', {
-          triggerLoading: false
-        })
+      this._deviceClient
+        .request(
+          'SetDeviceInteraction',
+          client =>
+            client.setDeviceInteracted(
+              new SetDeviceInteractionCommand({
+                interacted
+              })
+            ),
+          'Failed to set device interaction',
+          {
+            triggerLoading: false
+          }
+        )
         .then();
-    }
-    else {
+    } else {
       this._deviceSignalRClient.pageClosed();
     }
   }

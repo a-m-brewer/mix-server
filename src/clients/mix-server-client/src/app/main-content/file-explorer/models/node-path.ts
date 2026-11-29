@@ -1,13 +1,13 @@
 export class NodePathHeader {
-  constructor(public rootPath: string,
-              public relativePath: string)
-  {
-  }
+  constructor(
+    public rootPath: string,
+    public relativePath: string
+  ) {}
 
   // this is not the absolute path, but the key to identify the node
   // As the client should not need the logic to know different platforms path separators
   public get key(): string {
-    return this.rootPath + ";" + this.relativePath;
+    return this.rootPath + ';' + this.relativePath;
   }
 
   public get empty(): boolean {
@@ -32,14 +32,16 @@ export class NodePathHeader {
 }
 
 export class NodePath extends NodePathHeader {
-  constructor(rootPath: string,
-              relativePath: string,
-              public fileName: string,
-              public absolutePath: string,
-              public extension: string,
-              public parent: NodePathHeader,
-              public isRoot: boolean,
-              public isRootChild: boolean) {
+  constructor(
+    rootPath: string,
+    relativePath: string,
+    public fileName: string,
+    public absolutePath: string,
+    public extension: string,
+    public parent: NodePathHeader,
+    public isRoot: boolean,
+    public isRootChild: boolean
+  ) {
     super(rootPath, relativePath);
   }
 
@@ -48,6 +50,15 @@ export class NodePath extends NodePathHeader {
   }
 
   public override copy(): NodePath {
-    return new NodePath(this.rootPath, this.relativePath, this.fileName, this.absolutePath, this.extension, this.parent.copy(), this.isRoot, this.isRootChild);
+    return new NodePath(
+      this.rootPath,
+      this.relativePath,
+      this.fileName,
+      this.absolutePath,
+      this.extension,
+      this.parent.copy(),
+      this.isRoot,
+      this.isRootChild
+    );
   }
 }

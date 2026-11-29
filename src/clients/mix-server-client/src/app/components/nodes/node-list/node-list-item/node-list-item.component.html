@@ -2,22 +2,22 @@
   [ngClass]="{
     'node-list-item-container': true,
     'node-list-item-container-selectable': !loadingStatus.loading && !isPlayingOrPaused && !editing,
-    'node-list-item-container-current-session': !loadingStatus.loading && !disabled && isPlayingOrPaused,
+    'node-list-item-container-current-session': !loadingStatus.loading && !disabled && isPlayingOrPaused
   }"
   matRipple
   [matRippleTrigger]="rippleTrigger"
   [matRippleDisabled]="loadingStatus.loading || isPlayingOrPaused || disabled || editing"
-  >
+>
   <div
     [ngClass]="{
       'node-list-item-content-container': true,
       'node-list-item': true,
       'node-list-item-container-disabled': loadingStatus.loading || disabled,
-      'file-explorer-node-selectable': !loadingStatus.loading && !editing && !isPlayingOrPaused && !disabled,
+      'file-explorer-node-selectable': !loadingStatus.loading && !editing && !isPlayingOrPaused && !disabled
     }"
     #rippleTrigger
     (click)="onContentClicked()"
-    >
+  >
     <div class="node-list-item-content-icon-container node-list-item">
       <app-node-list-item-icon
         [loading]="loadingStatus.loading && !!loadingStatus.loadingIds[key]"
@@ -28,34 +28,34 @@
         [selectable]="selectable"
         (selectedChange)="onSelectedChange($event)"
         class="node-list-item-content-icon"
-        />
-      </div>
-
-      <div class="node-list-item-content-text node-list-item">
-        <ng-content  select="[appNodeListItemTitle]"></ng-content>
-        <ng-content class="node-list-item-content-text-subtitle" select="[appNodeListItemSubtitle]"></ng-content>
-      </div>
+      />
     </div>
 
-    <div class="node-list-item-action-list-container node-list-item">
-      <ng-content select="[extra-action-list-content]"></ng-content>
-      @if (!allContextMenuButtonsDisabled) {
-        <button mat-icon-button
-          class="node-list-item-action-list-context-menu"
-          aria-label="More actions"
-          [disabled]="loadingStatus.loading || editing || allContextMenuButtonsDisabled"
-          [matMenuTriggerFor]="contextMenu">
-          <mat-icon>
-            more_vert
-          </mat-icon>
-        </button>
-      }
+    <div class="node-list-item-content-text node-list-item">
+      <ng-content select="[appNodeListItemTitle]"></ng-content>
+      <ng-content class="node-list-item-content-text-subtitle" select="[appNodeListItemSubtitle]"></ng-content>
     </div>
   </div>
-  @if (!last) {
-    <mat-divider [inset]="true"></mat-divider>
-  }
 
-  <mat-menu #contextMenu="matMenu">
-    <ng-content></ng-content>
-  </mat-menu>
+  <div class="node-list-item-action-list-container node-list-item">
+    <ng-content select="[extra-action-list-content]"></ng-content>
+    @if (!allContextMenuButtonsDisabled) {
+      <button
+        mat-icon-button
+        class="node-list-item-action-list-context-menu"
+        aria-label="More actions"
+        [disabled]="loadingStatus.loading || editing || allContextMenuButtonsDisabled"
+        [matMenuTriggerFor]="contextMenu"
+      >
+        <mat-icon> more_vert </mat-icon>
+      </button>
+    }
+  </div>
+</div>
+@if (!last) {
+  <mat-divider [inset]="true"></mat-divider>
+}
+
+<mat-menu #contextMenu="matMenu">
+  <ng-content></ng-content>
+</mat-menu>

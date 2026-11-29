@@ -1,14 +1,11 @@
 import {Component, ChangeDetectionStrategy} from '@angular/core';
-import {TracklistFormComponent} from "./tracklist-form/tracklist-form.component";
+import {TracklistFormComponent} from './tracklist-form/tracklist-form.component';
 
 @Component({
-    selector: 'app-tracklist-page',
-    imports: [
-        TracklistFormComponent
-    ],
-    templateUrl: './tracklist-page.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './tracklist-page.component.scss'
+  selector: 'app-tracklist-page',
+  imports: [TracklistFormComponent],
+  templateUrl: './tracklist-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './tracklist-page.component.scss'
 })
-export class TracklistPageComponent {
-}
+export class TracklistPageComponent {}

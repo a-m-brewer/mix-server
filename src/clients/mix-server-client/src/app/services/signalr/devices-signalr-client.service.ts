@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
-import {ISignalrClient} from "./signalr-client.interface";
-import {HubConnection} from "@microsoft/signalr";
-import {DeviceDeletedDto, DeviceDto, DeviceStateDto} from "../../generated-clients/mix-server-clients";
-import {DeviceConverterService} from "../converters/device-converter.service";
-import {Observable, Subject} from "rxjs";
-import {Device} from "../repositories/models/device";
-import {SignalrClientBase} from "./signalr-client-base";
-import {DeviceState} from "../repositories/models/device-state";
+import {Injectable} from '@angular/core';
+import {ISignalrClient} from './signalr-client.interface';
+import {HubConnection} from '@microsoft/signalr';
+import {DeviceDeletedDto, DeviceDto, DeviceStateDto} from '../../generated-clients/mix-server-clients';
+import {DeviceConverterService} from '../converters/device-converter.service';
+import {Observable, Subject} from 'rxjs';
+import {Device} from '../repositories/models/device';
+import {SignalrClientBase} from './signalr-client-base';
+import {DeviceState} from '../repositories/models/device-state';
 
 @Injectable({
   providedIn: 'root'
@@ -35,19 +35,11 @@ export class DevicesSignalrClientService extends SignalrClientBase implements IS
   public registerMethods(connection: HubConnection): void {
     this.connection = connection;
 
-    connection.on(
-      'DeviceUpdated',
-      (dtoObject: object) => this.handleDeviceUpdated(DeviceDto.fromJS(dtoObject)));
+    connection.on('DeviceUpdated', (dtoObject: object) => this.handleDeviceUpdated(DeviceDto.fromJS(dtoObject)));
 
-    connection.on(
-      'DeviceDeleted',
-      (dtoObject: object) => this.handleDeviceDeleted(DeviceDeletedDto.fromJS(dtoObject))
-    )
+    connection.on('DeviceDeleted', (dtoObject: object) => this.handleDeviceDeleted(DeviceDeletedDto.fromJS(dtoObject)));
 
-    connection.on(
-      'DeviceStateUpdated',
-      (obj: object) => this.handleDeviceStateUpdated(DeviceStateDto.fromJS(obj))
-    )
+    connection.on('DeviceStateUpdated', (obj: object) => this.handleDeviceStateUpdated(DeviceStateDto.fromJS(obj)));
   }
 
   private handleDeviceUpdated(dto: DeviceDto): void {

@@ -1,63 +1,53 @@
 <app-switch-device-menu />
 
-<button mat-mini-fab color="accent"
-        class="audio-control-button"
-        [disabled]="audioPlayer.playbackDisabled$ | async"
-        (click)="backward()"
->
+<button mat-mini-fab color="accent" class="audio-control-button" [disabled]="audioPlayer.playbackDisabled$ | async" (click)="backward()">
   <mat-icon>replay_30</mat-icon>
 </button>
-<button mat-fab color="accent"
-        class="audio-control-button"
-        [disabled]="audioPlayer.previousItemDisabled$ | async"
-        (click)="skipPrevious()"
->
-  <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab"
-                        [diameter]="24"
-                        [loading]="backLoading">
+<button mat-fab color="accent" class="audio-control-button" [disabled]="audioPlayer.previousItemDisabled$ | async" (click)="skipPrevious()">
+  <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab" [diameter]="24" [loading]="backLoading">
     skip_previous
   </app-loading-fab-icon>
 </button>
 
-@if(audioPlayer.playing$ | async) {
-  <button mat-fab color="primary"
-          class="audio-control-button"
-          [disabled]="audioPlayer.playbackDisabled$ | async"
-          aria-label="Pause"
-          (click)="pause()">
+@if (audioPlayer.playing$ | async) {
+  <button
+    mat-fab
+    color="primary"
+    class="audio-control-button"
+    [disabled]="audioPlayer.playbackDisabled$ | async"
+    aria-label="Pause"
+    (click)="pause()"
+  >
     <mat-icon>pause</mat-icon>
   </button>
 } @else {
-  <button mat-fab color="primary"
-          class="audio-control-button"
-          [disabled]="audioPlayer.playbackDisabled$ | async"
-          aria-label="Play"
-          (click)="play()">
-    <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab"
-                          [diameter]="24"
-                          [loading]="playLoading">
+  <button
+    mat-fab
+    color="primary"
+    class="audio-control-button"
+    [disabled]="audioPlayer.playbackDisabled$ | async"
+    aria-label="Play"
+    (click)="play()"
+  >
+    <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab" [diameter]="24" [loading]="playLoading">
       play_arrow
     </app-loading-fab-icon>
   </button>
 }
 
-<button mat-fab color="accent"
-        class="audio-control-button"
-        [disabled]="audioPlayer.nextItemDisabled$ | async"
-        aria-label="Next track"
-        (click)="skipNext()"
+<button
+  mat-fab
+  color="accent"
+  class="audio-control-button"
+  [disabled]="audioPlayer.nextItemDisabled$ | async"
+  aria-label="Next track"
+  (click)="skipNext()"
 >
-  <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab"
-                        [diameter]="24"
-                        [loading]="skipLoading">
+  <app-loading-fab-icon class="audio-control-button-icon audio-control-button-icon-fab" [diameter]="24" [loading]="skipLoading">
     skip_next
   </app-loading-fab-icon>
 </button>
-<button mat-mini-fab color="accent"
-        class="audio-control-button"
-        [disabled]="audioPlayer.playbackDisabled$ | async"
-        (click)="forward()"
->
+<button mat-mini-fab color="accent" class="audio-control-button" [disabled]="audioPlayer.playbackDisabled$ | async" (click)="forward()">
   <mat-icon>forward_30</mat-icon>
 </button>
 

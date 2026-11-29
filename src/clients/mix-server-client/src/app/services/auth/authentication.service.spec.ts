@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { firstValueFrom, of, Subject, throwError } from "rxjs";
-import { Router } from "@angular/router";
+import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {firstValueFrom, of, Subject, throwError} from 'rxjs';
+import {Router} from '@angular/router';
 import {
   ApiException,
   LoginCommandResponse,
@@ -8,36 +8,37 @@ import {
   RefreshUserCommand,
   RefreshUserResponse,
   UserClient
-} from "../../generated-clients/mix-server-clients";
-import { UserApiService } from "../api.service";
-import { LoadingRepositoryService } from "../repositories/loading-repository.service";
-import { RoleRepositoryService } from "../repositories/role-repository.service";
-import { ToastService } from "../toasts/toast-service";
-import { PageRoutes } from "../../page-routes.enum";
-import { createJwt } from "../../testing/jwt";
-import { AuthenticationService } from "./authentication.service";
-import { ServerConnectionState } from "./enums/ServerConnectionState";
+} from '../../generated-clients/mix-server-clients';
+import {UserApiService} from '../api.service';
+import {LoadingRepositoryService} from '../repositories/loading-repository.service';
+import {RoleRepositoryService} from '../repositories/role-repository.service';
+import {ToastService} from '../toasts/toast-service';
+import {PageRoutes} from '../../page-routes.enum';
+import {createJwt} from '../../testing/jwt';
+import {AuthenticationService} from './authentication.service';
+import {ServerConnectionState} from './enums/ServerConnectionState';
 
 describe('AuthenticationService', () => {
   const now = new Date('2026-01-01T12:00:00Z');
   const tokenLifetimeMs = 10 * 60 * 1000;
 
-  let userClient: { login: Mock, refresh: Mock, resetPassword: Mock };
-  let router: { navigate: Mock };
+  let userClient: {login: Mock; refresh: Mock; resetPassword: Mock};
+  let router: {navigate: Mock};
   let roles: RoleRepositoryService;
-  let toast: { error: Mock, logServerError: Mock };
+  let toast: {error: Mock; logServerError: Mock};
   let service: AuthenticationService;
 
   const accessToken = (userId = 'user-1') => createJwt(new Date(Date.now() + tokenLifetimeMs), userId);
   const unauthorizedError = () => new ApiException('Unauthorized', 401, '', {}, null);
   const serverError = () => new ApiException('Server Error', 500, '', {}, null);
-  const refreshResponse = (token = accessToken()) => new RefreshUserResponse({
-    accessToken: token,
-    refreshToken: 'refresh-2',
-    deviceId: 'device-1',
-    roles: ['Owner'],
-    passwordResetRequired: false
-  });
+  const refreshResponse = (token = accessToken()) =>
+    new RefreshUserResponse({
+      accessToken: token,
+      refreshToken: 'refresh-2',
+      deviceId: 'device-1',
+      roles: ['Owner'],
+      passwordResetRequired: false
+    });
   const storeTokens = () => {
     localStorage.setItem('accessToken', accessToken());
     localStorage.setItem('refreshToken', 'refresh-1');
@@ -45,15 +46,15 @@ describe('AuthenticationService', () => {
   };
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
     vi.setSystemTime(now);
     localStorage.clear();
 
-    userClient = { login: vi.fn(), refresh: vi.fn(), resetPassword: vi.fn() };
-    router = { navigate: vi.fn().mockResolvedValue(true) };
+    userClient = {login: vi.fn(), refresh: vi.fn(), resetPassword: vi.fn()};
+    router = {navigate: vi.fn().mockResolvedValue(true)};
     roles = new RoleRepositoryService();
-    toast = { error: vi.fn(), logServerError: vi.fn() };
-    const loading = { startLoading: vi.fn(), stopLoading: vi.fn() } as unknown as LoadingRepositoryService;
+    toast = {error: vi.fn(), logServerError: vi.fn()};
+    const loading = {startLoading: vi.fn(), stopLoading: vi.fn()} as unknown as LoadingRepositoryService;
     const api = new UserApiService(userClient as unknown as UserClient, toast as unknown as ToastService, loading);
 
     service = new AuthenticationService(roles, router as unknown as Router, toast as unknown as ToastService, api);
@@ -68,13 +69,17 @@ describe('AuthenticationService', () => {
     // Arrange
     const token = accessToken('user-42');
     localStorage.setItem('deviceId', 'existing-device');
-    userClient.login.mockReturnValue(of(new LoginCommandResponse({
-      accessToken: token,
-      refreshToken: 'refresh-1',
-      deviceId: 'device-1',
-      roles: ['Owner'],
-      passwordResetRequired: false
-    })));
+    userClient.login.mockReturnValue(
+      of(
+        new LoginCommandResponse({
+          accessToken: token,
+          refreshToken: 'refresh-1',
+          deviceId: 'device-1',
+          roles: ['Owner'],
+          passwordResetRequired: false
+        })
+      )
+    );
 
     // Act
     await service.login('adam', 'secret');
@@ -95,20 +100,24 @@ describe('AuthenticationService', () => {
 
   it('login_PasswordResetRequired_AwaitsResetAndNavigatesToReset', async () => {
     // Arrange
-    userClient.login.mockReturnValue(of(new LoginCommandResponse({
-      accessToken: accessToken(),
-      refreshToken: 'refresh-1',
-      deviceId: 'device-1',
-      roles: [],
-      passwordResetRequired: true
-    })));
+    userClient.login.mockReturnValue(
+      of(
+        new LoginCommandResponse({
+          accessToken: accessToken(),
+          refreshToken: 'refresh-1',
+          deviceId: 'device-1',
+          roles: [],
+          passwordResetRequired: true
+        })
+      )
+    );
 
     // Act
     await service.login('adam', 'secret');
 
     // Assert
     expect(service.serverConnectionStatus).toBe(ServerConnectionState.AwaitingPasswordReset);
-    expect(router.navigate).toHaveBeenCalledWith([PageRoutes.ResetPassword], { state: { loginPassword: 'secret' } });
+    expect(router.navigate).toHaveBeenCalledWith([PageRoutes.ResetPassword], {state: {loginPassword: 'secret'}});
   });
 
   it('login_Unauthorized_StoresNothingAndNavigatesToLogin', async () => {

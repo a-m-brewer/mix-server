@@ -1,24 +1,24 @@
-import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
-import { FakeAudioElement } from "../../testing/fake-audio-element";
-import { FileExplorerFileNode } from "../../main-content/file-explorer/models/file-explorer-file-node";
-import { AuthenticationService } from "../auth/authentication.service";
-import { StreamUrlService } from "../converters/stream-url.service";
-import { CurrentPlaybackSessionRepositoryService } from "../repositories/current-playback-session-repository.service";
-import { DeviceRepositoryService } from "../repositories/device-repository.service";
-import { LoadingRepositoryService } from "../repositories/loading-repository.service";
-import { PlaybackGrantedEvent } from "../repositories/models/playback-granted-event";
-import { PlaybackSession } from "../repositories/models/playback-session";
-import { PlaybackState } from "../repositories/models/playback-state";
-import { QueueItem } from "../repositories/models/queue-item";
-import { QueueRepositoryService } from "../repositories/queue-repository.service";
-import { SessionService } from "../sessions/session.service";
-import { ToastService } from "../toasts/toast-service";
-import { AudioElementRepositoryService } from "./audio-element-repository.service";
-import { AudioPlayerStateService } from "./audio-player-state.service";
-import { AudioPlayerService } from "./audio-player.service";
-import { AudioSessionService } from "./audio-session.service";
-import { PlaybackDeviceService } from "./playback-device.service";
+import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {BehaviorSubject, firstValueFrom, of, Subject} from 'rxjs';
+import {FakeAudioElement} from '../../testing/fake-audio-element';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {AuthenticationService} from '../auth/authentication.service';
+import {StreamUrlService} from '../converters/stream-url.service';
+import {CurrentPlaybackSessionRepositoryService} from '../repositories/current-playback-session-repository.service';
+import {DeviceRepositoryService} from '../repositories/device-repository.service';
+import {LoadingRepositoryService} from '../repositories/loading-repository.service';
+import {PlaybackGrantedEvent} from '../repositories/models/playback-granted-event';
+import {PlaybackSession} from '../repositories/models/playback-session';
+import {PlaybackState} from '../repositories/models/playback-state';
+import {QueueItem} from '../repositories/models/queue-item';
+import {QueueRepositoryService} from '../repositories/queue-repository.service';
+import {SessionService} from '../sessions/session.service';
+import {ToastService} from '../toasts/toast-service';
+import {AudioElementRepositoryService} from './audio-element-repository.service';
+import {AudioPlayerStateService} from './audio-player-state.service';
+import {AudioPlayerService} from './audio-player.service';
+import {AudioSessionService} from './audio-session.service';
+import {PlaybackDeviceService} from './playback-device.service';
 
 const thisDevice = 'this-device';
 const otherDevice = 'other-device';
@@ -32,8 +32,8 @@ const flushPromises = async () => {
 
 function createNode(overrides: Partial<FileExplorerFileNode> = {}): FileExplorerFileNode {
   const node = {
-    path: { fileName: 'mix.mp3', key: 'root/mix.mp3' },
-    metadata: { isMedia: true, mimeType: 'audio/mpeg', mediaInfo: null },
+    path: {fileName: 'mix.mp3', key: 'root/mix.mp3'},
+    metadata: {isMedia: true, mimeType: 'audio/mpeg', mediaInfo: null},
     hasCompletedTranscode: false,
     clientPlaybackSupported: true,
     ...overrides
@@ -48,51 +48,60 @@ function createSession(deviceId: string, currentTime = 30, node = createNode()):
     currentNode: node,
     deviceId,
     state: new PlaybackState(currentTime, deviceId, false),
-    streamKey: { key: 'stream-key', expires: 1234 }
+    streamKey: {key: 'stream-key', expires: 1234}
   } as unknown as PlaybackSession;
 }
 
 describe('AudioPlayerService', () => {
   let audio: FakeAudioElement;
-  let audioElementRepository: { audio: HTMLAudioElement, playFromTime: Mock, attachHls: Mock };
+  let audioElementRepository: {audio: HTMLAudioElement; playFromTime: Mock; attachHls: Mock};
   let audioSession: Record<string, Mock>;
   let audioPlayerState: AudioPlayerStateService;
   let connected$: BehaviorSubject<boolean>;
   let repository: {
-    currentSession$: Subject<PlaybackSession | null>,
-    currentState$: Subject<PlaybackState>,
-    pauseRequested$: Subject<boolean>,
-    playbackGranted$: Subject<PlaybackGrantedEvent>,
-    currentPlaybackDevice$: BehaviorSubject<string | null>,
-    currentSessionPlaying$: BehaviorSubject<boolean>,
-    currentPlaybackDevice: string | null,
-    currentSession: PlaybackSession | null,
-    [method: string]: unknown
-  } & Record<'requestPause' | 'seek' | 'setDevicePlaying' | 'setDevicePlayingState' | 'setDevicePlayingStateCurrentTime' | 'updatePlaybackState', Mock>;
+    currentSession$: Subject<PlaybackSession | null>;
+    currentState$: Subject<PlaybackState>;
+    pauseRequested$: Subject<boolean>;
+    playbackGranted$: Subject<PlaybackGrantedEvent>;
+    currentPlaybackDevice$: BehaviorSubject<string | null>;
+    currentSessionPlaying$: BehaviorSubject<boolean>;
+    currentPlaybackDevice: string | null;
+    currentSession: PlaybackSession | null;
+    [method: string]: unknown;
+  } & Record<
+    'requestPause' | 'seek' | 'setDevicePlaying' | 'setDevicePlayingState' | 'setDevicePlayingStateCurrentTime' | 'updatePlaybackState',
+    Mock
+  >;
   let nextQueueItem$: BehaviorSubject<QueueItem | null>;
   let previousQueueItem$: BehaviorSubject<QueueItem | null>;
   let sessionService: Record<'skip' | 'back' | 'setSessionEnded' | 'clearSession', Mock>;
-  let loading: { stopLoadingAction: Mock, status$: () => unknown };
-  let toast: { error: Mock };
+  let loading: {stopLoadingAction: Mock; status$: () => unknown};
+  let toast: {error: Mock};
 
-  const createService = () => new AudioPlayerService(
-    audioElementRepository as unknown as AudioElementRepositoryService,
-    audioSession as unknown as AudioSessionService,
-    audioPlayerState,
-    { deviceId: thisDevice, connected$ } as unknown as AuthenticationService,
-    { currentDevice$: new BehaviorSubject({ id: thisDevice }) } as unknown as DeviceRepositoryService,
-    loading as unknown as LoadingRepositoryService,
-    { requestPlaybackDevice$: new BehaviorSubject({ id: thisDevice, interactedWith: true, isCurrentDevice: true }) } as unknown as PlaybackDeviceService,
-    repository as unknown as CurrentPlaybackSessionRepositoryService,
-    {
-      queuePosition$: () => new BehaviorSubject(null),
-      nextQueueItem$: () => nextQueueItem$,
-      previousQueueItem$: () => previousQueueItem$,
-      queue$: () => new BehaviorSubject({ items: [] })
-    } as unknown as QueueRepositoryService,
-    sessionService as unknown as SessionService,
-    { getStreamUrl: (id: string, key: string, expires: number) => `stream/${id}?key=${key}&expires=${expires}` } as unknown as StreamUrlService,
-    toast as unknown as ToastService);
+  const createService = () =>
+    new AudioPlayerService(
+      audioElementRepository as unknown as AudioElementRepositoryService,
+      audioSession as unknown as AudioSessionService,
+      audioPlayerState,
+      {deviceId: thisDevice, connected$} as unknown as AuthenticationService,
+      {currentDevice$: new BehaviorSubject({id: thisDevice})} as unknown as DeviceRepositoryService,
+      loading as unknown as LoadingRepositoryService,
+      {
+        requestPlaybackDevice$: new BehaviorSubject({id: thisDevice, interactedWith: true, isCurrentDevice: true})
+      } as unknown as PlaybackDeviceService,
+      repository as unknown as CurrentPlaybackSessionRepositoryService,
+      {
+        queuePosition$: () => new BehaviorSubject(null),
+        nextQueueItem$: () => nextQueueItem$,
+        previousQueueItem$: () => previousQueueItem$,
+        queue$: () => new BehaviorSubject({items: []})
+      } as unknown as QueueRepositoryService,
+      sessionService as unknown as SessionService,
+      {
+        getStreamUrl: (id: string, key: string, expires: number) => `stream/${id}?key=${key}&expires=${expires}`
+      } as unknown as StreamUrlService,
+      toast as unknown as ToastService
+    );
 
   const setSession = async (session: PlaybackSession | null) => {
     repository.currentSession = session;
@@ -115,8 +124,17 @@ describe('AudioPlayerService', () => {
       })
     };
     audioSession = {};
-    for (const method of ['createMetadata', 'updatePositionState', 'setPlaying', 'setPaused', 'withPlayActionHandler',
-      'withPauseActionHandler', 'withNextTrackActionHandler', 'withPreviousTrackActionHandler', 'withSeekTo']) {
+    for (const method of [
+      'createMetadata',
+      'updatePositionState',
+      'setPlaying',
+      'setPaused',
+      'withPlayActionHandler',
+      'withPauseActionHandler',
+      'withNextTrackActionHandler',
+      'withPreviousTrackActionHandler',
+      'withSeekTo'
+    ]) {
       audioSession[method] = vi.fn(() => audioSession);
     }
     audioPlayerState = new AudioPlayerStateService();
@@ -139,9 +157,9 @@ describe('AudioPlayerService', () => {
     };
     nextQueueItem$ = new BehaviorSubject<QueueItem | null>(null);
     previousQueueItem$ = new BehaviorSubject<QueueItem | null>(null);
-    sessionService = { skip: vi.fn(), back: vi.fn(), setSessionEnded: vi.fn(), clearSession: vi.fn() };
-    loading = { stopLoadingAction: vi.fn(), status$: () => of({ loading: false }) };
-    toast = { error: vi.fn() };
+    sessionService = {skip: vi.fn(), back: vi.fn(), setSessionEnded: vi.fn(), clearSession: vi.fn()};
+    loading = {stopLoadingAction: vi.fn(), status$: () => of({loading: false})};
+    toast = {error: vi.fn()};
   });
 
   afterEach(() => {
@@ -183,8 +201,8 @@ describe('AudioPlayerService', () => {
   });
 
   it.each([
-    ['completed transcode', { hasCompletedTranscode: true, clientPlaybackSupported: true }],
-    ['unsupported by client', { hasCompletedTranscode: false, clientPlaybackSupported: false }]
+    ['completed transcode', {hasCompletedTranscode: true, clientPlaybackSupported: true}],
+    ['unsupported by client', {hasCompletedTranscode: false, clientPlaybackSupported: false}]
   ])('currentSession_%s_UsesTranscodedStream', async (_, nodeOverrides) => {
     // Arrange
     createService();
@@ -221,7 +239,7 @@ describe('AudioPlayerService', () => {
     await setSession(createSession(otherDevice, 10));
 
     // Act
-    repository.playbackGranted$.next({ granted: true, useDeviceCurrentTime: false, currentTime: 95 });
+    repository.playbackGranted$.next({granted: true, useDeviceCurrentTime: false, currentTime: 95});
     await flushPromises();
 
     // Assert
@@ -234,7 +252,7 @@ describe('AudioPlayerService', () => {
     await setSession(createSession(otherDevice, 10));
 
     // Act
-    repository.playbackGranted$.next({ granted: true, useDeviceCurrentTime: true, currentTime: 95 });
+    repository.playbackGranted$.next({granted: true, useDeviceCurrentTime: true, currentTime: 95});
     await flushPromises();
 
     // Assert
@@ -247,7 +265,7 @@ describe('AudioPlayerService', () => {
     await setSession(createSession(thisDevice, 10));
 
     // Act
-    repository.playbackGranted$.next({ granted: false, useDeviceCurrentTime: true, currentTime: 70 });
+    repository.playbackGranted$.next({granted: false, useDeviceCurrentTime: true, currentTime: 70});
 
     // Assert
     expect(audio.pause).toHaveBeenCalled();
@@ -298,8 +316,8 @@ describe('AudioPlayerService', () => {
 
   it('play_NextAndPreviousQueueItems_RegistersMediaSessionTrackHandlers', async () => {
     // Arrange
-    nextQueueItem$.next({ file: createNode() } as QueueItem);
-    previousQueueItem$.next({ file: createNode() } as QueueItem);
+    nextQueueItem$.next({file: createNode()} as QueueItem);
+    previousQueueItem$.next({file: createNode()} as QueueItem);
     createService();
 
     // Act
@@ -355,7 +373,11 @@ describe('AudioPlayerService', () => {
     expect(audio.pause).not.toHaveBeenCalled();
   });
 
-  it.each([[500, 200], [-5, 0], [120, 120]])('seek_%i_SeeksToClampedTime %i', (time, expected) => {
+  it.each([
+    [500, 200],
+    [-5, 0],
+    [120, 120]
+  ])('seek_%i_SeeksToClampedTime %i', (time, expected) => {
     // Arrange
     const service = createService();
     audio.duration = 200;
@@ -385,7 +407,9 @@ describe('AudioPlayerService', () => {
   it('duration$_ServerAndClientDurations_UsesLonger', async () => {
     // Arrange
     const service = createService();
-    const node = createNode({ metadata: { isMedia: true, mimeType: 'audio/mpeg', mediaInfo: { duration: '01:00:00' } } } as unknown as Partial<FileExplorerFileNode>);
+    const node = createNode({
+      metadata: {isMedia: true, mimeType: 'audio/mpeg', mediaInfo: {duration: '01:00:00'}}
+    } as unknown as Partial<FileExplorerFileNode>);
     await setSession(createSession(otherDevice, 0, node));
 
     // Act
@@ -416,7 +440,7 @@ describe('AudioPlayerService', () => {
 
   it('timeUpdate_WhilePlaying_ReportsPositionEvery600ms', async () => {
     // Arrange
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout']});
     createService();
     await setSession(createSession(thisDevice, 30));
 
@@ -432,7 +456,7 @@ describe('AudioPlayerService', () => {
 
   it('timeUpdate_WhilePaused_ReportsNothing', async () => {
     // Arrange
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout']});
     createService();
     await setSession(createSession(otherDevice, 30));
 

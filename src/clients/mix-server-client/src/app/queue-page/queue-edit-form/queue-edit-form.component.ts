@@ -1,25 +1,21 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
-import {Subject, takeUntil} from "rxjs";
-import {QueueRepositoryService} from "../../services/repositories/queue-repository.service";
-import {EditQueueFormModel} from "../../services/repositories/models/edit-queue-form-model";
-import {QueueEditFormRepositoryService} from "../../services/repositories/queue-edit-form-repository.service";
-import {MatButtonModule} from "@angular/material/button";
-
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {Subject, takeUntil} from 'rxjs';
+import {QueueRepositoryService} from '../../services/repositories/queue-repository.service';
+import {EditQueueFormModel} from '../../services/repositories/models/edit-queue-form-model';
+import {QueueEditFormRepositoryService} from '../../services/repositories/queue-edit-form-repository.service';
+import {MatButtonModule} from '@angular/material/button';
 
 interface IQueueEditForm {
   editMode: FormControl<boolean>;
 }
 
 @Component({
-    selector: 'app-queue-edit-form',
-    templateUrl: './queue-edit-form.component.html',
-    imports: [
-    ReactiveFormsModule,
-    MatButtonModule
-],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./queue-edit-form.component.scss']
+  selector: 'app-queue-edit-form',
+  templateUrl: './queue-edit-form.component.html',
+  imports: [ReactiveFormsModule, MatButtonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./queue-edit-form.component.scss']
 })
 export class QueueEditFormComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -31,32 +27,30 @@ export class QueueEditFormComponent implements OnInit, OnDestroy {
 
   public hasSelectedItems = false;
 
-  constructor(_formBuilder: FormBuilder,
-              private _queueRepository: QueueRepositoryService,
-              private _queueEditFormRepository: QueueEditFormRepositoryService) {
+  constructor(
+    _formBuilder: FormBuilder,
+    private _queueRepository: QueueRepositoryService,
+    private _queueEditFormRepository: QueueEditFormRepositoryService
+  ) {
     this.form = _formBuilder.nonNullable.group<IQueueEditForm>({
       editMode: _formBuilder.nonNullable.control<boolean>(false)
     });
   }
 
   public ngOnInit(): void {
-    this.form?.valueChanges
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(form => {
-        this._queueEditFormRepository.updateEditForm(f => {
-          f.editing = form.editMode ?? false;
-          if (!f.editing) {
-            f.selectedItems = {};
-          }
-        });
+    this.form?.valueChanges.pipe(takeUntil(this._unsubscribe$)).subscribe(form => {
+      this._queueEditFormRepository.updateEditForm(f => {
+        f.editing = form.editMode ?? false;
+        if (!f.editing) {
+          f.selectedItems = {};
+        }
       });
+    });
 
-    this._queueEditFormRepository.editForm$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(model => {
-        this.model = model;
-        this.hasSelectedItems = Object.entries(model.selectedItems).some(([_, v]) => v);
-      });
+    this._queueEditFormRepository.editForm$.pipe(takeUntil(this._unsubscribe$)).subscribe(model => {
+      this.model = model;
+      this.hasSelectedItems = Object.entries(model.selectedItems).some(([_, v]) => v);
+    });
   }
 
   public ngOnDestroy(): void {
@@ -75,10 +69,9 @@ export class QueueEditFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const selectedItems = Object
-      .entries(this.model.selectedItems)
+    const selectedItems = Object.entries(this.model.selectedItems)
       .filter(([, v]) => v)
-      .map(([k, ]) => k);
+      .map(([k]) => k);
 
     if (selectedItems.length === 0) {
       return;

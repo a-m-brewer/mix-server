@@ -1,15 +1,17 @@
-import { Injectable } from '@angular/core';
-import {CurrentPlaybackSessionRepositoryService} from "../repositories/current-playback-session-repository.service";
-import {AudioElementRepositoryService} from "./audio-element-repository.service";
-import {ToastService} from "../toasts/toast-service";
+import {Injectable} from '@angular/core';
+import {CurrentPlaybackSessionRepositoryService} from '../repositories/current-playback-session-repository.service';
+import {AudioElementRepositoryService} from './audio-element-repository.service';
+import {ToastService} from '../toasts/toast-service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AudioSessionService {
-  constructor(private _audioElementRepository: AudioElementRepositoryService,
-              private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
-              private _toastService: ToastService) { }
+  constructor(
+    private _audioElementRepository: AudioElementRepositoryService,
+    private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
+    private _toastService: ToastService
+  ) {}
 
   public createMetadata(): AudioSessionService {
     this.metadata = new MediaMetadata({
@@ -30,12 +32,12 @@ export class AudioSessionService {
   }
 
   public setPlaying(): AudioSessionService {
-    this.state = "playing";
+    this.state = 'playing';
     return this;
   }
 
   public setPaused(): AudioSessionService {
-    this.state = "paused";
+    this.state = 'paused';
     return this;
   }
 
@@ -61,16 +63,17 @@ export class AudioSessionService {
 
   public withSeekTo(): AudioSessionService {
     try {
-      this.session.setActionHandler('seekto', (e) => {
-        if (!e.seekTime) { return; }
-        if (e.fastSeek && ('fastSeek' in this.audio)) {
-          this.audio.fastSeek(e.seekTime);
+      this.session.setActionHandler('seekto', e => {
+        if (!e.seekTime) {
+          return;
         }
-        else {
+        if (e.fastSeek && 'fastSeek' in this.audio) {
+          this.audio.fastSeek(e.seekTime);
+        } else {
           this.audio.currentTime = e.seekTime;
           this.updatePositionState();
         }
-      })
+      });
     } catch (e) {
       console.error('seekto not supported by browser');
       this._toastService.error('Seeking is not supported by browser', 'Seek unsupported');
@@ -79,11 +82,11 @@ export class AudioSessionService {
     return this;
   }
 
-  private get state(): "none" | "paused" | "playing" {
+  private get state(): 'none' | 'paused' | 'playing' {
     return this.session.playbackState;
   }
 
-  private set state(state: "none" | "paused" | "playing") {
+  private set state(state: 'none' | 'paused' | 'playing') {
     this.session.playbackState = state;
   }
 

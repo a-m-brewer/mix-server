@@ -1,32 +1,30 @@
 import {AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-import {BehaviorSubject, combineLatest, filter, fromEvent, map, merge, Subject, takeUntil} from "rxjs";
-import {
-  MixServerSignalrConnectionServiceService
-} from "./services/signalr/mix-server-signalr-connection-service.service";
-import {resizeObservable} from "./utils/rxjs-helpers";
-import {AuthenticationService} from "./services/auth/authentication.service";
-import {InitializationRepositoryService} from "./services/repositories/initialization-repository.service";
-import {ScrollContainerRepositoryService} from "./services/repositories/scroll-container-repository.service";
-import {FileExplorerNodeRepositoryService} from "./services/repositories/file-explorer-node-repository.service";
-import {NavigationEnd, Router} from "@angular/router";
-import {PageRoutes} from "./page-routes.enum";
-import {DeviceRepositoryService} from "./services/repositories/device-repository.service";
-import {ServerConnectionState} from "./services/auth/enums/ServerConnectionState";
-import {VisibilityRepositoryService} from "./services/repositories/visibility-repository.service";
-import {TitleService} from "./services/title/title.service";
-import {ToastService} from "./services/toasts/toast-service";
-import {FileExplorerFolder} from "./main-content/file-explorer/models/file-explorer-folder";
-import {LoadingNodeStatus, LoadingNodeStatusImpl} from "./services/repositories/models/loading-node-status";
-import {LoadingRepositoryService} from "./services/repositories/loading-repository.service";
-import {WindowSizeRepositoryService} from "./services/repositories/window-size-repository.service";
-import {AudioPlayerCapabilitiesService} from "./services/audio-player/audio-player-capabilities.service";
+import {BehaviorSubject, combineLatest, filter, fromEvent, map, merge, Subject, takeUntil} from 'rxjs';
+import {MixServerSignalrConnectionServiceService} from './services/signalr/mix-server-signalr-connection-service.service';
+import {resizeObservable} from './utils/rxjs-helpers';
+import {AuthenticationService} from './services/auth/authentication.service';
+import {InitializationRepositoryService} from './services/repositories/initialization-repository.service';
+import {ScrollContainerRepositoryService} from './services/repositories/scroll-container-repository.service';
+import {FileExplorerNodeRepositoryService} from './services/repositories/file-explorer-node-repository.service';
+import {NavigationEnd, Router} from '@angular/router';
+import {PageRoutes} from './page-routes.enum';
+import {DeviceRepositoryService} from './services/repositories/device-repository.service';
+import {ServerConnectionState} from './services/auth/enums/ServerConnectionState';
+import {VisibilityRepositoryService} from './services/repositories/visibility-repository.service';
+import {TitleService} from './services/title/title.service';
+import {ToastService} from './services/toasts/toast-service';
+import {FileExplorerFolder} from './main-content/file-explorer/models/file-explorer-folder';
+import {LoadingNodeStatus, LoadingNodeStatusImpl} from './services/repositories/models/loading-node-status';
+import {LoadingRepositoryService} from './services/repositories/loading-repository.service';
+import {WindowSizeRepositoryService} from './services/repositories/window-size-repository.service';
+import {AudioPlayerCapabilitiesService} from './services/audio-player/audio-player-capabilities.service';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -57,29 +55,27 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('bottomBar')
   public bottomBar?: ElementRef;
 
-  constructor(private _audioPlayerCapabilitiesService: AudioPlayerCapabilitiesService,
-              private _authenticationService: AuthenticationService,
-              private _deviceRepository: DeviceRepositoryService,
-              private _initializationRepository: InitializationRepositoryService,
-              private _loadingRepository: LoadingRepositoryService,
-              private _nodeRepository: FileExplorerNodeRepositoryService,
-              private _router: Router,
-              private _scrollContainerRepository: ScrollContainerRepositoryService,
-              private _signalRConnectionService: MixServerSignalrConnectionServiceService,
-              private _titleService: TitleService,
-              private _toastService: ToastService,
-              private _visibilityRepository: VisibilityRepositoryService,
-              private _windowSizeRepository: WindowSizeRepositoryService) {
-  }
+  constructor(
+    private _audioPlayerCapabilitiesService: AudioPlayerCapabilitiesService,
+    private _authenticationService: AuthenticationService,
+    private _deviceRepository: DeviceRepositoryService,
+    private _initializationRepository: InitializationRepositoryService,
+    private _loadingRepository: LoadingRepositoryService,
+    private _nodeRepository: FileExplorerNodeRepositoryService,
+    private _router: Router,
+    private _scrollContainerRepository: ScrollContainerRepositoryService,
+    private _signalRConnectionService: MixServerSignalrConnectionServiceService,
+    private _titleService: TitleService,
+    private _toastService: ToastService,
+    private _visibilityRepository: VisibilityRepositoryService,
+    private _windowSizeRepository: WindowSizeRepositoryService
+  ) {}
 
   public ngOnInit(): void {
     this._titleService.initialize();
     this._audioPlayerCapabilitiesService.initialize();
 
-    combineLatest([
-      this._initializationRepository.initialized$,
-      this.viewInitialized$
-    ])
+    combineLatest([this._initializationRepository.initialized$, this.viewInitialized$])
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(value => {
         if (value.every(e => e)) {
@@ -87,10 +83,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
           const elements = this.getElements();
 
-          merge(
-            this._windowSizeRepository.windowResized$,
-            ...elements.otherElements.map(m => resizeObservable(m))
-          )
+          merge(this._windowSizeRepository.windowResized$, ...elements.otherElements.map(m => resizeObservable(m)))
             .pipe(takeUntil(this._unsubscribe$))
             .subscribe(() => {
               this.calculateMainContentHeight();
@@ -98,45 +91,38 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
 
-    this._initializationRepository.initialized$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(value => {
-        this.initialized = value;
-      });
+    this._initializationRepository.initialized$.pipe(takeUntil(this._unsubscribe$)).subscribe(value => {
+      this.initialized = value;
+    });
 
-    this._authenticationService.initialize()
+    this._authenticationService
+      .initialize()
       .then()
       .catch(err => this._toastService.logServerError(err, 'failed to perform token during initialization'))
-      .finally(() => this._initializationRepository.initialized = true);
+      .finally(() => (this._initializationRepository.initialized = true));
 
-    this._authenticationService.serverConnectionStateEvent$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(event => {
-        const state = event.state;
-        this.connected = state === ServerConnectionState.Connected;
-        this.unauthorized = state === ServerConnectionState.Unauthorized;
-        this.disconnected = state === ServerConnectionState.Disconnected;
-        this.disconnectedReason = this.disconnected ? `Disconnected: ${event.reason}`: null;
-      })
+    this._authenticationService.serverConnectionStateEvent$.pipe(takeUntil(this._unsubscribe$)).subscribe(event => {
+      const state = event.state;
+      this.connected = state === ServerConnectionState.Connected;
+      this.unauthorized = state === ServerConnectionState.Unauthorized;
+      this.disconnected = state === ServerConnectionState.Disconnected;
+      this.disconnectedReason = this.disconnected ? `Disconnected: ${event.reason}` : null;
+    });
 
-    this._authenticationService.connected$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(connected => {
-        if (connected) {
-          this._signalRConnectionService.connect().then();
-        }
-        else {
-          this._signalRConnectionService.disconnect().then();
-        }
-      })
+    this._authenticationService.connected$.pipe(takeUntil(this._unsubscribe$)).subscribe(connected => {
+      if (connected) {
+        this._signalRConnectionService.connect().then();
+      } else {
+        this._signalRConnectionService.disconnect().then();
+      }
+    });
 
-    this._nodeRepository.currentFolder$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(currentFolder => {
-        this.currentFolder = currentFolder;
-      });
+    this._nodeRepository.currentFolder$.pipe(takeUntil(this._unsubscribe$)).subscribe(currentFolder => {
+      this.currentFolder = currentFolder;
+    });
 
-    this._loadingRepository.status$()
+    this._loadingRepository
+      .status$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(status => {
         this.loadingStatus = status;
@@ -144,15 +130,17 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this._router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .pipe(map(() => {
-        const url = window.location.pathname;
-        return url.startsWith('/') ? url.substring(1) : url;
-      }))
+      .pipe(
+        map(() => {
+          const url = window.location.pathname;
+          return url.startsWith('/') ? url.substring(1) : url;
+        })
+      )
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(pathname => {
         this.showFileExplorerToolbar = PageRoutes.Files.toString() === pathname;
         this.showQueueToolbar = PageRoutes.Queue.toString() === pathname;
-      })
+      });
   }
 
   public ngAfterViewInit(): void {
@@ -179,8 +167,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('document:visibilitychange')
   public onVisibilityChanged(): void {
     this._visibilityRepository.visibility = document.visibilityState;
-    if (document.visibilityState === "visible") {
-      this._authenticationService.performTokenRefreshAndScheduleRefresh()
+    if (document.visibilityState === 'visible') {
+      this._authenticationService
+        .performTokenRefreshAndScheduleRefresh()
         .then()
         .catch(err => this._toastService.logServerError(err, 'failed to perform token refresh based on visibility change'));
     }
@@ -217,7 +206,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     let height = 0;
     elements.otherElements.forEach(e => {
       height += e.offsetHeight;
-    })
+    });
 
     if (!elements.content) {
       return;
@@ -235,10 +224,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private getElements() {
     return {
       content: this.toHtmlElement(this.mainContent),
-      otherElements: [
-        this.toHtmlElement(this.navBar),
-        this.toHtmlElement(this.bottomBar)
-      ].filter(f => f)
-    }
+      otherElements: [this.toHtmlElement(this.navBar), this.toHtmlElement(this.bottomBar)].filter(f => f)
+    };
   }
 }

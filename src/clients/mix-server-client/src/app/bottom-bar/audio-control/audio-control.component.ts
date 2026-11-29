@@ -1,21 +1,21 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {AudioPlayerService} from "../../services/audio-player/audio-player.service";
-import {distinctUntilChanged, Observable, Subject, takeUntil} from "rxjs";
-import {CurrentPlaybackSessionRepositoryService} from "../../services/repositories/current-playback-session-repository.service";
-import {IPlaybackSession} from "../../services/repositories/models/playback-session";
-import {QueueRepositoryService} from "../../services/repositories/queue-repository.service";
-import {FileExplorerFileNode} from "../../main-content/file-explorer/models/file-explorer-file-node";
-import {DeviceRepositoryService} from "../../services/repositories/device-repository.service";
-import {Device} from "../../services/repositories/models/device";
-import {MatSliderDragEvent} from "@angular/material/slider";
-import {AuthenticationService} from "../../services/auth/authentication.service";
+import {AudioPlayerService} from '../../services/audio-player/audio-player.service';
+import {distinctUntilChanged, Observable, Subject, takeUntil} from 'rxjs';
+import {CurrentPlaybackSessionRepositoryService} from '../../services/repositories/current-playback-session-repository.service';
+import {IPlaybackSession} from '../../services/repositories/models/playback-session';
+import {QueueRepositoryService} from '../../services/repositories/queue-repository.service';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {DeviceRepositoryService} from '../../services/repositories/device-repository.service';
+import {Device} from '../../services/repositories/models/device';
+import {MatSliderDragEvent} from '@angular/material/slider';
+import {AuthenticationService} from '../../services/auth/authentication.service';
 
 @Component({
-    selector: 'app-audio-control',
-    templateUrl: './audio-control.component.html',
-    styleUrls: ['./audio-control.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-audio-control',
+  templateUrl: './audio-control.component.html',
+  styleUrls: ['./audio-control.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AudioControlComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -32,59 +32,47 @@ export class AudioControlComponent implements OnInit, OnDestroy {
   public disconnected: boolean = true;
   public currentlyPlayingTrackInfo?: string;
 
-  constructor(private _authService: AuthenticationService,
-              public audioPlayer: AudioPlayerService,
-              private _deviceRepository: DeviceRepositoryService,
-              private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
-              private _queueRepository: QueueRepositoryService) {
-  }
+  constructor(
+    private _authService: AuthenticationService,
+    public audioPlayer: AudioPlayerService,
+    private _deviceRepository: DeviceRepositoryService,
+    private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
+    private _queueRepository: QueueRepositoryService
+  ) {}
 
   public ngOnInit(): void {
-    this.audioPlayer.currentTime$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe((v: number) => {
-      });
+    this.audioPlayer.currentTime$.pipe(takeUntil(this._unsubscribe$)).subscribe((v: number) => {});
 
-    this._playbackSessionRepository
-      .currentSession$
+    this._playbackSessionRepository.currentSession$
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe((playbackSession: IPlaybackSession | null) => {
-        this.currentPlaybackSession = playbackSession
+        this.currentPlaybackSession = playbackSession;
         this.updateIsCurrentPlaybackDevice();
       });
 
-    this._playbackSessionRepository
-      .currentPlaybackDevice$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(deviceId => {
-        if (this.currentPlaybackSession) {
-          this.currentPlaybackSession.deviceId = deviceId;
-        }
-        this.updateIsCurrentPlaybackDevice();
-      });
+    this._playbackSessionRepository.currentPlaybackDevice$.pipe(takeUntil(this._unsubscribe$)).subscribe(deviceId => {
+      if (this.currentPlaybackSession) {
+        this.currentPlaybackSession.deviceId = deviceId;
+      }
+      this.updateIsCurrentPlaybackDevice();
+    });
 
-    this._deviceRepository
-      .currentDevice$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(device => {
-        this.currentDevice = device;
-        this.updateIsCurrentPlaybackDevice();
-      });
+    this._deviceRepository.currentDevice$.pipe(takeUntil(this._unsubscribe$)).subscribe(device => {
+      this.currentDevice = device;
+      this.updateIsCurrentPlaybackDevice();
+    });
 
-    this._authService
-      .connected$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(connected => this.disconnected = !connected);
+    this._authService.connected$.pipe(takeUntil(this._unsubscribe$)).subscribe(connected => (this.disconnected = !connected));
 
     this._queueRepository
       .nextQueueItem$()
       .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(item => this.nextFile = item?.file);
+      .subscribe(item => (this.nextFile = item?.file));
 
     this._queueRepository
       .previousQueueItem$()
       .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(item => this.previousFile = item?.file);
+      .subscribe(item => (this.previousFile = item?.file));
 
     this.audioPlayer.currentCue$
       .pipe(
@@ -123,8 +111,7 @@ export class AudioControlComponent implements OnInit, OnDestroy {
     if (this.audioPlayer.muted) {
       this._volumeBeforeMute = this.volume;
       this.audioPlayer.volume = 0;
-    }
-    else {
+    } else {
       this.audioPlayer.volume = this._volumeBeforeMute;
     }
   }

@@ -1,6 +1,6 @@
-import {FileExplorerNodeType} from "../../../../../main-content/file-explorer/enums/file-explorer-node-type";
+import {FileExplorerNodeType} from '../../../../../main-content/file-explorer/enums/file-explorer-node-type';
 
 export interface NodeListItemChangedEvent {
   key: string;
-  nodeType: FileExplorerNodeType
+  nodeType: FileExplorerNodeType;
 }

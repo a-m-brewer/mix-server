@@ -1,49 +1,66 @@
-import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { firstValueFrom, of, Subject } from "rxjs";
-import { FormGroup } from "@angular/forms";
-import { FileExplorerFolderResponse, TranscodeState } from "../../generated-clients/mix-server-clients";
-import { FileExplorerFileNode } from "../../main-content/file-explorer/models/file-explorer-file-node";
-import { FileExplorerFolder } from "../../main-content/file-explorer/models/file-explorer-folder";
-import { FileExplorerFolderNode } from "../../main-content/file-explorer/models/file-explorer-folder-node";
-import { FileExplorerNodeType } from "../../main-content/file-explorer/enums/file-explorer-node-type";
-import { FileMetadata } from "../../main-content/file-explorer/models/file-metadata";
-import { FolderSort } from "../../main-content/file-explorer/models/folder-sort";
-import { MediaInfo } from "../../main-content/file-explorer/models/media-info";
-import { NodePath, NodePathHeader } from "../../main-content/file-explorer/models/node-path";
-import { TracklistForm } from "../tracklist/models/tracklist-form.interface";
-import { ApiResult, NodeApiService } from "../api.service";
-import { FileExplorerNodeConverterService } from "../converters/file-explorer-node-converter.service";
-import { NodePathConverterService } from "../converters/node-path-converter.service";
-import { LoadingRepositoryService } from "../repositories/loading-repository.service";
-import { PlaybackDeviceRepositoryService } from "../repositories/playback-device-repository.service";
-import { FolderSignalrClientService } from "../signalr/folder-signalr-client.service";
-import { MediaInfoRemovedEvent, MediaInfoUpdatedEvent } from "../signalr/models/media-info-event";
-import { NodeCacheService } from "./node-cache.service";
+import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {firstValueFrom, of, Subject} from 'rxjs';
+import {FormGroup} from '@angular/forms';
+import {FileExplorerFolderResponse, TranscodeState} from '../../generated-clients/mix-server-clients';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {FileExplorerFolder} from '../../main-content/file-explorer/models/file-explorer-folder';
+import {FileExplorerFolderNode} from '../../main-content/file-explorer/models/file-explorer-folder-node';
+import {FileExplorerNodeType} from '../../main-content/file-explorer/enums/file-explorer-node-type';
+import {FileMetadata} from '../../main-content/file-explorer/models/file-metadata';
+import {FolderSort} from '../../main-content/file-explorer/models/folder-sort';
+import {MediaInfo} from '../../main-content/file-explorer/models/media-info';
+import {NodePath, NodePathHeader} from '../../main-content/file-explorer/models/node-path';
+import {TracklistForm} from '../tracklist/models/tracklist-form.interface';
+import {ApiResult, NodeApiService} from '../api.service';
+import {FileExplorerNodeConverterService} from '../converters/file-explorer-node-converter.service';
+import {NodePathConverterService} from '../converters/node-path-converter.service';
+import {LoadingRepositoryService} from '../repositories/loading-repository.service';
+import {PlaybackDeviceRepositoryService} from '../repositories/playback-device-repository.service';
+import {FolderSignalrClientService} from '../signalr/folder-signalr-client.service';
+import {MediaInfoRemovedEvent, MediaInfoUpdatedEvent} from '../signalr/models/media-info-event';
+import {NodeCacheService} from './node-cache.service';
 
 describe('NodeCacheService', () => {
   const folderPath = new NodePathHeader('/media', 'mixes');
   const folderNode = new FileExplorerFolderNode(
     new NodePath('/media', 'mixes', 'mixes', '/media/mixes', '', new NodePathHeader('/media', ''), false, true),
-    FileExplorerNodeType.Folder, true, new Date(0), false, true, null);
-  const filePath = (name: string) =>
-    new NodePath('/media', `mixes/${name}`, name, `/media/mixes/${name}`, 'mp3', folderPath, false, false);
+    FileExplorerNodeType.Folder,
+    true,
+    new Date(0),
+    false,
+    true,
+    null
+  );
+  const filePath = (name: string) => new NodePath('/media', `mixes/${name}`, name, `/media/mixes/${name}`, 'mp3', folderPath, false, false);
   const mediaInfo = new MediaInfo('01:00:00', 320, new FormGroup({}) as unknown as FormGroup<TracklistForm>);
 
   let connected$: Subject<void>;
   let mediaInfoUpdated$: Subject<MediaInfoUpdatedEvent>;
   let mediaInfoRemoved$: Subject<MediaInfoRemovedEvent>;
   let loading: LoadingRepositoryService;
-  let nodeApi: { request: Mock };
+  let nodeApi: {request: Mock};
   // What the server answers for the folder: media info per file name
-  let serverMediaInfo: { [fileName: string]: MediaInfo | null };
+  let serverMediaInfo: {[fileName: string]: MediaInfo | null};
   let service: NodeCacheService;
 
-  const serverFolder = () => new FileExplorerFolder(
-    folderNode,
-    Object.entries(serverMediaInfo).map(([name, info]) => new FileExplorerFileNode(
-      filePath(name), FileExplorerNodeType.File, true, new Date(0),
-      new FileMetadata('audio/mpeg', true, info, TranscodeState.None), true, true, folderNode)),
-    FolderSort.Default);
+  const serverFolder = () =>
+    new FileExplorerFolder(
+      folderNode,
+      Object.entries(serverMediaInfo).map(
+        ([name, info]) =>
+          new FileExplorerFileNode(
+            filePath(name),
+            FileExplorerNodeType.File,
+            true,
+            new Date(0),
+            new FileMetadata('audio/mpeg', true, info, TranscodeState.None),
+            true,
+            true,
+            folderNode
+          )
+      ),
+      FolderSort.Default
+    );
   const respond = () => new ApiResult(undefined, new FileExplorerFolderResponse());
   const flushPromises = async () => {
     for (let i = 0; i < 5; i++) {
@@ -55,14 +72,14 @@ describe('NodeCacheService', () => {
     const file = folder.children.find(c => c.path.fileName === name) as FileExplorerFileNode | undefined;
     return file?.metadata.mediaInfo;
   };
-  const updated = (name: string): MediaInfoUpdatedEvent => ({ mediaInfo: [{ nodePath: filePath(name), info: mediaInfo }] });
+  const updated = (name: string): MediaInfoUpdatedEvent => ({mediaInfo: [{nodePath: filePath(name), info: mediaInfo}]});
 
   beforeEach(() => {
     connected$ = new Subject();
     mediaInfoUpdated$ = new Subject();
     mediaInfoRemoved$ = new Subject();
     loading = new LoadingRepositoryService();
-    serverMediaInfo = { 'a.mp3': null };
+    serverMediaInfo = {'a.mp3': null};
     // Mirrors ApiService.request: the key is loading until the response arrives
     nodeApi = {
       request: vi.fn(async (key: string) => {
@@ -74,7 +91,7 @@ describe('NodeCacheService', () => {
     };
 
     service = new NodeCacheService(
-      { fromFileExplorerFolder: vi.fn(() => serverFolder()) } as unknown as FileExplorerNodeConverterService,
+      {fromFileExplorerFolder: vi.fn(() => serverFolder())} as unknown as FileExplorerNodeConverterService,
       {
         folderRefreshed$: () => new Subject(),
         folderSorted$: () => new Subject(),
@@ -87,7 +104,8 @@ describe('NodeCacheService', () => {
       loading,
       nodeApi as unknown as NodeApiService,
       {} as NodePathConverterService,
-      { requestPlaybackDevice$: new Subject(), requestPlaybackDevice: null } as unknown as PlaybackDeviceRepositoryService);
+      {requestPlaybackDevice$: new Subject(), requestPlaybackDevice: null} as unknown as PlaybackDeviceRepositoryService
+    );
   });
 
   // A request whose response the test releases, to send events while it is in flight
@@ -95,7 +113,7 @@ describe('NodeCacheService', () => {
     let release!: () => void;
     nodeApi.request.mockImplementationOnce(async (key: string) => {
       loading.startLoading(key);
-      await new Promise<void>(resolve => release = resolve);
+      await new Promise<void>(resolve => (release = resolve));
       const result = respond();
       loading.stopLoading(key);
       return result;
@@ -108,7 +126,7 @@ describe('NodeCacheService', () => {
     // After a server restart the folder is answered before its tags are read, and the MediaInfoUpdated for it
     // is sent while SignalR is reconnecting, so the cached folder has to be requested again.
     await service.loadDirectory(folderPath);
-    serverMediaInfo = { 'a.mp3': mediaInfo };
+    serverMediaInfo = {'a.mp3': mediaInfo};
 
     // Act
     connected$.next();
@@ -171,10 +189,10 @@ describe('NodeCacheService', () => {
 
   it('mediaInfoRemoved_WhileTheFolderRequestIsInFlight_AppliedToTheResponse', async () => {
     // Arrange
-    serverMediaInfo = { 'a.mp3': mediaInfo };
+    serverMediaInfo = {'a.mp3': mediaInfo};
     const release = holdNextResponse();
     const load = service.loadDirectory(folderPath);
-    mediaInfoRemoved$.next({ nodePaths: [filePath('a.mp3')] });
+    mediaInfoRemoved$.next({nodePaths: [filePath('a.mp3')]});
 
     // Act
     release();

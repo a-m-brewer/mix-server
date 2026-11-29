@@ -1,12 +1,12 @@
 import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
-import {FileExplorerPlayingState} from "../../../../../main-content/file-explorer/enums/file-explorer-playing-state";
+import {FileExplorerPlayingState} from '../../../../../main-content/file-explorer/enums/file-explorer-playing-state';
 
 @Component({
-    selector: 'app-node-list-item-icon',
-    templateUrl: './node-list-item-icon.component.html',
-    styleUrls: ['./node-list-item-icon.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-node-list-item-icon',
+  templateUrl: './node-list-item-icon.component.html',
+  styleUrls: ['./node-list-item-icon.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class NodeListItemIcon {
   protected readonly FileExplorerPlayingState = FileExplorerPlayingState;

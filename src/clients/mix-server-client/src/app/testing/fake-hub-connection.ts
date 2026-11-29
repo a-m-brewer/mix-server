@@ -1,7 +1,7 @@
 // Spec-only fake of @microsoft/signalr's HubConnection: records handlers so a
 // spec can fire hub events and lifecycle callbacks. Not part of the app build.
-import {HubConnection, HubConnectionState} from "@microsoft/signalr";
-import {vi} from "vitest";
+import {HubConnection, HubConnectionState} from '@microsoft/signalr';
+import {vi} from 'vitest';
 
 type Handler = (...args: any[]) => void;
 

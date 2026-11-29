@@ -1,10 +1,10 @@
-import {FileExplorerNode} from "./file-explorer-node";
-import {FileExplorerNodeType} from "../enums/file-explorer-node-type";
-import {FileExplorerFolderNode} from "./file-explorer-folder-node";
-import {FileMetadata} from "./file-metadata";
-import {Device} from "../../../services/repositories/models/device";
-import {TranscodeState} from "../../../generated-clients/mix-server-clients";
-import { NodePath } from "./node-path";
+import {FileExplorerNode} from './file-explorer-node';
+import {FileExplorerNodeType} from '../enums/file-explorer-node-type';
+import {FileExplorerFolderNode} from './file-explorer-folder-node';
+import {FileMetadata} from './file-metadata';
+import {Device} from '../../../services/repositories/models/device';
+import {TranscodeState} from '../../../generated-clients/mix-server-clients';
+import {NodePath} from './node-path';
 
 export interface FileExplorerFileNodeNameParts {
   nameWithoutExtension: string;
@@ -17,14 +17,16 @@ export class FileExplorerFileNode implements FileExplorerNode {
   private readonly _fileInvalid: boolean;
   private _requestedPlaybackDevicePlaybackSupported: boolean;
 
-  constructor(public path: NodePath,
-              public type: FileExplorerNodeType,
-              public exists: boolean,
-              public creationTimeUtc: Date,
-              public metadata: FileMetadata,
-              public serverPlaybackSupported: boolean,
-              public clientPlaybackSupported: boolean,
-              public parent: FileExplorerFolderNode) {
+  constructor(
+    public path: NodePath,
+    public type: FileExplorerNodeType,
+    public exists: boolean,
+    public creationTimeUtc: Date,
+    public metadata: FileMetadata,
+    public serverPlaybackSupported: boolean,
+    public clientPlaybackSupported: boolean,
+    public parent: FileExplorerFolderNode
+  ) {
     this._fileInvalid = path.absolutePath.trim() === '' || !exists;
 
     this.hasTranscode = metadata.isMedia && metadata.transcodeState !== TranscodeState.None;
@@ -48,7 +50,7 @@ export class FileExplorerFileNode implements FileExplorerNode {
     const match = re.exec(this.path.fileName);
 
     if (!match) {
-      return null
+      return null;
     }
 
     let copyNumber = undefined;
@@ -82,13 +84,11 @@ export class FileExplorerFileNode implements FileExplorerNode {
   }
 
   public get playbackDisabled(): boolean {
-    return !this.playbackSupported ||
-      !this.exists
+    return !this.playbackSupported || !this.exists;
   }
 
   public get serverPlaybackDisabled(): boolean {
-    return !this.serverPlaybackSupported ||
-      !this.exists
+    return !this.serverPlaybackSupported || !this.exists;
   }
 
   public copy(): FileExplorerFileNode {

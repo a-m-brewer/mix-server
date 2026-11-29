@@ -1,9 +1,9 @@
 import {Injectable} from '@angular/core';
-import {BehaviorSubject, Observable} from "rxjs";
-import {LoadingAction, LoadingNodeStatus, LoadingNodeStatusImpl} from "./models/loading-node-status";
-import {cloneDeep} from "lodash";
-import {environment} from "../../../environments/environment";
-import {EnvironmentType} from "../../../environments/environment-type.enum";
+import {BehaviorSubject, Observable} from 'rxjs';
+import {LoadingAction, LoadingNodeStatus, LoadingNodeStatusImpl} from './models/loading-node-status';
+import {cloneDeep} from 'lodash';
+import {environment} from '../../../environments/environment';
+import {EnvironmentType} from '../../../environments/environment-type.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +12,7 @@ export class LoadingRepositoryService {
   private _loadingCount = 0;
   private _status$ = new BehaviorSubject<LoadingNodeStatus>(LoadingNodeStatusImpl.new);
 
-  constructor() { }
+  constructor() {}
 
   public get status(): LoadingNodeStatus {
     return this._status$.value;

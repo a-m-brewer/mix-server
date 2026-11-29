@@ -1,6 +1,6 @@
 // Spec-only stand-in for HTMLAudioElement: plain fields plus vi.fn() media
 // methods, so nothing loads or plays. Not part of the app build.
-import {vi} from "vitest";
+import {vi} from 'vitest';
 
 export class FakeAudioElement {
   public currentTime = 0;

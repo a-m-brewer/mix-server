@@ -1,26 +1,28 @@
-import {FileExplorerFileNode} from "../../../main-content/file-explorer/models/file-explorer-file-node";
-import {PlaybackState} from "./playback-state";
-import {ImportTracklistDto, StreamKeyDto} from "../../../generated-clients/mix-server-clients";
-import {TracklistCueForm, TracklistForm} from "../../tracklist/models/tracklist-form.interface";
-import {FormArray, FormGroup} from "@angular/forms";
-import {Observable, Subject, takeUntil} from "rxjs";
+import {FileExplorerFileNode} from '../../../main-content/file-explorer/models/file-explorer-file-node';
+import {PlaybackState} from './playback-state';
+import {ImportTracklistDto, StreamKeyDto} from '../../../generated-clients/mix-server-clients';
+import {TracklistCueForm, TracklistForm} from '../../tracklist/models/tracklist-form.interface';
+import {FormArray, FormGroup} from '@angular/forms';
+import {Observable, Subject, takeUntil} from 'rxjs';
 
 export interface IPlaybackSession {
   id: string;
-  currentNode: FileExplorerFileNode,
-  currentNode$: Observable<FileExplorerFileNode>
-  deviceId: string | null | undefined,
-  streamKey: StreamKeyDto,
+  currentNode: FileExplorerFileNode;
+  currentNode$: Observable<FileExplorerFileNode>;
+  deviceId: string | null | undefined;
+  streamKey: StreamKeyDto;
 }
 
 export class PlaybackSession implements IPlaybackSession {
   private _unsubscribe$ = new Subject<void>();
 
-  constructor(public id: string,
-              initialNode: FileExplorerFileNode,
-              public currentNode$: Observable<FileExplorerFileNode>,
-              public state: PlaybackState,
-              public streamKey: StreamKeyDto) {
+  constructor(
+    public id: string,
+    initialNode: FileExplorerFileNode,
+    public currentNode$: Observable<FileExplorerFileNode>,
+    public state: PlaybackState,
+    public streamKey: StreamKeyDto
+  ) {
     this.currentNode = initialNode;
     currentNode$.pipe(takeUntil(this._unsubscribe$)).subscribe(node => {
       this.currentNode = node;
@@ -34,8 +36,7 @@ export class PlaybackSession implements IPlaybackSession {
     this._unsubscribe$.complete();
   }
 
-  public static copy(session: IPlaybackSession,
-                     state: PlaybackState) : PlaybackSession {
+  public static copy(session: IPlaybackSession, state: PlaybackState): PlaybackSession {
     return new PlaybackSession(
       session.id,
       session.currentNode,
@@ -44,7 +45,8 @@ export class PlaybackSession implements IPlaybackSession {
       new StreamKeyDto({
         key: session.streamKey.key,
         expires: session.streamKey.expires
-      }));
+      })
+    );
   }
 
   public get deviceId(): string | null | undefined {

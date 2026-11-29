@@ -8,87 +8,65 @@ import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} f
 import {BottomBarComponent} from './bottom-bar/bottom-bar.component';
 import {AudioControlComponent} from './bottom-bar/audio-control/audio-control.component';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {MatProgressBarModule} from "@angular/material/progress-bar";
-import {MatIconModule} from "@angular/material/icon";
-import {MatButtonModule} from "@angular/material/button";
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatIconModule} from '@angular/material/icon';
+import {MatButtonModule} from '@angular/material/button';
 import {MainContentComponent} from './main-content/main-content.component';
-import {CommonModule} from "@angular/common";
+import {CommonModule} from '@angular/common';
 import {FileExplorerComponent} from './main-content/file-explorer/file-explorer.component';
-import {MatListModule} from "@angular/material/list";
-import {MatToolbarModule} from "@angular/material/toolbar";
-import {MatSliderModule} from "@angular/material/slider";
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {MatListModule} from '@angular/material/list';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatSliderModule} from '@angular/material/slider';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {HomeComponent} from './home/home.component';
-import {MatFormFieldModule} from "@angular/material/form-field";
-import {MatInputModule} from "@angular/material/input";
-import {MatCardModule} from "@angular/material/card";
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatCardModule} from '@angular/material/card';
 import {LoginUserComponent} from './authentication/login-user/login-user.component';
-import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {LoadingBarComponent} from './bottom-bar/loading-bar/loading-bar.component';
 import {DurationDisplayComponent} from './bottom-bar/audio-control/duration-display/duration-display.component';
 import {SessionComponent} from './bottom-bar/audio-control/session/session.component';
-import {getMixServerApiUrl} from "./api-url-getter";
+import {getMixServerApiUrl} from './api-url-getter';
 import {HistoryPageComponent} from './history-page/history-page.component';
-import {MatTooltipModule} from "@angular/material/tooltip";
-import {MatSnackBarModule} from "@angular/material/snack-bar";
-import {AuthInterceptor} from "./services/auth/auth.interceptor";
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
+import {AuthInterceptor} from './services/auth/auth.interceptor';
 import {QueuePageComponent} from './queue-page/queue-page.component';
 import {FolderSortFormComponent} from './main-content/file-explorer/folder-sort-form/folder-sort-form.component';
-import {MatButtonToggleModule} from "@angular/material/button-toggle";
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {AdminPageComponent} from './admin-page/admin-page.component';
 import {DeviceAdminComponent} from './admin-page/device-admin/device-admin.component';
-import {MatTabsModule} from "@angular/material/tabs";
+import {MatTabsModule} from '@angular/material/tabs';
 import {DeleteDialogComponent} from './components/dialogs/delete-dialog/delete-dialog.component';
-import {MatDialogModule} from "@angular/material/dialog";
-import {
-  NodeListItemIcon
-} from './components/nodes/node-list/node-list-item/node-list-item-icon/node-list-item-icon.component';
-import {MatMenuModule} from "@angular/material/menu";
+import {MatDialogModule} from '@angular/material/dialog';
+import {NodeListItemIcon} from './components/nodes/node-list/node-list-item/node-list-item-icon/node-list-item-icon.component';
+import {MatMenuModule} from '@angular/material/menu';
 import {AudioContextMenuComponent} from './bottom-bar/audio-control/audio-context-menu/audio-context-menu.component';
 import {NodeListItemComponent} from './components/nodes/node-list/node-list-item/node-list-item.component';
-import {MatRippleModule} from "@angular/material/core";
-import {
-  OpenLocationButtonComponent
-} from './components/nodes/node-list/node-list-item/context-menu/open-location-button/open-location-button.component';
-import {
-  AddToQueueButtonComponent
-} from './components/nodes/node-list/node-list-item/context-menu/add-to-queue-button/add-to-queue-button.component';
-import {
-  RemoveFromQueueButtonComponent
-} from './components/nodes/node-list/node-list-item/context-menu/remove-from-queue-button/remove-from-queue-button.component';
+import {MatRippleModule} from '@angular/material/core';
+import {OpenLocationButtonComponent} from './components/nodes/node-list/node-list-item/context-menu/open-location-button/open-location-button.component';
+import {AddToQueueButtonComponent} from './components/nodes/node-list/node-list-item/context-menu/add-to-queue-button/add-to-queue-button.component';
+import {RemoveFromQueueButtonComponent} from './components/nodes/node-list/node-list-item/context-menu/remove-from-queue-button/remove-from-queue-button.component';
 import {QueueEditFormComponent} from './queue-page/queue-edit-form/queue-edit-form.component';
-import {MatCheckboxModule} from "@angular/material/checkbox";
+import {MatCheckboxModule} from '@angular/material/checkbox';
 import {SpinnerOverlayComponent} from './components/spinner-overlay/spinner-overlay.component';
-import {UserAdminComponent} from "./admin-page/user-admin/user-admin.component";
-import {MatChipsModule} from "@angular/material/chips";
-import {NavBarComponent} from "./nav-bar/nav-bar.component";
-import {MatExpansionModule} from "@angular/material/expansion";
-import {AudioControlMobileComponent} from "./bottom-bar/audio-control-mobile/audio-control-mobile.component";
-import {
-  AudioProgressSliderComponent
-} from "./bottom-bar/audio-control/audio-progress-slider/audio-progress-slider.component";
-import {
-  AudioControlButtonsComponent
-} from "./bottom-bar/audio-control/audio-control-buttons/audio-control-buttons.component";
-import {NodeListItemTitleDirective} from "./components/nodes/node-list/node-list-item/node-list-item-title.directive";
-import {
-  NodeListItemSubtitleDirective
-} from "./components/nodes/node-list/node-list-item/node-list-item-subtitle.directive";
-import {InstanceOfPipe} from "./pipes/instance-of.pipe";
-import {
-  FileMetadataSubtitleComponent
-} from "./components/nodes/node-list/node-list-item/subtitles/file-metadata-subtitle/file-metadata-subtitle.component";
-import {
-  CopyNodeComponent
-} from "./components/nodes/node-list/node-list-item/context-menu/copy-node/copy-node.component";
-import {CutNodeComponent} from "./components/nodes/node-list/node-list-item/context-menu/cut-node/cut-node.component";
-import {
-  DeleteNodeComponent
-} from "./components/nodes/node-list/node-list-item/context-menu/delete-node/delete-node.component";
-import {
-  RequestTranscodeButtonComponent
-} from "./components/nodes/node-list/node-list-item/context-menu/request-transcode-button/request-transcode-button.component";
-import {ScrollingModule} from "@angular/cdk/scrolling";
+import {UserAdminComponent} from './admin-page/user-admin/user-admin.component';
+import {MatChipsModule} from '@angular/material/chips';
+import {NavBarComponent} from './nav-bar/nav-bar.component';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {AudioControlMobileComponent} from './bottom-bar/audio-control-mobile/audio-control-mobile.component';
+import {AudioProgressSliderComponent} from './bottom-bar/audio-control/audio-progress-slider/audio-progress-slider.component';
+import {AudioControlButtonsComponent} from './bottom-bar/audio-control/audio-control-buttons/audio-control-buttons.component';
+import {NodeListItemTitleDirective} from './components/nodes/node-list/node-list-item/node-list-item-title.directive';
+import {NodeListItemSubtitleDirective} from './components/nodes/node-list/node-list-item/node-list-item-subtitle.directive';
+import {InstanceOfPipe} from './pipes/instance-of.pipe';
+import {FileMetadataSubtitleComponent} from './components/nodes/node-list/node-list-item/subtitles/file-metadata-subtitle/file-metadata-subtitle.component';
+import {CopyNodeComponent} from './components/nodes/node-list/node-list-item/context-menu/copy-node/copy-node.component';
+import {CutNodeComponent} from './components/nodes/node-list/node-list-item/context-menu/cut-node/cut-node.component';
+import {DeleteNodeComponent} from './components/nodes/node-list/node-list-item/context-menu/delete-node/delete-node.component';
+import {RequestTranscodeButtonComponent} from './components/nodes/node-list/node-list-item/context-menu/request-transcode-button/request-transcode-button.component';
+import {ScrollingModule} from '@angular/cdk/scrolling';
 
 @NgModule({
   declarations: [
@@ -113,11 +91,10 @@ import {ScrollingModule} from "@angular/cdk/scrolling";
     SpinnerOverlayComponent,
     UserAdminComponent
   ],
-  exports: [
-    NodeListItemIcon
-  ],
+  exports: [NodeListItemIcon],
   bootstrap: [AppComponent],
-  imports: [BrowserModule,
+  imports: [
+    BrowserModule,
     CommonModule,
     AppRoutingModule,
     BrowserAnimationsModule,
@@ -148,7 +125,16 @@ import {ScrollingModule} from "@angular/cdk/scrolling";
     AudioControlMobileComponent,
     SessionComponent,
     AudioProgressSliderComponent,
-    AudioControlButtonsComponent, NodeListItemTitleDirective, NodeListItemSubtitleDirective, InstanceOfPipe, FileMetadataSubtitleComponent, CopyNodeComponent, CutNodeComponent, DeleteNodeComponent, RequestTranscodeButtonComponent],
+    AudioControlButtonsComponent,
+    NodeListItemTitleDirective,
+    NodeListItemSubtitleDirective,
+    InstanceOfPipe,
+    FileMetadataSubtitleComponent,
+    CopyNodeComponent,
+    CutNodeComponent,
+    DeleteNodeComponent,
+    RequestTranscodeButtonComponent
+  ],
   providers: [
     {
       provide: MIXSERVER_BASE_URL,
@@ -162,5 +148,4 @@ import {ScrollingModule} from "@angular/cdk/scrolling";
     provideHttpClient(withXhr(), withInterceptorsFromDi())
   ]
 })
-export class AppModule {
-}
+export class AppModule {}

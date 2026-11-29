@@ -1,4 +1,4 @@
-﻿export default function sameCapabilities(prev: { [mimeType: string]: boolean }, next: { [mimeType: string]: boolean }) {
+﻿export default function sameCapabilities(prev: {[mimeType: string]: boolean}, next: {[mimeType: string]: boolean}) {
   const prevKeys = Object.keys(prev);
   const nextKeys = Object.keys(next);
 

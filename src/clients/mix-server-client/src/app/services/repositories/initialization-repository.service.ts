@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import {BehaviorSubject, Observable} from "rxjs";
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, Observable} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -7,7 +7,7 @@ import {BehaviorSubject, Observable} from "rxjs";
 export class InitializationRepositoryService {
   private initializedBehaviourSubject$ = new BehaviorSubject<boolean>(false);
 
-  constructor() { }
+  constructor() {}
 
   public get initialized$(): Observable<boolean> {
     return this.initializedBehaviourSubject$.asObservable();
