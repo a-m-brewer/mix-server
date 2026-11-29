@@ -33,7 +33,8 @@ public sealed class MediaMetadataHandlerTests : IDisposable
     {
         // Arrange
         var handler = new RemoveMediaMetadataCommandHandler(
-            _callbackService.Object, NullLogger<RemoveMediaMetadataCommandHandler>.Instance, _cache);
+            _callbackService.Object, NullLogger<RemoveMediaMetadataCommandHandler>.Instance, _cache,
+            new RemoveMediaMetadataRequestValidator());
 
         // Act
         await handler.HandleAsync(new RemoveMediaMetadataRequest([FilePath]), TestContext.Current.CancellationToken);
@@ -81,7 +82,8 @@ public sealed class MediaMetadataHandlerTests : IDisposable
         NullLogger<UpdateMediaMetadataCommandHandler>.Instance,
         _cache,
         _tagBuilderFactory.Object,
-        Mock.Of<ITracklistTagService>());
+        Mock.Of<ITracklistTagService>(),
+        new UpdateMediaMetadataRequestValidator());
 
     private static IReadOnlyTagBuilder TagBuilder() =>
         Mock.Of<IReadOnlyTagBuilder>(b => b.Bitrate == 128 && b.Duration == TimeSpan.FromMinutes(1));

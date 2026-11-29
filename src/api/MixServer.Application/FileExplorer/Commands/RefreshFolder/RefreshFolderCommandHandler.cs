@@ -1,3 +1,4 @@
+using FluentValidation;
 using MixServer.Application.FileExplorer.Converters;
 using MixServer.Application.FileExplorer.Queries.GetNode;
 using MixServer.Domain.Callbacks;
@@ -18,10 +19,13 @@ public class RefreshFolderCommandHandler(
     IFolderCacheService folderCacheService,
     IFileService fileService,
     INodePathDtoConverter nodePathDtoConverter,
-    IRootFileExplorerFolder rootFolder) : ICommandHandler<RefreshFolderCommand, FileExplorerFolderResponse>
+    IRootFileExplorerFolder rootFolder,
+    IValidator<RefreshFolderCommand> validator) : ICommandHandler<RefreshFolderCommand, FileExplorerFolderResponse>
 {
     public async Task<FileExplorerFolderResponse> HandleAsync(RefreshFolderCommand request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         var nodePath = request.NodePath is null ? null : nodePathDtoConverter.Convert(request.NodePath);
 
         if (nodePath is null)

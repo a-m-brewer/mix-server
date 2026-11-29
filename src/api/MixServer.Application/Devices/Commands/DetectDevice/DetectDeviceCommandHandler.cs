@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MixServer.Domain.Interfaces;
 using MixServer.Domain.Persistence;
@@ -14,10 +15,13 @@ public class DetectDeviceCommandHandler(
     IDeviceRepository deviceRepository,
     IDeviceTrackingService deviceTrackingService,
     ILogger<DetectDeviceCommandHandler> logger,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeviceInfoRequest>
+    IUnitOfWork unitOfWork,
+    IValidator<DeviceInfoRequest> validator) : ICommandHandler<DeviceInfoRequest>
 {
     public async Task HandleAsync(DeviceInfoRequest request, CancellationToken cancellationToken)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         logger.LogInformation("Populating Device Info for device: {DeviceId}", request.DeviceId);
 
         var device = await deviceRepository.SingleOrDefaultAsync(request.DeviceId, cancellationToken);
