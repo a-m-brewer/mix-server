@@ -26,13 +26,13 @@ public class FileNotificationService(
 {
     public override void Initialize()
     {
-        folderCacheService.ItemAdded += CreateHandler<IFileExplorerNode>(FolderCacheServiceOnItemAdded);
-        folderCacheService.ItemUpdated += CreateHandler<FolderCacheServiceItemUpdatedEventArgs>(FolderCacheServiceOnItemUpdated);
-        folderCacheService.ItemRemoved += CreateHandler<FolderCacheServiceItemRemovedEventArgs>(FolderCacheServiceOnItemRemoved);
-        transcodeCache.TranscodeStatusUpdated += CreateHandler<TranscodeStatusUpdatedEventArgs>(TranscodeCacheOnTranscodeStatusUpdated);
+        folderCacheService.ItemAdded += CreateHandler<IFileExplorerNode>(FolderCacheServiceOnItemAddedAsync);
+        folderCacheService.ItemUpdated += CreateHandler<FolderCacheServiceItemUpdatedEventArgs>(FolderCacheServiceOnItemUpdatedAsync);
+        folderCacheService.ItemRemoved += CreateHandler<FolderCacheServiceItemRemovedEventArgs>(FolderCacheServiceOnItemRemovedAsync);
+        transcodeCache.TranscodeStatusUpdated += CreateHandler<TranscodeStatusUpdatedEventArgs>(TranscodeCacheOnTranscodeStatusUpdatedAsync);
     }
 
-    private async Task FolderCacheServiceOnItemAdded(object? sender, IServiceProvider sp, IFileExplorerNode e)
+    private async Task FolderCacheServiceOnItemAddedAsync(object? sender, IServiceProvider sp, IFileExplorerNode e)
     {
         if (!IsFileExplorerFolder(sender, out var parent))
         {
@@ -44,7 +44,7 @@ public class FileNotificationService(
         await callbackService.FileExplorerNodeUpdated(expectedIndexes, e, null);
     }
 
-    private async Task FolderCacheServiceOnItemUpdated(object? sender, IServiceProvider sp, FolderCacheServiceItemUpdatedEventArgs e)
+    private async Task FolderCacheServiceOnItemUpdatedAsync(object? sender, IServiceProvider sp, FolderCacheServiceItemUpdatedEventArgs e)
     {
         if (!IsFileExplorerFolder(sender, out var parent))
         {
@@ -56,12 +56,12 @@ public class FileNotificationService(
         await callbackService.FileExplorerNodeUpdated(expectedIndexes, e.Item, e.OldPath);
     }
 
-    private async Task FolderCacheServiceOnItemRemoved(object? sender, IServiceProvider sp, FolderCacheServiceItemRemovedEventArgs e)
+    private async Task FolderCacheServiceOnItemRemovedAsync(object? sender, IServiceProvider sp, FolderCacheServiceItemRemovedEventArgs e)
     {
         await callbackService.FileExplorerNodeDeleted(e.Parent, e.Node.Path);
     }
 
-    private async Task TranscodeCacheOnTranscodeStatusUpdated(object? sender, IServiceProvider sp, TranscodeStatusUpdatedEventArgs e)
+    private async Task TranscodeCacheOnTranscodeStatusUpdatedAsync(object? sender, IServiceProvider sp, TranscodeStatusUpdatedEventArgs e)
     {
         var (parent, file) = await folderCacheService.GetFileAndFolderAsync(e.Path);
 

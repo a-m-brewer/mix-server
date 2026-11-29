@@ -60,6 +60,13 @@ export default defineConfig([
           // an NgModule set `standalone: false` (ng build enforces that part).
           selector: 'Decorator[expression.callee.name=/^(Component|Directive|Pipe)$/] Property[key.name="standalone"][value.value=true]',
           message: '`standalone: true` is the default; omit it. Classes declared in an NgModule set `standalone: false`.'
+        },
+        {
+          // Classes take dependencies as constructor parameters. inject() stays
+          // allowed outside classes (functional guards and interceptors) and
+          // TestBed.inject is a member call, so it does not match.
+          selector: 'ClassBody CallExpression[callee.type="Identifier"][callee.name="inject"]',
+          message: 'Inject dependencies through constructor parameters (`private _name: Service`), not inject().'
         }
       ]
     }

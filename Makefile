@@ -29,6 +29,10 @@ lint: client-deps
 	./scripts/check-virtual-for-trackby.test.sh
 	./scripts/check-e2e.sh
 	./scripts/check-e2e.test.sh
+	./scripts/check-root-services.sh
+	./scripts/check-root-services.test.sh
+	./scripts/check-integration-test-sleeps.sh
+	./scripts/check-integration-test-sleeps.test.sh
 	./scripts/check-build-warnings.test.sh
 	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
@@ -44,16 +48,18 @@ format: client-deps
 check-warnings:
 	dotnet build MixServer.sln -c Release --no-incremental -tl:off 2>&1 | ./scripts/check-build-warnings.sh
 
-# Host-native lint, backend and Angular unit tests (no Docker).
+# Host-native lint, backend and Angular unit tests and the generated-client
+# check (no Docker).
 verify-fast: lint
 	dotnet test --solution MixServer.sln
 	npm --prefix $(CLIENT_DIR) test -- --watch=false
+	$(MAKE) check-generated-client
 
-# Everything short of the browser: the host-native checks, the generated-client
-# check, then the containerized backend/client tests and production client
-# build (test-unit) and the production image (test-image). Browser tests:
+# Everything short of the browser: the host-native checks (verify-fast), then
+# the containerized backend/client tests and production client build
+# (test-unit) and the production image (test-image). Browser tests:
 # verify-e2e.
-verify: verify-fast check-generated-client test-unit test-image
+verify: verify-fast test-unit test-image
 	@echo "=== verify: lint, tests, generated client, builds and image passed ==="
 
 # Host-native backend and Angular unit tests with line coverage, report only
@@ -84,8 +90,8 @@ verify-e2e:
 
 # Builds the API, regenerates the TypeScript API client from it with the
 # pinned nswag CLI (run through npx, nothing installed globally) and fails if
-# the result differs from the committed file. Slow, so not part of
-# verify-fast. nswag reads bin/Debug, so the build must be Debug.
+# the result differs from the committed file (a few seconds warm; part of
+# verify-fast). nswag reads bin/Debug, so the build must be Debug.
 check-generated-client:
 	@test -n "$(NSWAG_VERSION)" || { echo "NSwag.AspNetCore version not found in $(API_PROJECT)" >&2; exit 1; }
 	dotnet build $(API_PROJECT) -c Debug

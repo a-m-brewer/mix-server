@@ -58,7 +58,12 @@ check; when a rule can be checked, add a guard or test rather than a sentence.
    databases, `appsettings.Local.json`, `coverage/` output or mp3s outside
    `tests/**/Fixtures/`), `check-virtual-for-trackby.sh` (every
    `cdkVirtualFor` has a `trackBy`), `check-e2e.sh` (Playwright image tag
-   equals `@playwright/test`, no `waitForTimeout` in `e2e/tests`) and
+   equals `@playwright/test`, no `waitForTimeout` in `e2e/tests`),
+   `check-root-services.sh` (every `providedIn: 'root'` client service is
+   listed in `root-services-injection.spec.ts`, which injects each one so a
+   dependency loop, NG0200, fails the Vitest run),
+   `check-integration-test-sleeps.sh` (no `Task.Delay`/`Thread.Sleep` in
+   `tests/MixServer.IntegrationTests`; exact-count allow-list) and
    `check-build-warnings.test.sh`; then `dotnet format MixServer.sln
    --verify-no-changes --no-restore`, the client's `npm run lint` and
    Prettier (`npm run format:check`; `make format` rewrites the files).
@@ -69,9 +74,10 @@ check; when a rule can be checked, add a guard or test rather than a sentence.
    `EXPECTED_WARNINGS` in `scripts/check-build-warnings.sh`, lower it when you
    fix a warning) and `make check-generated-client`.
 2. **Fast tests.** `make verify-fast`: `make lint`, then the backend unit and
-   integration tests and the client Vitest specs on the host.
-3. **`make verify`**: `verify-fast`, `check-generated-client`, `test-unit` and
-   `test-image` (see below).
+   integration tests, the client Vitest specs and `make
+   check-generated-client` on the host.
+3. **`make verify`**: `verify-fast`, `test-unit` and `test-image` (see
+   below).
 4. **`make verify-e2e`**: Playwright against the production image in Docker
    ("Browser e2e").
 5. **The `verify-mix-server` skill** (`.claude/skills/verify-mix-server/SKILL.md`):
@@ -110,8 +116,8 @@ npm run lint                # ESLint (eslint.config.mjs)
 
 `make check-generated-client` builds the API, regenerates the TypeScript
 client with the pinned nswag CLI (via `npx`) and fails if it differs from the
-committed file. CI runs it in the `client` job; it is part of `verify`, not
-`verify-fast`.
+committed file. CI runs it in the `client` job; it is part of `verify-fast`
+(a few seconds warm).
 
 Prettier (`npm run format:check`) is enforced by `make lint` and the CI
 `client` job; run `make format` (or `npm run format`) after editing client files.
@@ -245,18 +251,20 @@ the snapshot.
   `await validator.ValidateAndThrowAsync(request, cancellationToken);`
   (FluentValidation; `HandlerTests` allow-lists today's exceptions and the
   list may only shrink); types in `*.Dtos` namespaces and
-  `MixServer.SignalR.Events` end with `Dto`; `[Fact]`/`[Theory]` names in
+  `MixServer.SignalR.Events` end with `Dto`; methods returning a `Task` or
+  `ValueTask` end with `Async`, except controller actions, SignalR hub and
+  `ISignalRCallbackClient` methods (`AsyncNamingTests` allow-lists
+  `ICallbackService`; the list may only shrink); `[Fact]`/`[Theory]` names in
   both test projects are lower snake_case.
 - Controller actions add `[ProducesResponseType]` attributes and call one
   handler's `HandleAsync`, passing the `CancellationToken`.
-- `Async` suffix on async methods (not enforced; controller actions and
-  SignalR hub methods have no suffix).
 - Tests use `// Arrange`, `// Act`, `// Assert` comments.
 - Reformat commits are listed in `.git-blame-ignore-revs`; locally run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Angular conventions
 `npm run lint` (in `make lint` and CI) enforces built-in control flow, `app`
-selector prefixes, `private _camelCase` constructor parameters, no redundant
+selector prefixes, `private _camelCase` constructor parameters, no
+`inject()` inside classes (functional guards may use it), no redundant
 `standalone: true`, and `takeUntil` on component subscriptions (in the
 `.pipe()` call directly before `.subscribe`; there is no baseline). `ng build`
 fails if a class declared in `app.module.ts` lacks `standalone: false`.
@@ -264,8 +272,7 @@ TypeScript `strict` and Angular `strictTemplates` are on. Not checked:
 - Mixed app: classes declared in `app.module.ts` set `standalone: false`; newer
   ones are standalone (the default) and import what they use. Components use
   `templateUrl`/`styleUrls` with SCSS.
-- Dependencies come in through constructor parameters, not `inject()`;
-  `_unsubscribe$` is completed in `ngOnDestroy`.
+- `_unsubscribe$` is completed in `ngOnDestroy`.
 - Specs use Vitest (`describe`/`it`, `vi.fn()` mocks), names like
   `method_Scenario_Expectation`, and `// Arrange`, `// Act`, `// Assert`
   sections; see

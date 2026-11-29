@@ -98,7 +98,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadCurrentPlaybackSessionAsync(CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Reference(u => u.CurrentPlaybackSession)
             .Query()
             .IncludeNode()
@@ -107,7 +107,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadPlaybackSessionByFileIdAsync(Guid fileId, CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Collection(u => u.PlaybackSessions)
             .Query()
             .IncludeNode()
@@ -117,7 +117,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadPagedPlaybackSessionsAsync(int sessionStartIndex, int sessionPageSize, CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Collection(u => u.PlaybackSessions)
             .Query()
             .IncludeNode()
@@ -129,7 +129,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadFileSortByAbsolutePathAsync(NodePath nodePath, CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Collection(c => c.FolderSorts)
             .Query()
             .Include(i => i.Node)
@@ -143,7 +143,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadAllDevicesAsync(CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Collection(u => u.Devices)
             .Query()
             .OrderByDescending(o => o.LastSeen)
@@ -152,7 +152,7 @@ public class CurrentUserRepository : ICurrentUserRepository
 
     public async Task LoadDeviceByIdAsync(Guid deviceId, CancellationToken cancellationToken)
     {
-        await (await CurrentUserEntry())
+        await (await CurrentUserEntryAsync())
             .Collection(c => c.Devices)
             .Query()
             .Where(w => w.Id == deviceId)
@@ -166,7 +166,7 @@ public class CurrentUserRepository : ICurrentUserRepository
             ? User?.Claims.SingleOrDefault(s => s.Type == CustomClaimTypes.UserId)?.Value
             : _userIdOverride;
 
-    private async Task<EntityEntry<DbUser>> CurrentUserEntry()
+    private async Task<EntityEntry<DbUser>> CurrentUserEntryAsync()
     {
         var user = await _currentUserLazy.Value;
         if (user == null)

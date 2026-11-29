@@ -15,15 +15,15 @@ public class RequestedPlaybackDeviceAccessor(
 {
     public async Task<IDeviceState> GetPlaybackDeviceAsync()
     {
-        return deviceTrackingService.GetDeviceStateOrThrow(await GetPlaybackDeviceId());
+        return deviceTrackingService.GetDeviceStateOrThrow(await GetPlaybackDeviceIdAsync());
     }
 
     public async Task<bool> HasPlaybackDeviceAsync()
     {
-        return deviceTrackingService.HasDeviceState(await GetPlaybackDeviceId());
+        return deviceTrackingService.HasDeviceState(await GetPlaybackDeviceIdAsync());
     }
 
-    private async Task<Guid> GetPlaybackDeviceId()
+    private async Task<Guid> GetPlaybackDeviceIdAsync()
     {
         var user = await currentUserRepository.GetCurrentUserAsync();
 
