@@ -27,7 +27,7 @@ public class JwtService(
         return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256);
     }
 
-    public StreamKey GenerateKey(string value) => GenerateKey(value, GetUnixEpoch(DateTime.UtcNow.AddDays(1)));
+    public StreamKey GenerateKey(string value) => GenerateKey(value, GetUnixEpoch(dateTimeProvider.UtcNow.AddDays(1)));
 
     public JwtSecurityToken GenerateTokenOptions(
         string audience,
@@ -96,7 +96,7 @@ public class JwtService(
 
     public void ValidateKeyOrThrow(string key, string signedKey, double expires)
     {
-        var now = GetUnixEpoch(DateTime.UtcNow);
+        var now = GetUnixEpoch(dateTimeProvider.UtcNow);
         if (now > expires)
         {
             throw new UnauthorizedRequestException();
