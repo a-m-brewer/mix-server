@@ -1,7 +1,14 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 
-RUN apt-get update && \
-    apt-get install -y ffmpeg
+# Optional amd64 apt mirror for CI when archive/security.ubuntu.com are down
+# (e.g. http://azure.archive.ubuntu.com/ubuntu). Empty keeps the stock sources;
+# arm64 uses ports.ubuntu.com and is never rewritten.
+ARG APT_MIRROR=""
+RUN if [ -n "$APT_MIRROR" ] && [ "$(dpkg --print-architecture)" = "amd64" ]; then \
+        sed -i -E "s#http://(archive|security)\.ubuntu\.com/ubuntu/?#${APT_MIRROR%/}/#" /etc/apt/sources.list.d/ubuntu.sources; \
+    fi && \
+    apt-get -o Acquire::Retries=3 update && \
+    apt-get -o Acquire::Retries=3 install -y ffmpeg
 
 WORKDIR /app
 EXPOSE 5225
