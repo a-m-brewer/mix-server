@@ -4,7 +4,7 @@ import {debounceTime} from 'rxjs/operators';
 import {FileExplorerNode} from './models/file-explorer-node';
 import {FileExplorerFolderNode} from './models/file-explorer-folder-node';
 import {FolderSort} from './models/folder-sort';
-import {NodePathHeader} from './models/node-path';
+import {NodePath, NodePathHeader} from './models/node-path';
 
 export interface FileExplorerFetchResult {
   children: FileExplorerNode[];
@@ -23,6 +23,9 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   private _isFetching = false;
   private _fetchingRanges = new Set<string>();
   private _currentPath: NodePathHeader | null = null;
+  // Updates for children of the current folder that are not fetched yet (e.g. media info read in the background
+  // and announced before the folder response arrived), applied when they are fetched.
+  private _pendingUpdates = new Map<string, ((node: FileExplorerNode) => void)[]>();
 
   private _folderNode$ = new BehaviorSubject<FileExplorerFolderNode>(FileExplorerFolderNode.Default);
   private _sort$ = new BehaviorSubject<FolderSort>(FolderSort.Default);
@@ -73,6 +76,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
 
   async loadFolder(path: NodePathHeader): Promise<void> {
     this._currentPath = path;
+    this._pendingUpdates.clear();
     this._clearCache();
     await this._fetchInitial();
   }
@@ -86,19 +90,21 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
     await this._fetchInitial();
   }
 
-  updateNodeMetadata(key: string, updater: (node: FileExplorerNode) => void): void {
-    let updated = false;
+  updateNodeMetadata(path: NodePath, updater: (node: FileExplorerNode) => void): void {
+    if (!this._currentPath || path.parent.key !== this._currentPath.key) {
+      return;
+    }
+
+    const key = path.key;
     for (const [, node] of this._cachedData) {
       if (node.path.key === key) {
         updater(node);
-        updated = true;
-        break;
+        this._updateDataStream();
+        return;
       }
     }
 
-    if (updated) {
-      this._updateDataStream();
-    }
+    this._pendingUpdates.set(key, [...(this._pendingUpdates.get(key) ?? []), updater]);
   }
 
   updateAllNodes(updater: (node: FileExplorerNode) => void): void {
@@ -150,6 +156,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
       }
 
       result.children.forEach((node, index) => {
+        this._applyPendingUpdates(node);
         this._cachedData.set(index, node);
       });
 
@@ -162,6 +169,16 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
       console.error('Error loading folder:', error);
       this._dataStream$.next([]);
     }
+  }
+
+  private _applyPendingUpdates(node: FileExplorerNode): void {
+    const updates = this._pendingUpdates.get(node.path.key);
+    if (!updates) {
+      return;
+    }
+
+    this._pendingUpdates.delete(node.path.key);
+    updates.forEach(update => update(node));
   }
 
   private _isRangeFetched(start: number, end: number): boolean {
@@ -211,6 +228,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
       this._totalCount = result.totalCount;
 
       result.children.forEach((node, index) => {
+        this._applyPendingUpdates(node);
         this._cachedData.set(fetchStart + index, node);
       });
 
