@@ -44,6 +44,14 @@ export class NodeCacheService {
         this.updateFolders(folders, device);
       });
 
+    // After a server restart the cached folders were answered before their media info was read, and what was
+    // announced for them while SignalR was (re)connecting was never received, so they are requested again.
+    this._signalRConnection.connected$
+      .subscribe(() => {
+        Object.values(this._folders$.value)
+          .forEach(folder => void this.fetchDirectory(folder.node.path));
+      });
+
     this._folderSignalRClient.folderRefreshed$()
       .subscribe(updatedFolder => {
         this.updateFolder(updatedFolder);
@@ -190,6 +198,10 @@ export class NodeCacheService {
       return path;
     }
 
+    return this.fetchDirectory(path);
+  }
+
+  private async fetchDirectory(path: NodePathHeader): Promise<NodePathHeader> {
     const loadingKey = path.key === "" ? "root" : path.key;
 
     if (this._loadingRepository.isLoading(loadingKey)) {
