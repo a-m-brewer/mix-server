@@ -14,21 +14,12 @@
         <div appNodeListItemTitle>
           {{ session.currentNode.path.fileName }}
         </div>
-        <app-file-metadata-subtitle appNodeListItemSubtitle
-                                    [metadata]="session.currentNode.metadata"
-        />
-        <app-add-to-queue-button
-          [file]="session.currentNode"
-        />
-        <app-open-location-button
-          [folder]="session.currentNode.parent"
-        />
+        <app-file-metadata-subtitle appNodeListItemSubtitle [metadata]="session.currentNode.metadata" />
+        <app-add-to-queue-button [file]="session.currentNode" />
+        <app-open-location-button [folder]="session.currentNode.parent" />
       </app-node-list-item>
-    }
-    @else {
-      <app-node-list-item
-        defaultIcon="description"
-      />
+    } @else {
+      <app-node-list-item defaultIcon="description" />
     }
   </ng-container>
 </cdk-virtual-scroll-viewport>

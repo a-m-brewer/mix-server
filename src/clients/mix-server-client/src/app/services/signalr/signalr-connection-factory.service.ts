@@ -1,13 +1,6 @@
 import {Injectable} from '@angular/core';
-import {
-  HubConnection,
-  HubConnectionBuilder,
-  IHttpConnectionOptions,
-  IRetryPolicy,
-  LogLevel,
-  RetryContext
-} from "@microsoft/signalr";
-import {AuthenticationService} from "../auth/authentication.service";
+import {HubConnection, HubConnectionBuilder, IHttpConnectionOptions, IRetryPolicy, LogLevel, RetryContext} from '@microsoft/signalr';
+import {AuthenticationService} from '../auth/authentication.service';
 
 @Injectable({
   providedIn: 'root'
@@ -17,8 +10,7 @@ export class SignalrConnectionFactoryService {
   private readonly _maxRetryMilliseconds: number = 1000;
   private readonly _maxRetryAttempts: number = 20;
 
-  constructor(private _authenticationService: AuthenticationService) {
-  }
+  constructor(private _authenticationService: AuthenticationService) {}
 
   public buildConnection(callbackUrl: string): HubConnection {
     const connectionOptions = this.createConnectionOptions();
@@ -33,8 +25,7 @@ export class SignalrConnectionFactoryService {
 
   private createConnectionOptions(): IHttpConnectionOptions {
     return {
-      accessTokenFactory: () =>
-        this._authenticationService.accessToken?.value ?? ''
+      accessTokenFactory: () => this._authenticationService.accessToken?.value ?? ''
     };
   }
 
@@ -50,8 +41,7 @@ export class SignalrConnectionFactoryService {
       return null;
     }
 
-    const calculatedDelay =
-      this._baseRetryMilliseconds * (retryContext.previousRetryCount + 1);
+    const calculatedDelay = this._baseRetryMilliseconds * (retryContext.previousRetryCount + 1);
 
     return Math.min(calculatedDelay, this._maxRetryMilliseconds);
   }

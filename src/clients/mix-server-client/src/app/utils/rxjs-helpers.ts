@@ -1,4 +1,4 @@
-import {Observable} from "rxjs";
+import {Observable} from 'rxjs';
 
 export function resizeObservable(element: HTMLElement): Observable<Array<ResizeObserverEntry>> {
   return new Observable<Array<ResizeObserverEntry>>(subscriber => {
@@ -10,6 +10,6 @@ export function resizeObservable(element: HTMLElement): Observable<Array<ResizeO
     ro.observe(element);
     return function unsubscribe() {
       ro.unobserve(element);
-    }
+    };
   });
 }

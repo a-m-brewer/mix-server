@@ -1,10 +1,11 @@
-import {FileExplorerFileNode} from "../../../main-content/file-explorer/models/file-explorer-file-node";
+import {FileExplorerFileNode} from '../../../main-content/file-explorer/models/file-explorer-file-node';
 
 export class AudioPlayerStateModel {
-  constructor(public node?: FileExplorerFileNode | null,
-              public queueItemId?: string | null | undefined,
-              public playing: boolean = false) {
-  }
+  constructor(
+    public node?: FileExplorerFileNode | null,
+    public queueItemId?: string | null | undefined,
+    public playing: boolean = false
+  ) {}
 
   public get isDefault(): boolean {
     return !this.playing && !this.queueItemId && !this.node;

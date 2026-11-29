@@ -1,12 +1,10 @@
-import {environment} from "../environments/environment";
-import {EnvironmentType} from "../environments/environment-type.enum";
+import {environment} from '../environments/environment';
+import {EnvironmentType} from '../environments/environment-type.enum';
 
 export function getMixServerApiUrl(): string {
   const host = getMixServerApiHost();
 
-  const scheme = environment.type === EnvironmentType.Production
-    ? window.location.protocol
-    : `${environment.apiProtocol}:`;
+  const scheme = environment.type === EnvironmentType.Production ? window.location.protocol : `${environment.apiProtocol}:`;
 
   return scheme + '//' + host;
 }

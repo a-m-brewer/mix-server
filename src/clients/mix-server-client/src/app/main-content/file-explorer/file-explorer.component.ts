@@ -1,32 +1,30 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FileExplorerFolderNode} from "./models/file-explorer-folder-node";
-import {FileExplorerFileNode} from "./models/file-explorer-file-node";
-import {FileExplorerNodeRepositoryService} from "../../services/repositories/file-explorer-node-repository.service";
-import {Subject, takeUntil} from "rxjs";
-import {LoadingNodeStatus, LoadingNodeStatusImpl} from "../../services/repositories/models/loading-node-status";
-import {LoadingRepositoryService} from "../../services/repositories/loading-repository.service";
-import {
-  NodeListItemChangedEvent
-} from "../../components/nodes/node-list/node-list-item/interfaces/node-list-item-changed-event";
-import {AudioPlayerStateService} from "../../services/audio-player/audio-player-state.service";
-import {AudioPlayerStateModel} from "../../services/audio-player/models/audio-player-state-model";
-import {SessionService} from "../../services/sessions/session.service";
-import {RoleRepositoryService} from "../../services/repositories/role-repository.service";
-import {Role} from "../../generated-clients/mix-server-clients";
-import {FileExplorerDataSource} from "./file-explorer-data-source";
-import {NodeApiService} from "../../services/api.service";
-import {FileExplorerNodeConverterService} from "../../services/converters/file-explorer-node-converter.service";
-import {FolderSignalrClientService} from "../../services/signalr/folder-signalr-client.service";
-import {PlaybackDeviceRepositoryService} from "../../services/repositories/playback-device-repository.service";
-import {FolderSort} from "./models/folder-sort";
-import {FileExplorerNode} from "./models/file-explorer-node";
+import {FileExplorerFolderNode} from './models/file-explorer-folder-node';
+import {FileExplorerFileNode} from './models/file-explorer-file-node';
+import {FileExplorerNodeRepositoryService} from '../../services/repositories/file-explorer-node-repository.service';
+import {Subject, takeUntil} from 'rxjs';
+import {LoadingNodeStatus, LoadingNodeStatusImpl} from '../../services/repositories/models/loading-node-status';
+import {LoadingRepositoryService} from '../../services/repositories/loading-repository.service';
+import {NodeListItemChangedEvent} from '../../components/nodes/node-list/node-list-item/interfaces/node-list-item-changed-event';
+import {AudioPlayerStateService} from '../../services/audio-player/audio-player-state.service';
+import {AudioPlayerStateModel} from '../../services/audio-player/models/audio-player-state-model';
+import {SessionService} from '../../services/sessions/session.service';
+import {RoleRepositoryService} from '../../services/repositories/role-repository.service';
+import {Role} from '../../generated-clients/mix-server-clients';
+import {FileExplorerDataSource} from './file-explorer-data-source';
+import {NodeApiService} from '../../services/api.service';
+import {FileExplorerNodeConverterService} from '../../services/converters/file-explorer-node-converter.service';
+import {FolderSignalrClientService} from '../../services/signalr/folder-signalr-client.service';
+import {PlaybackDeviceRepositoryService} from '../../services/repositories/playback-device-repository.service';
+import {FolderSort} from './models/folder-sort';
+import {FileExplorerNode} from './models/file-explorer-node';
 
 @Component({
-    selector: 'app-file-explorer',
-    templateUrl: './file-explorer.component.html',
-    styleUrls: ['./file-explorer.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-file-explorer',
+  templateUrl: './file-explorer.component.html',
+  styleUrls: ['./file-explorer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class FileExplorerComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -38,62 +36,58 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
   public isAdmin: boolean = false;
   public dataSource!: FileExplorerDataSource;
 
-  constructor(private _audioPlayerStateService: AudioPlayerStateService,
-              private _fileExplorerNodeConverter: FileExplorerNodeConverterService,
-              private _folderSignalRClient: FolderSignalrClientService,
-              private _loadingRepository: LoadingRepositoryService,
-              private _nodeApiService: NodeApiService,
-              private _nodeRepository: FileExplorerNodeRepositoryService,
-              private _playbackDeviceService: PlaybackDeviceRepositoryService,
-              private _roleRepository: RoleRepositoryService,
-              private _sessionService: SessionService) {
-  }
+  constructor(
+    private _audioPlayerStateService: AudioPlayerStateService,
+    private _fileExplorerNodeConverter: FileExplorerNodeConverterService,
+    private _folderSignalRClient: FolderSignalrClientService,
+    private _loadingRepository: LoadingRepositoryService,
+    private _nodeApiService: NodeApiService,
+    private _nodeRepository: FileExplorerNodeRepositoryService,
+    private _playbackDeviceService: PlaybackDeviceRepositoryService,
+    private _roleRepository: RoleRepositoryService,
+    private _sessionService: SessionService
+  ) {}
 
   public ngOnInit(): void {
-    this.dataSource = new FileExplorerDataSource(
-      (rootPath, relativePath, start, end) => this._fetchRange(rootPath, relativePath, start, end)
+    this.dataSource = new FileExplorerDataSource((rootPath, relativePath, start, end) =>
+      this._fetchRange(rootPath, relativePath, start, end)
     );
 
-    this._audioPlayerStateService.state$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(state => {
-        this.audioPlayerState = state;
-      });
+    this._audioPlayerStateService.state$.pipe(takeUntil(this._unsubscribe$)).subscribe(state => {
+      this.audioPlayerState = state;
+    });
 
-    this._nodeRepository.currentFolderPath$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(path => {
-        if (path) {
-          this.dataSource.loadFolder(path).then();
-        }
-      });
+    this._nodeRepository.currentFolderPath$.pipe(takeUntil(this._unsubscribe$)).subscribe(path => {
+      if (path) {
+        this.dataSource.loadFolder(path).then();
+      }
+    });
 
-    this.dataSource.folderNode$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(node => {
-        this.folderNode = node;
-      });
+    this.dataSource.folderNode$.pipe(takeUntil(this._unsubscribe$)).subscribe(node => {
+      this.folderNode = node;
+    });
 
-    this.dataSource.sort$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(sort => {
-        this.folderSort = sort;
-      });
+    this.dataSource.sort$.pipe(takeUntil(this._unsubscribe$)).subscribe(sort => {
+      this.folderSort = sort;
+    });
 
-    this._loadingRepository.status$()
+    this._loadingRepository
+      .status$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(status => {
         this.loadingStatus = status;
       });
 
-    this._roleRepository.inRole$(Role.Administrator)
+    this._roleRepository
+      .inRole$(Role.Administrator)
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(isAdmin => {
         this.isAdmin = isAdmin;
       });
 
     // SignalR: nodeUpdated - reset if parent matches current folder
-    this._folderSignalRClient.nodeUpdated$()
+    this._folderSignalRClient
+      .nodeUpdated$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         if (event.node.parent?.path.key === this.folderNode.path.key) {
@@ -102,7 +96,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // SignalR: nodeDeleted - reset if parent matches current folder
-    this._folderSignalRClient.nodeDeleted$()
+    this._folderSignalRClient
+      .nodeDeleted$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         if (event.parent.path.key === this.folderNode.path.key) {
@@ -111,7 +106,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // SignalR: folderSorted - reset if folder matches current folder
-    this._folderSignalRClient.folderSorted$()
+    this._folderSignalRClient
+      .folderSorted$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(folder => {
         if (folder.node.path.key === this.folderNode.path.key) {
@@ -120,7 +116,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // SignalR: folderRefreshed - reset if folder matches current folder
-    this._folderSignalRClient.folderRefreshed$()
+    this._folderSignalRClient
+      .folderRefreshed$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(folder => {
         if (folder.node.path.key === this.folderNode.path.key) {
@@ -129,7 +126,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // SignalR: mediaInfoUpdated - update metadata in-place
-    this._folderSignalRClient.mediaInfoUpdated$()
+    this._folderSignalRClient
+      .mediaInfoUpdated$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         // The data source keeps updates for children it has not fetched yet: this can arrive before the folder.
@@ -143,7 +141,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // SignalR: mediaInfoRemoved - clear metadata in-place
-    this._folderSignalRClient.mediaInfoRemoved$()
+    this._folderSignalRClient
+      .mediaInfoRemoved$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(event => {
         for (const nodePath of event.nodePaths) {
@@ -156,15 +155,13 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
       });
 
     // Playback device changes - update canPlay on cached nodes
-    this._playbackDeviceService.requestPlaybackDevice$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(device => {
-        this.dataSource.updateAllNodes(node => {
-          if (node instanceof FileExplorerFileNode) {
-            node.updateCanPlay(device);
-          }
-        });
+    this._playbackDeviceService.requestPlaybackDevice$.pipe(takeUntil(this._unsubscribe$)).subscribe(device => {
+      this.dataSource.updateAllNodes(node => {
+        if (node instanceof FileExplorerFileNode) {
+          node.updateCanPlay(device);
+        }
       });
+    });
   }
 
   public ngOnDestroy(): void {

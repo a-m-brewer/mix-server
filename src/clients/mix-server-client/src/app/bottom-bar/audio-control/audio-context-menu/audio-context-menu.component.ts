@@ -1,36 +1,29 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {Subject, takeUntil} from "rxjs";
-import {
-  CurrentPlaybackSessionRepositoryService
-} from "../../../services/repositories/current-playback-session-repository.service";
-import {PlaybackSession} from "../../../services/repositories/models/playback-session";
-import {DeviceRepositoryService} from "../../../services/repositories/device-repository.service";
-import {Device} from "../../../services/repositories/models/device";
-import {AuthenticationService} from "../../../services/auth/authentication.service";
-import {Router} from "@angular/router";
-import {PageRoutes} from "../../../page-routes.enum";
-import {MatButtonModule} from "@angular/material/button";
-import {MatMenuModule} from "@angular/material/menu";
-import {MatTooltipModule} from "@angular/material/tooltip";
+import {Subject, takeUntil} from 'rxjs';
+import {CurrentPlaybackSessionRepositoryService} from '../../../services/repositories/current-playback-session-repository.service';
+import {PlaybackSession} from '../../../services/repositories/models/playback-session';
+import {DeviceRepositoryService} from '../../../services/repositories/device-repository.service';
+import {Device} from '../../../services/repositories/models/device';
+import {AuthenticationService} from '../../../services/auth/authentication.service';
+import {Router} from '@angular/router';
+import {PageRoutes} from '../../../page-routes.enum';
+import {MatButtonModule} from '@angular/material/button';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
-import {MatIconModule} from "@angular/material/icon";
-import {SwitchDeviceMenuComponent} from "../switch-device-menu/switch-device-menu.component";
-import {SessionService} from "../../../services/sessions/session.service";
-import {FileExplorerNodeRepositoryService} from "../../../services/repositories/file-explorer-node-repository.service";
+import {MatIconModule} from '@angular/material/icon';
+import {SwitchDeviceMenuComponent} from '../switch-device-menu/switch-device-menu.component';
+import {SessionService} from '../../../services/sessions/session.service';
+import {FileExplorerNodeRepositoryService} from '../../../services/repositories/file-explorer-node-repository.service';
 
 @Component({
-    selector: 'app-audio-context-menu',
-    templateUrl: './audio-context-menu.component.html',
-    imports: [
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatTooltipModule
-],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./audio-context-menu.component.scss']
+  selector: 'app-audio-context-menu',
+  templateUrl: './audio-context-menu.component.html',
+  imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./audio-context-menu.component.scss']
 })
-export class AudioContextMenuComponent implements OnInit, OnDestroy{
+export class AudioContextMenuComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
 
   public session: PlaybackSession | null = null;
@@ -41,20 +34,15 @@ export class AudioContextMenuComponent implements OnInit, OnDestroy{
     private _router: Router,
     private _sessionRepository: CurrentPlaybackSessionRepositoryService,
     private _sessionService: SessionService,
-    private _nodeRepository: FileExplorerNodeRepositoryService) {
-  }
+    private _nodeRepository: FileExplorerNodeRepositoryService
+  ) {}
 
   public ngOnInit(): void {
-    this._authService.connected$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(connected => this.disconnected = !connected);
+    this._authService.connected$.pipe(takeUntil(this._unsubscribe$)).subscribe(connected => (this.disconnected = !connected));
 
-    this._sessionRepository
-      .currentSession$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(session => {
-        this.session = session;
-      });
+    this._sessionRepository.currentSession$.pipe(takeUntil(this._unsubscribe$)).subscribe(session => {
+      this.session = session;
+    });
   }
 
   public ngOnDestroy(): void {
@@ -67,13 +55,11 @@ export class AudioContextMenuComponent implements OnInit, OnDestroy{
   }
 
   public openQueuePage(): void {
-    this._router.navigate([PageRoutes.Queue])
-      .then();
+    this._router.navigate([PageRoutes.Queue]).then();
   }
 
   public openHistoryPage() {
-    this._router.navigate([PageRoutes.History])
-      .then();
+    this._router.navigate([PageRoutes.History]).then();
   }
 
   public goToLocation(): void {
@@ -81,7 +67,6 @@ export class AudioContextMenuComponent implements OnInit, OnDestroy{
   }
 
   goToTracklist() {
-    this._router.navigate([PageRoutes.Tracklist])
-      .then();
+    this._router.navigate([PageRoutes.Tracklist]).then();
   }
 }

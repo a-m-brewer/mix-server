@@ -1,37 +1,36 @@
-import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { firstValueFrom, Subject } from "rxjs";
-import {
-  AddToQueueCommand,
-  NodePathRequestDto,
-  QueueSnapshotDto,
-  RemoveFromQueueCommand
-} from "../../generated-clients/mix-server-clients";
-import { FileExplorerFileNode } from "../../main-content/file-explorer/models/file-explorer-file-node";
-import { ApiResult, QueueApiService } from "../api.service";
-import { AuthenticationService } from "../auth/authentication.service";
-import { NodePathConverterService } from "../converters/node-path-converter.service";
-import { QueueConverterService } from "../converters/queue-converter.service";
-import { NodeCacheService } from "../nodes/node-cache.service";
-import { QueueSignalrClientService } from "../signalr/queue-signalr-client.service";
-import { Queue } from "./models/queue";
-import { QueueItem } from "./models/queue-item";
-import { QueueEditFormRepositoryService } from "./queue-edit-form-repository.service";
-import { QueueRepositoryService } from "./queue-repository.service";
+import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {firstValueFrom, Subject} from 'rxjs';
+import {AddToQueueCommand, NodePathRequestDto, QueueSnapshotDto, RemoveFromQueueCommand} from '../../generated-clients/mix-server-clients';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {ApiResult, QueueApiService} from '../api.service';
+import {AuthenticationService} from '../auth/authentication.service';
+import {NodePathConverterService} from '../converters/node-path-converter.service';
+import {QueueConverterService} from '../converters/queue-converter.service';
+import {NodeCacheService} from '../nodes/node-cache.service';
+import {QueueSignalrClientService} from '../signalr/queue-signalr-client.service';
+import {Queue} from './models/queue';
+import {QueueItem} from './models/queue-item';
+import {QueueEditFormRepositoryService} from './queue-edit-form-repository.service';
+import {QueueRepositoryService} from './queue-repository.service';
 
 describe('QueueRepositoryService', () => {
   let connected$: Subject<boolean>;
   let signalRQueue$: Subject<Queue>;
-  let queueApi: { request: Mock };
+  let queueApi: {request: Mock};
   let queueClient: Record<'queue' | 'addToQueue' | 'removeFromQueue' | 'removeFromQueue2', Mock>;
-  let converter: { fromDto: Mock };
-  let nodeCache: { loadDirectory: Mock };
+  let converter: {fromDto: Mock};
+  let nodeCache: {loadDirectory: Mock};
   let editForm: QueueEditFormRepositoryService;
   let service: QueueRepositoryService;
 
-  const item = (id: string, folder = 'root/folder') =>
-    ({ id, file: { parent: { path: folder } } }) as unknown as QueueItem;
+  const item = (id: string, folder = 'root/folder') => ({id, file: {parent: {path: folder}}}) as unknown as QueueItem;
   const queue = (position: string | null, ...ids: string[]) =>
-    new Queue(position, null, null, ids.map(id => item(id)));
+    new Queue(
+      position,
+      null,
+      null,
+      ids.map(id => item(id))
+    );
   const flushPromises = async () => {
     for (let i = 0; i < 5; i++) {
       await Promise.resolve();
@@ -41,25 +40,26 @@ describe('QueueRepositoryService', () => {
   beforeEach(() => {
     connected$ = new Subject();
     signalRQueue$ = new Subject();
-    queueClient = { queue: vi.fn(), addToQueue: vi.fn(), removeFromQueue: vi.fn(), removeFromQueue2: vi.fn() };
+    queueClient = {queue: vi.fn(), addToQueue: vi.fn(), removeFromQueue: vi.fn(), removeFromQueue2: vi.fn()};
     queueApi = {
       request: vi.fn(async (_key: unknown, call: (client: typeof queueClient) => unknown) => {
         call(queueClient);
-        return new ApiResult(undefined, new QueueSnapshotDto({ items: [] }));
+        return new ApiResult(undefined, new QueueSnapshotDto({items: []}));
       })
     };
-    converter = { fromDto: vi.fn(() => queue(null)) };
-    nodeCache = { loadDirectory: vi.fn().mockResolvedValue(undefined) };
+    converter = {fromDto: vi.fn(() => queue(null))};
+    nodeCache = {loadDirectory: vi.fn().mockResolvedValue(undefined)};
     editForm = new QueueEditFormRepositoryService();
 
     service = new QueueRepositoryService(
-      { connected$ } as unknown as AuthenticationService,
+      {connected$} as unknown as AuthenticationService,
       nodeCache as unknown as NodeCacheService,
-      { toRequestDto: vi.fn(() => new NodePathRequestDto({ rootPath: 'root', relativePath: 'a.mp3' })) } as unknown as NodePathConverterService,
+      {toRequestDto: vi.fn(() => new NodePathRequestDto({rootPath: 'root', relativePath: 'a.mp3'}))} as unknown as NodePathConverterService,
       converter as unknown as QueueConverterService,
-      { queue$: () => signalRQueue$ } as unknown as QueueSignalrClientService,
+      {queue$: () => signalRQueue$} as unknown as QueueSignalrClientService,
       queueApi as unknown as QueueApiService,
-      editForm);
+      editForm
+    );
   });
 
   it('connected_FetchesQueueAndTreats404AsEmpty', async () => {
@@ -72,7 +72,7 @@ describe('QueueRepositoryService', () => {
     await flushPromises();
 
     // Assert
-    expect(queueApi.request).toHaveBeenCalledWith('GetQueue', expect.any(Function), 'Failed to get queue', { validStatusCodes: [404] });
+    expect(queueApi.request).toHaveBeenCalledWith('GetQueue', expect.any(Function), 'Failed to get queue', {validStatusCodes: [404]});
     expect(service.queue).toBe(fetched);
   });
 
@@ -100,7 +100,7 @@ describe('QueueRepositoryService', () => {
     // Arrange
     const unsubscribe$ = new Subject<void>();
     const destroyed = vi.fn();
-    unsubscribe$.subscribe({ complete: destroyed });
+    unsubscribe$.subscribe({complete: destroyed});
     service.setNextQueue(new Queue(null, null, null, [], unsubscribe$));
 
     // Act
@@ -138,7 +138,7 @@ describe('QueueRepositoryService', () => {
     converter.fromDto.mockReturnValue(returned);
 
     // Act
-    service.addToQueue({ path: { key: 'root/a.mp3' } } as FileExplorerFileNode);
+    service.addToQueue({path: {key: 'root/a.mp3'}} as FileExplorerFileNode);
     await flushPromises();
 
     // Assert
@@ -174,7 +174,7 @@ describe('QueueRepositoryService', () => {
 
   it('removeRangeFromQueue_Items_RemovesThemAndClearsSelection', async () => {
     // Arrange
-    editForm.updateEditForm(f => f.selectedItems = { a: true, b: true });
+    editForm.updateEditForm(f => (f.selectedItems = {a: true, b: true}));
 
     // Act
     service.removeRangeFromQueue(['a', 'b']);
@@ -192,7 +192,7 @@ describe('QueueRepositoryService', () => {
     converter.fromDto.mockReturnValue(ranged);
     queueApi.request.mockImplementation(async (_key: unknown, call: (client: typeof queueClient) => unknown) => {
       call(queueClient);
-      return new ApiResult(undefined, new QueueSnapshotDto({ items: [], totalCount: 40 }));
+      return new ApiResult(undefined, new QueueSnapshotDto({items: [], totalCount: 40}));
     });
 
     // Act
@@ -201,7 +201,7 @@ describe('QueueRepositoryService', () => {
     // Assert
     expect(queueClient.queue).toHaveBeenCalledWith(10, 12);
     expect(queueApi.request.mock.calls[0][0]).toBe('LoadQueueRange-10-12');
-    expect(result).toEqual({ items: ranged.items, totalCount: 40 });
+    expect(result).toEqual({items: ranged.items, totalCount: 40});
   });
 
   it('fetchRange_RequestFailed_ReturnsEmpty', async () => {
@@ -212,7 +212,7 @@ describe('QueueRepositoryService', () => {
     const result = await service.fetchRange(0, 25);
 
     // Assert
-    expect(result).toEqual({ items: [], totalCount: 0 });
+    expect(result).toEqual({items: [], totalCount: 0});
   });
 });
 
@@ -225,7 +225,7 @@ describe('QueueEditFormRepositoryService', () => {
     service.editForm$.subscribe(f => emitted.push(f.editing));
 
     // Act
-    service.updateEditForm(f => f.editing = true);
+    service.updateEditForm(f => (f.editing = true));
 
     // Assert
     expect(emitted).toEqual([false, true]);

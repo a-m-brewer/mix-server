@@ -1,3 +1,1 @@
-export class FileExplorerNodeStateModel {
-
-}
+export class FileExplorerNodeStateModel {}

@@ -1,14 +1,7 @@
 <div class="expansion-panel">
   <div class="panel-header">
-
-    <div class="panel-header-content"
-         matRipple
-         [matRippleTrigger]="rippleTrigger">
-
-      <div
-        #rippleTrigger
-        class="panel-header-content-text panel-header-content-item"
-        (click)="togglePanel()">
+    <div class="panel-header-content" matRipple [matRippleTrigger]="rippleTrigger">
+      <div #rippleTrigger class="panel-header-content-text panel-header-content-item" (click)="togglePanel()">
         <ng-content select="[headerText]"></ng-content>
       </div>
 

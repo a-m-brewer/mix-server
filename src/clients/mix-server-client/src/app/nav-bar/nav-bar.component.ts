@@ -1,31 +1,31 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {MatToolbarModule} from "@angular/material/toolbar";
-import {MatButtonModule} from "@angular/material/button";
-import {MatMenuModule} from "@angular/material/menu";
-import {MatIconModule} from "@angular/material/icon";
-import {MatListModule} from "@angular/material/list";
-import { AsyncPipe, NgClass } from "@angular/common";
-import {MenuItem, MenuLabel} from "./menu-item.interface";
-import {PageRoutes} from "../page-routes.enum";
-import {NavigationEnd, Router} from "@angular/router";
-import {LoadingRepositoryService} from "../services/repositories/loading-repository.service";
-import {LoadingNodeStatus, LoadingNodeStatusImpl} from "../services/repositories/models/loading-node-status";
-import {BehaviorSubject, filter, map, Observable, Subject, takeUntil} from "rxjs";
-import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
-import {AuthenticationService} from "../services/auth/authentication.service";
-import {ServerConnectionState} from "../services/auth/enums/ServerConnectionState";
-import {FileExplorerNodeRepositoryService} from "../services/repositories/file-explorer-node-repository.service";
-import {FileExplorerFolder} from "../main-content/file-explorer/models/file-explorer-folder";
-import {FolderSortFormComponent} from "../main-content/file-explorer/folder-sort-form/folder-sort-form.component";
-import {QueueEditFormComponent} from "../queue-page/queue-edit-form/queue-edit-form.component";
-import { WindowSizeRepositoryService } from "../services/repositories/window-size-repository.service";
-import {WindowType} from "../services/repositories/enums/window-type";
-import {TracklistToolbarComponent} from "../tracklist-page/tracklist-toolbar/tracklist-toolbar.component";
-import {FolderPasteFormComponent} from "../main-content/file-explorer/folder-paste-form/folder-paste-form.component";
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatButtonModule} from '@angular/material/button';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatIconModule} from '@angular/material/icon';
+import {MatListModule} from '@angular/material/list';
+import {AsyncPipe, NgClass} from '@angular/common';
+import {MenuItem, MenuLabel} from './menu-item.interface';
+import {PageRoutes} from '../page-routes.enum';
+import {NavigationEnd, Router} from '@angular/router';
+import {LoadingRepositoryService} from '../services/repositories/loading-repository.service';
+import {LoadingNodeStatus, LoadingNodeStatusImpl} from '../services/repositories/models/loading-node-status';
+import {BehaviorSubject, filter, map, Observable, Subject, takeUntil} from 'rxjs';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {AuthenticationService} from '../services/auth/authentication.service';
+import {ServerConnectionState} from '../services/auth/enums/ServerConnectionState';
+import {FileExplorerNodeRepositoryService} from '../services/repositories/file-explorer-node-repository.service';
+import {FileExplorerFolder} from '../main-content/file-explorer/models/file-explorer-folder';
+import {FolderSortFormComponent} from '../main-content/file-explorer/folder-sort-form/folder-sort-form.component';
+import {QueueEditFormComponent} from '../queue-page/queue-edit-form/queue-edit-form.component';
+import {WindowSizeRepositoryService} from '../services/repositories/window-size-repository.service';
+import {WindowType} from '../services/repositories/enums/window-type';
+import {TracklistToolbarComponent} from '../tracklist-page/tracklist-toolbar/tracklist-toolbar.component';
+import {FolderPasteFormComponent} from '../main-content/file-explorer/folder-paste-form/folder-paste-form.component';
 
 @Component({
-    selector: 'app-nav-bar',
-    imports: [
+  selector: 'app-nav-bar',
+  imports: [
     MatToolbarModule,
     MatButtonModule,
     MatMenuModule,
@@ -38,10 +38,10 @@ import {FolderPasteFormComponent} from "../main-content/file-explorer/folder-pas
     NgClass,
     TracklistToolbarComponent,
     FolderPasteFormComponent
-],
-    templateUrl: './nav-bar.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './nav-bar.component.scss'
+  ],
+  templateUrl: './nav-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './nav-bar.component.scss'
 })
 export class NavBarComponent implements OnInit, OnDestroy {
   private _unsubscribe$ = new Subject();
@@ -91,7 +91,7 @@ export class NavBarComponent implements OnInit, OnDestroy {
       showOnDesktop: false,
       color: 'warn',
       route: () => this._authenticationService.logout()
-    },
+    }
   ]);
 
   public loadingStatus: LoadingNodeStatus = LoadingNodeStatusImpl.new;
@@ -100,69 +100,66 @@ export class NavBarComponent implements OnInit, OnDestroy {
   public currentFolder?: FileExplorerFolder | null;
   public windowType: WindowType = WindowType.Unknown;
 
-  constructor(private _authenticationService: AuthenticationService,
-              private _loadingRepository: LoadingRepositoryService,
-              private _nodeRepository: FileExplorerNodeRepositoryService,
-              private _router: Router,
-              private _windowSizeRepository: WindowSizeRepositoryService) {
-  }
+  constructor(
+    private _authenticationService: AuthenticationService,
+    private _loadingRepository: LoadingRepositoryService,
+    private _nodeRepository: FileExplorerNodeRepositoryService,
+    private _router: Router,
+    private _windowSizeRepository: WindowSizeRepositoryService
+  ) {}
 
   public ngOnInit(): void {
-    this._loadingRepository.status$()
+    this._loadingRepository
+      .status$()
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(status => {
         this.loadingStatus = status;
       });
 
-    this._authenticationService.serverConnectionStatus$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(status => {
-        this.refreshMenuItems(item => {
-          switch (item.label) {
-            case MenuLabel.Queue:
-            case MenuLabel.History:
-            case MenuLabel.Admin:
-              item.show = status === ServerConnectionState.Connected;
-              break;
-            case MenuLabel.Logout:
-              item.show = status !== ServerConnectionState.Unauthorized;
-              break;
-          }
-        });
+    this._authenticationService.serverConnectionStatus$.pipe(takeUntil(this._unsubscribe$)).subscribe(status => {
+      this.refreshMenuItems(item => {
+        switch (item.label) {
+          case MenuLabel.Queue:
+          case MenuLabel.History:
+          case MenuLabel.Admin:
+            item.show = status === ServerConnectionState.Connected;
+            break;
+          case MenuLabel.Logout:
+            item.show = status !== ServerConnectionState.Unauthorized;
+            break;
+        }
       });
+    });
 
     this.setCurrentPage();
     this._router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .pipe(map(() => {
-        return this.pathname;
-      }))
+      .pipe(
+        map(() => {
+          return this.pathname;
+        })
+      )
       .pipe(takeUntil(this._unsubscribe$))
       .subscribe(() => {
         this.setCurrentPage();
       });
 
-    this._nodeRepository.currentFolder$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(currentFolder => {
-        this.currentFolder = currentFolder;
-        this.refreshMenuItems(item => {
-          if (item.label === MenuLabel.Files) {
-            item.show = currentFolder && currentFolder.node.belongsToRootChild;
-          }
-        });
+    this._nodeRepository.currentFolder$.pipe(takeUntil(this._unsubscribe$)).subscribe(currentFolder => {
+      this.currentFolder = currentFolder;
+      this.refreshMenuItems(item => {
+        if (item.label === MenuLabel.Files) {
+          item.show = currentFolder && currentFolder.node.belongsToRootChild;
+        }
       });
+    });
 
-    this._windowSizeRepository.windowType$
-      .pipe(takeUntil(this._unsubscribe$))
-      .subscribe(windowType => {
-        this.windowType = windowType;
-      })
+    this._windowSizeRepository.windowType$.pipe(takeUntil(this._unsubscribe$)).subscribe(windowType => {
+      this.windowType = windowType;
+    });
   }
 
   public get menuItems$(): Observable<Array<MenuItem>> {
-    return this._menuItems$
-      .pipe(map(m => m.filter(i => i.show)));
+    return this._menuItems$.pipe(map(m => m.filter(i => i.show)));
   }
 
   public ngOnDestroy(): void {
@@ -171,20 +168,14 @@ export class NavBarComponent implements OnInit, OnDestroy {
   }
 
   public filesClicked(): void {
-    this._nodeRepository.changeDirectory(
-      this.currentPage === MenuLabel.Files
-        ? null
-        : this.currentFolder?.node
-    );
+    this._nodeRepository.changeDirectory(this.currentPage === MenuLabel.Files ? null : this.currentFolder?.node);
   }
 
   public navigate(item: MenuItem) {
     this._loadingRepository.startLoading(item.label);
     if (typeof item.route === 'string') {
-      this._router.navigate([item.route])
-        .finally(() => this._loadingRepository.stopLoading(item.label));
-    }
-    else {
+      this._router.navigate([item.route]).finally(() => this._loadingRepository.stopLoading(item.label));
+    } else {
       try {
         item.route();
       } finally {
@@ -192,7 +183,6 @@ export class NavBarComponent implements OnInit, OnDestroy {
       }
     }
   }
-
 
   public refreshFolder(): void {
     this._nodeRepository.refreshFolder();

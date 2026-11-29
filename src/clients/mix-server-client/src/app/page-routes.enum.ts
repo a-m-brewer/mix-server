@@ -6,6 +6,5 @@ export enum PageRoutes {
   Login = 'auth/user/login',
   ResetPassword = 'auth/user/reset-password',
   Admin = 'admin',
-  Tracklist = 'tracklist',
+  Tracklist = 'tracklist'
 }
-

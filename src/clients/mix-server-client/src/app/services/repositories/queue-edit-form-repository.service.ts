@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import {BehaviorSubject, Observable} from "rxjs";
-import {EditQueueFormModel} from "./models/edit-queue-form-model";
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, Observable} from 'rxjs';
+import {EditQueueFormModel} from './models/edit-queue-form-model';
 
 @Injectable({
   providedIn: 'root'
@@ -8,7 +8,7 @@ import {EditQueueFormModel} from "./models/edit-queue-form-model";
 export class QueueEditFormRepositoryService {
   private _editQueueFormBehaviourSubject$ = new BehaviorSubject<EditQueueFormModel>(new EditQueueFormModel());
 
-  constructor() { }
+  constructor() {}
 
   public get editForm$(): Observable<EditQueueFormModel> {
     return this._editQueueFormBehaviourSubject$.asObservable();

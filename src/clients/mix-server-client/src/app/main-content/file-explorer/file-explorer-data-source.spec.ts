@@ -1,20 +1,29 @@
-import { describe, expect, it, vi } from "vitest";
-import { FormGroup } from "@angular/forms";
-import { TranscodeState } from "../../generated-clients/mix-server-clients";
-import { FileExplorerNodeType } from "./enums/file-explorer-node-type";
-import { FileExplorerDataSource, FileExplorerFetchResult } from "./file-explorer-data-source";
-import { FileExplorerFileNode } from "./models/file-explorer-file-node";
-import { FileExplorerFolderNode } from "./models/file-explorer-folder-node";
-import { FileExplorerNode } from "./models/file-explorer-node";
-import { FileMetadata } from "./models/file-metadata";
-import { FolderSort } from "./models/folder-sort";
-import { MediaInfo } from "./models/media-info";
-import { NodePath, NodePathHeader } from "./models/node-path";
+import {describe, expect, it, vi} from 'vitest';
+import {FormGroup} from '@angular/forms';
+import {TranscodeState} from '../../generated-clients/mix-server-clients';
+import {FileExplorerNodeType} from './enums/file-explorer-node-type';
+import {FileExplorerDataSource, FileExplorerFetchResult} from './file-explorer-data-source';
+import {FileExplorerFileNode} from './models/file-explorer-file-node';
+import {FileExplorerFolderNode} from './models/file-explorer-folder-node';
+import {FileExplorerNode} from './models/file-explorer-node';
+import {FileMetadata} from './models/file-metadata';
+import {FolderSort} from './models/folder-sort';
+import {MediaInfo} from './models/media-info';
+import {NodePath, NodePathHeader} from './models/node-path';
 
 const root = '/media';
 
 function folderPath(relativePath: string): NodePath {
-  return new NodePath(root, relativePath, relativePath, `${root}/${relativePath}`, '', new NodePathHeader(root, ''), false, relativePath === '');
+  return new NodePath(
+    root,
+    relativePath,
+    relativePath,
+    `${root}/${relativePath}`,
+    '',
+    new NodePathHeader(root, ''),
+    false,
+    relativePath === ''
+  );
 }
 
 function filePath(folder: string, fileName: string): NodePath {
@@ -24,15 +33,19 @@ function filePath(folder: string, fileName: string): NodePath {
 
 function folderResult(folder: string, fileNames: string[]): FileExplorerFetchResult {
   const node = new FileExplorerFolderNode(folderPath(folder), FileExplorerNodeType.Folder, true, new Date(), false, true, null);
-  const children = fileNames.map(fileName => new FileExplorerFileNode(
-    filePath(folder, fileName),
-    FileExplorerNodeType.File,
-    true,
-    new Date(),
-    new FileMetadata('audio/mpeg', true, null, TranscodeState.None),
-    true,
-    true,
-    node));
+  const children = fileNames.map(
+    fileName =>
+      new FileExplorerFileNode(
+        filePath(folder, fileName),
+        FileExplorerNodeType.File,
+        true,
+        new Date(),
+        new FileMetadata('audio/mpeg', true, null, TranscodeState.None),
+        true,
+        true,
+        node
+      )
+  );
 
   return {children, totalCount: children.length, node, sort: FolderSort.Default};
 }
@@ -71,7 +84,7 @@ describe('FileExplorerDataSource', () => {
     // After a server restart the folder response can be built before the media info is read, and the
     // MediaInfoUpdated event can arrive before that response.
     let respond!: (result: FileExplorerFetchResult) => void;
-    const dataSource = new FileExplorerDataSource(vi.fn(() => new Promise<FileExplorerFetchResult>(r => respond = r)));
+    const dataSource = new FileExplorerDataSource(vi.fn(() => new Promise<FileExplorerFetchResult>(r => (respond = r))));
     const loading = dataSource.loadFolder(new NodePathHeader(root, 'mixes'));
 
     // Act
@@ -87,7 +100,7 @@ describe('FileExplorerDataSource', () => {
   it('updateNodeMetadata_ForAnotherFolder_IsNotApplied', async () => {
     // Arrange
     let respond!: (result: FileExplorerFetchResult) => void;
-    const dataSource = new FileExplorerDataSource(vi.fn(() => new Promise<FileExplorerFetchResult>(r => respond = r)));
+    const dataSource = new FileExplorerDataSource(vi.fn(() => new Promise<FileExplorerFetchResult>(r => (respond = r))));
     const loading = dataSource.loadFolder(new NodePathHeader(root, 'mixes'));
 
     // Act

@@ -1,11 +1,11 @@
 import {Injectable} from '@angular/core';
-import {SignalrClientBase} from "./signalr-client-base";
-import {ISignalrClient} from "./signalr-client.interface";
+import {SignalrClientBase} from './signalr-client-base';
+import {ISignalrClient} from './signalr-client.interface';
 import {HubConnection} from '@microsoft/signalr';
-import {User} from "../repositories/models/user";
-import {Observable, Subject} from "rxjs";
-import {UserDeletedDto, UserDto} from "../../generated-clients/mix-server-clients";
-import {UserConverterService} from "../converters/user-converter.service";
+import {User} from '../repositories/models/user';
+import {Observable, Subject} from 'rxjs';
+import {UserDeletedDto, UserDto} from '../../generated-clients/mix-server-clients';
+import {UserConverterService} from '../converters/user-converter.service';
 
 @Injectable({
   providedIn: 'root'
@@ -34,17 +34,11 @@ export class UserSignalrClientService extends SignalrClientBase implements ISign
   registerMethods(connection: HubConnection): void {
     this.connection = connection;
 
-    this.connection.on(
-      'UserAdded',
-      (obj: object) => this.handleUserAdded(UserDto.fromJS(obj)));
+    this.connection.on('UserAdded', (obj: object) => this.handleUserAdded(UserDto.fromJS(obj)));
 
-    this.connection.on(
-      'UserUpdated',
-      (obj: object) => this.handleUserUpdated(UserDto.fromJS(obj)));
+    this.connection.on('UserUpdated', (obj: object) => this.handleUserUpdated(UserDto.fromJS(obj)));
 
-    this.connection.on(
-      'UserDeleted',
-      (obj: object) => this.handleUserDeleted(UserDeletedDto.fromJS(obj)));
+    this.connection.on('UserDeleted', (obj: object) => this.handleUserDeleted(UserDeletedDto.fromJS(obj)));
   }
 
   private handleUserAdded(dto: UserDto): void {

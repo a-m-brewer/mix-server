@@ -1,12 +1,12 @@
-import { beforeEach, describe, expect, it, type MockedObject, vi } from "vitest";
-import { HubConnectionState } from "@microsoft/signalr";
-import { PlaybackGrantedDto, PlaybackSessionDto } from "../../generated-clients/mix-server-clients";
-import { FakeHubConnection } from "../../testing/fake-hub-connection";
-import { PlaybackSessionConverterService } from "../converters/playback-session-converter.service";
-import { PlaybackGranted } from "../repositories/models/playback-granted";
-import { PlaybackSession } from "../repositories/models/playback-session";
-import { PlaybackState } from "../repositories/models/playback-state";
-import { SessionSignalrClientService } from "./session-signalr-client.service";
+import {beforeEach, describe, expect, it, type MockedObject, vi} from 'vitest';
+import {HubConnectionState} from '@microsoft/signalr';
+import {PlaybackGrantedDto, PlaybackSessionDto} from '../../generated-clients/mix-server-clients';
+import {FakeHubConnection} from '../../testing/fake-hub-connection';
+import {PlaybackSessionConverterService} from '../converters/playback-session-converter.service';
+import {PlaybackGranted} from '../repositories/models/playback-granted';
+import {PlaybackSession} from '../repositories/models/playback-session';
+import {PlaybackState} from '../repositories/models/playback-state';
+import {SessionSignalrClientService} from './session-signalr-client.service';
 
 describe('SessionSignalrClientService', () => {
   let converter: MockedObject<PlaybackSessionConverterService>;
@@ -25,13 +25,13 @@ describe('SessionSignalrClientService', () => {
 
   it('currentSessionUpdated_WithSession_EmitsConvertedSession', () => {
     // Arrange
-    const session = { id: 'session-1' } as PlaybackSession;
+    const session = {id: 'session-1'} as PlaybackSession;
     converter.fromDto.mockReturnValue(session);
     const emitted: Array<PlaybackSession | null> = [];
     service.currentPlaybackSessionUpdated$().subscribe(s => emitted.push(s));
 
     // Act
-    connection.emit('CurrentSessionUpdated', { currentPlaybackSession: { id: 'session-1', currentTime: 12 } });
+    connection.emit('CurrentSessionUpdated', {currentPlaybackSession: {id: 'session-1', currentTime: 12}});
 
     // Assert
     expect(emitted).toEqual([session]);
@@ -60,7 +60,7 @@ describe('SessionSignalrClientService', () => {
     service.playbackState$.subscribe(s => emitted.push(s));
 
     // Act
-    connection.emit('PlaybackStateUpdated', { currentTime: 42.5, deviceId: 'device-2', playing: true });
+    connection.emit('PlaybackStateUpdated', {currentTime: 42.5, deviceId: 'device-2', playing: true});
 
     // Assert
     expect(emitted).toEqual([new PlaybackState(42.5, 'device-2', true)]);
@@ -86,7 +86,7 @@ describe('SessionSignalrClientService', () => {
     service.playbackGranted$.subscribe(s => emitted.push(s));
 
     // Act
-    connection.emit('PlaybackGranted', { currentTime: 10, deviceId: 'device-1', playing: true, useDeviceCurrentTime: false });
+    connection.emit('PlaybackGranted', {currentTime: 10, deviceId: 'device-1', playing: true, useDeviceCurrentTime: false});
 
     // Assert
     expect(emitted).toEqual([granted]);
@@ -103,11 +103,12 @@ describe('SessionSignalrClientService', () => {
     service.updatePlaybackState(61.25);
 
     // Assert
-    expect(connection.send).toHaveBeenCalledWith('UpdatePlaybackState', { currentTime: 61.25 });
+    expect(connection.send).toHaveBeenCalledWith('UpdatePlaybackState', {currentTime: 61.25});
   });
 
   it.each([HubConnectionState.Disconnected, HubConnectionState.Reconnecting, HubConnectionState.Connecting])(
-    'updatePlaybackState_%s_SendsNothing', state => {
+    'updatePlaybackState_%s_SendsNothing',
+    state => {
       // Arrange
       connection.state = state;
 
@@ -116,5 +117,6 @@ describe('SessionSignalrClientService', () => {
 
       // Assert
       expect(connection.send).not.toHaveBeenCalled();
-    });
+    }
+  );
 });

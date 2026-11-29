@@ -1,11 +1,11 @@
-import { DataSource, CollectionViewer } from '@angular/cdk/collections';
-import { Observable, BehaviorSubject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
-import { QueueItem } from '../services/repositories/models/queue-item';
+import {DataSource, CollectionViewer} from '@angular/cdk/collections';
+import {Observable, BehaviorSubject, Subscription} from 'rxjs';
+import {debounceTime} from 'rxjs/operators';
+import {QueueItem} from '../services/repositories/models/queue-item';
 
 export class QueueDataSource extends DataSource<QueueItem | undefined> {
   private _cachedData = new Map<number, QueueItem>();
-  private _fetchedRanges: { start: number; end: number }[] = [];
+  private _fetchedRanges: {start: number; end: number}[] = [];
   private _dataStream$ = new BehaviorSubject<(QueueItem | undefined)[]>([]);
   private _subscription = new Subscription();
   private _totalCount = 0;
@@ -13,9 +13,7 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
   private _isFetching = false;
   private _fetchingRanges = new Set<string>();
 
-  constructor(
-    private _fetchRange: (start: number, end: number) => Promise<{ items: QueueItem[], totalCount: number }>
-  ) {
+  constructor(private _fetchRange: (start: number, end: number) => Promise<{items: QueueItem[]; totalCount: number}>) {
     super();
   }
 
@@ -29,16 +27,14 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
 
   connect(collectionViewer: CollectionViewer): Observable<(QueueItem | undefined)[]> {
     this._subscription.add(
-      collectionViewer.viewChange
-        .pipe(debounceTime(50))
-        .subscribe(range => {
-          const startIndex = range.start;
-          const endIndex = range.end;
+      collectionViewer.viewChange.pipe(debounceTime(50)).subscribe(range => {
+        const startIndex = range.start;
+        const endIndex = range.end;
 
-          if (!this._isRangeFetched(startIndex, endIndex) && this._hasMore && !this._isFetching) {
-            this._fetchRangeData(startIndex, endIndex).then();
-          }
-        })
+        if (!this._isRangeFetched(startIndex, endIndex) && this._hasMore && !this._isFetching) {
+          this._fetchRangeData(startIndex, endIndex).then();
+        }
+      })
     );
 
     return this._dataStream$.asObservable();
@@ -65,7 +61,7 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
       this._cachedData.set(index, item);
     });
 
-    this._fetchedRanges.push({ start: 0, end: initialData.items.length });
+    this._fetchedRanges.push({start: 0, end: initialData.items.length});
 
     // If we got all items, there's no more data
     this._hasMore = initialData.items.length < this._totalCount;
@@ -88,9 +84,7 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
   }
 
   private _isRangeFetched(start: number, end: number): boolean {
-    return this._fetchedRanges.some(
-      range => range.start <= start && range.end >= end
-    );
+    return this._fetchedRanges.some(range => range.start <= start && range.end >= end);
   }
 
   private async _fetchRangeData(start: number, end: number): Promise<void> {
@@ -130,7 +124,7 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
       });
 
       // Record the fetched range
-      this._fetchedRanges.push({ start: fetchStart, end: fetchStart + data.items.length });
+      this._fetchedRanges.push({start: fetchStart, end: fetchStart + data.items.length});
       this._mergeFetchedRanges();
 
       // If we've fetched everything, we've reached the end
@@ -153,7 +147,7 @@ export class QueueDataSource extends DataSource<QueueItem | undefined> {
     this._fetchedRanges.sort((a, b) => a.start - b.start);
 
     // Merge overlapping and adjacent ranges
-    const merged: { start: number; end: number }[] = [];
+    const merged: {start: number; end: number}[] = [];
     for (const range of this._fetchedRanges) {
       if (merged.length === 0) {
         merged.push(range);

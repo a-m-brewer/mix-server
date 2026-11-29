@@ -1,3 +1,3 @@
 export interface DeleteDialogData {
-  displayName: string
+  displayName: string;
 }

@@ -1,14 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { FileExplorerFileNode } from "../../main-content/file-explorer/models/file-explorer-file-node";
-import { AudioPlayerStateModel } from "./models/audio-player-state-model";
-import { AudioPlayerStateService } from "./audio-player-state.service";
+import {beforeEach, describe, expect, it} from 'vitest';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {AudioPlayerStateModel} from './models/audio-player-state-model';
+import {AudioPlayerStateService} from './audio-player-state.service';
 
 describe('AudioPlayerStateService', () => {
   let service: AudioPlayerStateService;
   let emitted: AudioPlayerStateModel[];
 
   const node = (key: string) => {
-    const n = { path: { key } } as unknown as FileExplorerFileNode;
+    const n = {path: {key}} as unknown as FileExplorerFileNode;
     n.isEqual = (other => other?.path.key === key) as FileExplorerFileNode['isEqual'];
     return n;
   };

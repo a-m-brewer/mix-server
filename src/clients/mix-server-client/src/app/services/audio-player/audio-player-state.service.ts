@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
-import {BehaviorSubject, Observable} from "rxjs";
-import {AudioPlayerStateModel} from "./models/audio-player-state-model";
-import {FileExplorerFileNode} from "../../main-content/file-explorer/models/file-explorer-file-node";
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, Observable} from 'rxjs';
+import {AudioPlayerStateModel} from './models/audio-player-state-model';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
 
 @Injectable({
   providedIn: 'root'
@@ -9,8 +9,7 @@ import {FileExplorerFileNode} from "../../main-content/file-explorer/models/file
 export class AudioPlayerStateService {
   private _stateBehaviourSubject$ = new BehaviorSubject<AudioPlayerStateModel>(new AudioPlayerStateModel());
 
-  constructor() {
-  }
+  constructor() {}
 
   public get state$(): Observable<AudioPlayerStateModel> {
     return this._stateBehaviourSubject$.asObservable();

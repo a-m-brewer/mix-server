@@ -1,17 +1,17 @@
 import {Component, ContentChildren, EventEmitter, Input, Output, QueryList, ChangeDetectionStrategy} from '@angular/core';
-import {FileExplorerNodeType} from "../../../../main-content/file-explorer/enums/file-explorer-node-type";
-import {ContextMenuButton} from "./context-menu/context-menu-button";
-import {LoadingNodeStatus, LoadingNodeStatusImpl} from "../../../../services/repositories/models/loading-node-status";
-import {NodeListItemChangedEvent} from "./interfaces/node-list-item-changed-event";
-import {AudioPlayerStateModel} from "../../../../services/audio-player/models/audio-player-state-model";
-import {FileExplorerPlayingState} from "../../../../main-content/file-explorer/enums/file-explorer-playing-state";
-import {NodeListItemSelectedEvent} from "./interfaces/node-list-item-selected-event";
+import {FileExplorerNodeType} from '../../../../main-content/file-explorer/enums/file-explorer-node-type';
+import {ContextMenuButton} from './context-menu/context-menu-button';
+import {LoadingNodeStatus, LoadingNodeStatusImpl} from '../../../../services/repositories/models/loading-node-status';
+import {NodeListItemChangedEvent} from './interfaces/node-list-item-changed-event';
+import {AudioPlayerStateModel} from '../../../../services/audio-player/models/audio-player-state-model';
+import {FileExplorerPlayingState} from '../../../../main-content/file-explorer/enums/file-explorer-playing-state';
+import {NodeListItemSelectedEvent} from './interfaces/node-list-item-selected-event';
 @Component({
-    selector: 'app-node-list-item',
-    templateUrl: './node-list-item.component.html',
-    styleUrls: ['./node-list-item.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-node-list-item',
+  templateUrl: './node-list-item.component.html',
+  styleUrls: ['./node-list-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class NodeListItemComponent {
   protected readonly FileExplorerNodeType = FileExplorerNodeType;
@@ -52,9 +52,7 @@ export class NodeListItemComponent {
   public selectedChange = new EventEmitter<NodeListItemSelectedEvent>();
 
   public get allContextMenuButtonsDisabled(): boolean {
-    return !this.contextMenuButtons ||
-      this.contextMenuButtons.length === 0 ||
-      !this.contextMenuButtons.some(s => !s.disabled);
+    return !this.contextMenuButtons || this.contextMenuButtons.length === 0 || !this.contextMenuButtons.some(s => !s.disabled);
   }
 
   public get playingState(): FileExplorerPlayingState {

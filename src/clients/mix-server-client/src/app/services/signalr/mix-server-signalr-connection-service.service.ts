@@ -1,16 +1,16 @@
 import {Inject, Injectable} from '@angular/core';
-import {SignalrConnectionFactoryService} from "./signalr-connection-factory.service";
-import {MIXSERVER_BASE_URL} from "../../generated-clients/mix-server-clients";
-import {HubConnection, HubConnectionState} from "@microsoft/signalr";
-import {Observable, Subject} from "rxjs";
-import {SessionSignalrClientService} from "./session-signalr-client.service";
-import {QueueSignalrClientService} from "./queue-signalr-client.service";
-import {FolderSignalrClientService} from "./folder-signalr-client.service";
-import {DevicesSignalrClientService} from "./devices-signalr-client.service";
-import {AuthenticationService} from "../auth/authentication.service";
-import {ServerConnectionState} from "../auth/enums/ServerConnectionState";
-import {UserSignalrClientService} from "./user-signalr-client.service";
-import {LogSignalrClientService} from "./log-signalr-client.service";
+import {SignalrConnectionFactoryService} from './signalr-connection-factory.service';
+import {MIXSERVER_BASE_URL} from '../../generated-clients/mix-server-clients';
+import {HubConnection, HubConnectionState} from '@microsoft/signalr';
+import {Observable, Subject} from 'rxjs';
+import {SessionSignalrClientService} from './session-signalr-client.service';
+import {QueueSignalrClientService} from './queue-signalr-client.service';
+import {FolderSignalrClientService} from './folder-signalr-client.service';
+import {DevicesSignalrClientService} from './devices-signalr-client.service';
+import {AuthenticationService} from '../auth/authentication.service';
+import {ServerConnectionState} from '../auth/enums/ServerConnectionState';
+import {UserSignalrClientService} from './user-signalr-client.service';
+import {LogSignalrClientService} from './log-signalr-client.service';
 
 @Injectable({
   providedIn: 'root'
@@ -20,15 +20,17 @@ export class MixServerSignalrConnectionServiceService {
   private _connection: HubConnection | undefined;
   private _connected$ = new Subject<void>();
 
-  constructor(private _authService: AuthenticationService,
-              private _signalRConnectionFactory: SignalrConnectionFactoryService,
-              private _deviceClient: DevicesSignalrClientService,
-              private _folderClient: FolderSignalrClientService,
-              private _logClient: LogSignalrClientService,
-              private _queueClient: QueueSignalrClientService,
-              private _sessionClient: SessionSignalrClientService,
-              private _userClient: UserSignalrClientService,
-              @Inject(MIXSERVER_BASE_URL) baseUrl: string) {
+  constructor(
+    private _authService: AuthenticationService,
+    private _signalRConnectionFactory: SignalrConnectionFactoryService,
+    private _deviceClient: DevicesSignalrClientService,
+    private _folderClient: FolderSignalrClientService,
+    private _logClient: LogSignalrClientService,
+    private _queueClient: QueueSignalrClientService,
+    private _sessionClient: SessionSignalrClientService,
+    private _userClient: UserSignalrClientService,
+    @Inject(MIXSERVER_BASE_URL) baseUrl: string
+  ) {
     this._baseUrl = baseUrl;
   }
   /**
@@ -52,7 +54,8 @@ export class MixServerSignalrConnectionServiceService {
     this._connection.onreconnected(() => this.onConnected());
     this.registerClientMethods();
 
-    await this._connection.start()
+    await this._connection
+      .start()
       .then(() => this.onConnected())
       .catch(() => this._authService.setServerConnectionStatus(ServerConnectionState.Disconnected, 'Failed to start SignalR connection'));
   }

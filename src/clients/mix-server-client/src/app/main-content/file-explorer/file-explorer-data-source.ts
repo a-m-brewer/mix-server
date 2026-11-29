@@ -15,7 +15,7 @@ export interface FileExplorerFetchResult {
 
 export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefined> {
   private _cachedData = new Map<number, FileExplorerNode>();
-  private _fetchedRanges: { start: number; end: number }[] = [];
+  private _fetchedRanges: {start: number; end: number}[] = [];
   private _dataStream$ = new BehaviorSubject<(FileExplorerNode | undefined)[]>([]);
   private _subscription = new Subscription();
   private _totalCount = 0;
@@ -31,8 +31,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   private _sort$ = new BehaviorSubject<FolderSort>(FolderSort.Default);
 
   constructor(
-    private _fetchRange: (rootPath: string, relativePath: string, start: number, end: number)
-      => Promise<FileExplorerFetchResult>
+    private _fetchRange: (rootPath: string, relativePath: string, start: number, end: number) => Promise<FileExplorerFetchResult>
   ) {
     super();
   }
@@ -55,16 +54,14 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
 
   connect(collectionViewer: CollectionViewer): Observable<(FileExplorerNode | undefined)[]> {
     this._subscription.add(
-      collectionViewer.viewChange
-        .pipe(debounceTime(50))
-        .subscribe(range => {
-          const startIndex = range.start;
-          const endIndex = range.end;
+      collectionViewer.viewChange.pipe(debounceTime(50)).subscribe(range => {
+        const startIndex = range.start;
+        const endIndex = range.end;
 
-          if (!this._isRangeFetched(startIndex, endIndex) && this._hasMore && !this._isFetching) {
-            this._fetchRangeData(startIndex, endIndex).then();
-          }
-        })
+        if (!this._isRangeFetched(startIndex, endIndex) && this._hasMore && !this._isFetching) {
+          this._fetchRangeData(startIndex, endIndex).then();
+        }
+      })
     );
 
     return this._dataStream$.asObservable();
@@ -132,12 +129,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
     }
 
     try {
-      const result = await this._fetchRange(
-        this._currentPath.rootPath,
-        this._currentPath.relativePath,
-        0,
-        50
-      );
+      const result = await this._fetchRange(this._currentPath.rootPath, this._currentPath.relativePath, 0, 50);
 
       // Check if folder changed during fetch
       if (!this._currentPath || this._currentPath.key !== (result.node.path?.key ?? '')) {
@@ -182,9 +174,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   }
 
   private _isRangeFetched(start: number, end: number): boolean {
-    return this._fetchedRanges.some(
-      range => range.start <= start && range.end >= end
-    );
+    return this._fetchedRanges.some(range => range.start <= start && range.end >= end);
   }
 
   private async _fetchRangeData(start: number, end: number): Promise<void> {
@@ -207,12 +197,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
       const fetchStart = start;
       const fetchEnd = Math.min(end, start + 50);
 
-      const result = await this._fetchRange(
-        fetchPath.rootPath,
-        fetchPath.relativePath,
-        fetchStart,
-        fetchEnd
-      );
+      const result = await this._fetchRange(fetchPath.rootPath, fetchPath.relativePath, fetchStart, fetchEnd);
 
       // Check if folder changed during fetch
       if (!this._currentPath || !this._currentPath.isEqual(fetchPath)) {
@@ -251,7 +236,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   private _mergeFetchedRanges(): void {
     this._fetchedRanges.sort((a, b) => a.start - b.start);
 
-    const merged: { start: number; end: number }[] = [];
+    const merged: {start: number; end: number}[] = [];
     for (const range of this._fetchedRanges) {
       if (merged.length === 0) {
         merged.push(range);

@@ -1,21 +1,18 @@
 import {Component, forwardRef, Input, ChangeDetectionStrategy} from '@angular/core';
-import {ContextMenuButton} from "../context-menu-button";
-import {FileExplorerFileNode} from "../../../../../../main-content/file-explorer/models/file-explorer-file-node";
-import {MatIcon} from "@angular/material/icon";
-import {MatMenuItem} from "@angular/material/menu";
+import {ContextMenuButton} from '../context-menu-button';
+import {FileExplorerFileNode} from '../../../../../../main-content/file-explorer/models/file-explorer-file-node';
+import {MatIcon} from '@angular/material/icon';
+import {MatMenuItem} from '@angular/material/menu';
 
-import {TranscodeService} from "../../../../../../services/audio-player/transcode.service";
+import {TranscodeService} from '../../../../../../services/audio-player/transcode.service';
 
 @Component({
-    selector: 'app-request-transcode-button',
-    imports: [
-    MatIcon,
-    MatMenuItem
-],
-    templateUrl: './request-transcode-button.component.html',
-    styleUrl: './request-transcode-button.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [{ provide: ContextMenuButton, useExisting: forwardRef(() => RequestTranscodeButtonComponent) }]
+  selector: 'app-request-transcode-button',
+  imports: [MatIcon, MatMenuItem],
+  templateUrl: './request-transcode-button.component.html',
+  styleUrl: './request-transcode-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [{provide: ContextMenuButton, useExisting: forwardRef(() => RequestTranscodeButtonComponent)}]
 })
 export class RequestTranscodeButtonComponent extends ContextMenuButton {
   public disabled = false;
@@ -30,7 +27,7 @@ export class RequestTranscodeButtonComponent extends ContextMenuButton {
   public set file(value: FileExplorerFileNode | undefined | null) {
     this.fileVar = value;
     this.disabled = !this.fileVar || this.fileVar.hasTranscode;
-  };
+  }
 
   async requestTranscode() {
     if (this.disabled) {

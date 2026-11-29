@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
-import {BehaviorSubject, Observable} from "rxjs";
-import {Device} from "./models/device";
-import sameCapabilities from "../audio-player/same-capabilities";
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, Observable} from 'rxjs';
+import {Device} from './models/device';
+import sameCapabilities from '../audio-player/same-capabilities';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +9,7 @@ import sameCapabilities from "../audio-player/same-capabilities";
 export class PlaybackDeviceRepositoryService {
   private _requestPlaybackDevice$ = new BehaviorSubject<Device | null | undefined>(null);
 
-  constructor() { }
+  constructor() {}
 
   public get requestPlaybackDevice(): Device | null | undefined {
     return this._requestPlaybackDevice$.value;

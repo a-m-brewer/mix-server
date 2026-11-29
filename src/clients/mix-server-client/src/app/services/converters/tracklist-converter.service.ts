@@ -1,19 +1,13 @@
-import { Injectable } from '@angular/core';
-import {
-  ImportCueDto,
-  ImportPlayerDto,
-  ImportTrackDto,
-  ImportTracklistDto
-} from "../../generated-clients/mix-server-clients";
-import {AbstractControl, FormArray, FormBuilder, FormControl, FormGroup} from "@angular/forms";
-import {PlayersForm, TrackForm, TracklistCueForm, TracklistForm} from "../tracklist/models/tracklist-form.interface";
+import {Injectable} from '@angular/core';
+import {ImportCueDto, ImportPlayerDto, ImportTrackDto, ImportTracklistDto} from '../../generated-clients/mix-server-clients';
+import {AbstractControl, FormArray, FormBuilder, FormControl, FormGroup} from '@angular/forms';
+import {PlayersForm, TrackForm, TracklistCueForm, TracklistForm} from '../tracklist/models/tracklist-form.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TracklistConverterService {
-
-  constructor(private _formBuilder: FormBuilder) { }
+  constructor(private _formBuilder: FormBuilder) {}
 
   public createTracklistForm(dto?: ImportTracklistDto): FormGroup<TracklistForm> {
     const cues = dto?.cues ?? [];

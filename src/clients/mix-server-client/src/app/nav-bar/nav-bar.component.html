@@ -1,7 +1,6 @@
 <mat-toolbar>
   <mat-toolbar-row class="nav-row">
-    <button mat-icon-button
-      (click)="filesClicked()">
+    <button mat-icon-button (click)="filesClicked()">
       <mat-icon class="home-icon">
         @if (currentFolder && currentFolder.node.belongsToRootChild) {
           arrow_back_ios_new
@@ -10,8 +9,7 @@
         }
       </mat-icon>
     </button>
-    <div
-      class="page-title">
+    <div class="page-title">
       @if (currentPage === MenuLabel.Files && currentFolder && currentFolder.node.belongsToRootChild) {
         {{ currentFolder.node.path.fileName }}
       } @else if (currentPage) {
@@ -27,35 +25,31 @@
         [color]="item.color"
         [disabled]="loadingStatus.loading"
         (click)="navigate(item)"
-      [ngClass]="{
+        [ngClass]="{
           'hide-mobile': !item.showOnMobile,
           'hide-tablet': !item.showOnTablet,
           'hide-desktop': !item.showOnDesktop
-      }"
-        >
+        }"
+      >
         <mat-icon class="mr">{{ item.icon }}</mat-icon>
         {{ item.label }}
       </button>
     }
 
     <ng-container>
-      <button mat-icon-button
-        [matMenuTriggerFor]="dropMenu">
+      <button mat-icon-button [matMenuTriggerFor]="dropMenu">
         <mat-icon>more_vert</mat-icon>
       </button>
       <mat-menu #dropMenu="matMenu">
         @for (item of menuItems$ | async; track item; let last = $last) {
           <div
             [ngClass]="{
-                'hide-mobile': item.showOnMobile,
-                'hide-tablet': item.showOnTablet,
-                'hide-desktop': item.showOnDesktop
+              'hide-mobile': item.showOnMobile,
+              'hide-tablet': item.showOnTablet,
+              'hide-desktop': item.showOnDesktop
             }"
-            >
-            <button mat-menu-item
-              [disabled]="loadingStatus.loading"
-              (click)="navigate(item)"
-              >
+          >
+            <button mat-menu-item [disabled]="loadingStatus.loading" (click)="navigate(item)">
               <mat-icon class="mr">{{ item.icon }}</mat-icon>
               <span>{{ item.label }}</span>
             </button>
@@ -69,14 +63,10 @@
   </mat-toolbar-row>
 
   @if (currentPage === MenuLabel.Files) {
-    <mat-toolbar-row id="file-explorer-toolbar"
-      >
+    <mat-toolbar-row id="file-explorer-toolbar">
       <div class="file-explorer-toolbar-buttons">
         @if (currentFolder) {
-          <button mat-icon-button
-            [disabled]="loadingStatus.loading"
-            (click)="refreshFolder()"
-            >
+          <button mat-icon-button [disabled]="loadingStatus.loading" (click)="refreshFolder()">
             <mat-icon>refresh</mat-icon>
           </button>
         }
@@ -90,15 +80,13 @@
   }
 
   @if (currentPage === MenuLabel.Queue) {
-    <mat-toolbar-row
-      class="queue-row">
-      <app-queue-edit-form/>
+    <mat-toolbar-row class="queue-row">
+      <app-queue-edit-form />
     </mat-toolbar-row>
   }
 
   @if (currentPage === MenuLabel.Tracklist) {
-    <mat-toolbar-row
-      class="queue-row">
+    <mat-toolbar-row class="queue-row">
       <app-tracklist-toolbar />
     </mat-toolbar-row>
   }

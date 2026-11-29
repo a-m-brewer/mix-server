@@ -1,4 +1,4 @@
-import {HubConnection, HubConnectionState} from "@microsoft/signalr";
+import {HubConnection, HubConnectionState} from '@microsoft/signalr';
 
 export abstract class SignalrClientBase {
   protected connection: HubConnection | null | undefined = null;
@@ -10,8 +10,7 @@ export abstract class SignalrClientBase {
 
     if (value) {
       this.connection.send(methodName, value).then();
-    }
-    else {
+    } else {
       this.connection.send(methodName).then();
     }
   }

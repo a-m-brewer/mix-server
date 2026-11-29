@@ -9,11 +9,9 @@
     @if (!data || !data.username || data.username === '') {
       <mat-form-field class="form-field-block">
         <mat-label>Username</mat-label>
-        <input type="text" autocorrect="off" autocomplete="off" matInput [formControlName]="usernameKey">
+        <input type="text" autocorrect="off" autocomplete="off" matInput [formControlName]="usernameKey" />
         @if (form.get(usernameKey)?.hasError('required')) {
-          <mat-error>
-            A username is required
-          </mat-error>
+          <mat-error> A username is required </mat-error>
         }
       </mat-form-field>
     }
@@ -25,10 +23,5 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button [mat-dialog-close]="null">Cancel</button>
-  <button mat-button
-    color="primary"
-    cdkFocusInitial
-    (click)="onSubmit()">
-    Submit
-  </button>
+  <button mat-button color="primary" cdkFocusInitial (click)="onSubmit()">Submit</button>
 </mat-dialog-actions>

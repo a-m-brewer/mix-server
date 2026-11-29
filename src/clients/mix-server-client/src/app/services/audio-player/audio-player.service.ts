@@ -1,29 +1,22 @@
 import {Injectable} from '@angular/core';
-import {CurrentPlaybackSessionRepositoryService} from "../repositories/current-playback-session-repository.service";
-import {
-  BehaviorSubject, combineLatest,
-  combineLatestWith,
-  filter, firstValueFrom,
-  map,
-  Observable,
-  sampleTime
-} from "rxjs";
-import {StreamUrlService} from "../converters/stream-url.service";
-import {AudioSessionService} from "./audio-session.service";
-import {AudioElementRepositoryService} from "./audio-element-repository.service";
-import {PlaybackSession} from "../repositories/models/playback-session";
-import {ToastService} from "../toasts/toast-service";
-import {QueueRepositoryService} from "../repositories/queue-repository.service";
-import {FileExplorerFileNode} from "../../main-content/file-explorer/models/file-explorer-file-node";
-import {AudioPlayerStateService} from "./audio-player-state.service";
-import {AuthenticationService} from "../auth/authentication.service";
-import {LoadingRepositoryService} from "../repositories/loading-repository.service";
-import {DeviceRepositoryService} from "../repositories/device-repository.service";
-import {SessionService} from "../sessions/session.service";
-import {PlaybackGrantedEvent} from "../repositories/models/playback-granted-event";
-import {Mutex} from "async-mutex";
-import {timespanToTotalSeconds} from "../../utils/timespan-helpers";
-import {PlaybackDeviceService} from "./playback-device.service";
+import {CurrentPlaybackSessionRepositoryService} from '../repositories/current-playback-session-repository.service';
+import {BehaviorSubject, combineLatest, combineLatestWith, filter, firstValueFrom, map, Observable, sampleTime} from 'rxjs';
+import {StreamUrlService} from '../converters/stream-url.service';
+import {AudioSessionService} from './audio-session.service';
+import {AudioElementRepositoryService} from './audio-element-repository.service';
+import {PlaybackSession} from '../repositories/models/playback-session';
+import {ToastService} from '../toasts/toast-service';
+import {QueueRepositoryService} from '../repositories/queue-repository.service';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {AudioPlayerStateService} from './audio-player-state.service';
+import {AuthenticationService} from '../auth/authentication.service';
+import {LoadingRepositoryService} from '../repositories/loading-repository.service';
+import {DeviceRepositoryService} from '../repositories/device-repository.service';
+import {SessionService} from '../sessions/session.service';
+import {PlaybackGrantedEvent} from '../repositories/models/playback-granted-event';
+import {Mutex} from 'async-mutex';
+import {timespanToTotalSeconds} from '../../utils/timespan-helpers';
+import {PlaybackDeviceService} from './playback-device.service';
 
 @Injectable({
   providedIn: 'root'
@@ -43,84 +36,71 @@ export class AudioPlayerService {
   private _previousFile: FileExplorerFileNode | null | undefined;
   private _nextFile: FileExplorerFileNode | null | undefined;
 
-  constructor(private _audioElementRepository: AudioElementRepositoryService,
-              private _audioSession: AudioSessionService,
-              private _audioPlayerState: AudioPlayerStateService,
-              private _authenticationService: AuthenticationService,
-              private _deviceRepository: DeviceRepositoryService,
-              private _loadingRepository: LoadingRepositoryService,
-              private _playbackDeviceService: PlaybackDeviceService,
-              private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
-              private _queueRepository: QueueRepositoryService,
-              private _sessionService: SessionService,
-              private _streamUrlService: StreamUrlService,
-              private _toastService: ToastService) {
+  constructor(
+    private _audioElementRepository: AudioElementRepositoryService,
+    private _audioSession: AudioSessionService,
+    private _audioPlayerState: AudioPlayerStateService,
+    private _authenticationService: AuthenticationService,
+    private _deviceRepository: DeviceRepositoryService,
+    private _loadingRepository: LoadingRepositoryService,
+    private _playbackDeviceService: PlaybackDeviceService,
+    private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
+    private _queueRepository: QueueRepositoryService,
+    private _sessionService: SessionService,
+    private _streamUrlService: StreamUrlService,
+    private _toastService: ToastService
+  ) {
     this.audio.ontimeupdate = () => {
       this.updateTimeChangedBehaviourSubject();
-    }
+    };
 
     this.audio.onended = () => {
       this.handleOnSessionEnded();
-    }
+    };
 
     this.audio.ondurationchange = () => {
       this._clientDurationBehaviourSubject$.next(this.getSanitizedClientDuration());
-    }
+    };
 
-    this._playbackSessionRepository
-      .currentSession$
-      .subscribe(session => {
-        if (session) {
-          this.setCurrentSession(session);
-        } else {
-          this.clearSession();
-        }
-      });
+    this._playbackSessionRepository.currentSession$.subscribe(session => {
+      if (session) {
+        this.setCurrentSession(session);
+      } else {
+        this.clearSession();
+      }
+    });
 
-    this._queueRepository
-      .queuePosition$()
-      .subscribe(item => {
-        this._audioPlayerState.queueItemId = item?.id;
-      });
+    this._queueRepository.queuePosition$().subscribe(item => {
+      this._audioPlayerState.queueItemId = item?.id;
+    });
 
-    this._queueRepository
-      .nextQueueItem$()
-      .subscribe(item => {
-        this._nextFile = item?.file;
-      });
+    this._queueRepository.nextQueueItem$().subscribe(item => {
+      this._nextFile = item?.file;
+    });
 
-    this._queueRepository
-      .previousQueueItem$()
-      .subscribe(item => {
-        this._previousFile = item?.file;
-      })
+    this._queueRepository.previousQueueItem$().subscribe(item => {
+      this._previousFile = item?.file;
+    });
 
-    this._playbackSessionRepository
-      .currentState$
-      .subscribe(state => {
-        const delta = this.currentTime - state.currentTime;
-        if (this.isCurrentPlaybackDevice && delta === 0) {
-          return;
-        }
-        this.currentTime = state.currentTime;
-      });
+    this._playbackSessionRepository.currentState$.subscribe(state => {
+      const delta = this.currentTime - state.currentTime;
+      if (this.isCurrentPlaybackDevice && delta === 0) {
+        return;
+      }
+      this.currentTime = state.currentTime;
+    });
 
-    this._playbackSessionRepository
-      .pauseRequested$
-      .subscribe(_ => {
-        this.handlePauseRequested();
-      });
+    this._playbackSessionRepository.pauseRequested$.subscribe(_ => {
+      this.handlePauseRequested();
+    });
 
-    this._playbackSessionRepository
-      .playbackGranted$
-      .subscribe(playbackGranted => {
-        this.handlePlaybackGranted(playbackGranted);
-      });
+    this._playbackSessionRepository.playbackGranted$.subscribe(playbackGranted => {
+      this.handlePlaybackGranted(playbackGranted);
+    });
 
-    this.sampleCurrentTime$(600)
-      .subscribe(currentTime => {
-        this.updatePlaybackState(currentTime);
-      });
+    this.sampleCurrentTime$(600).subscribe(currentTime => {
+      this.updatePlaybackState(currentTime);
+    });
   }
 
   public get currentTime$(): Observable<number> {
@@ -128,26 +108,27 @@ export class AudioPlayerService {
   }
 
   public get currentTimePercentage$(): Observable<number> {
-    return this._timeChangedBehaviourSubject$
-      .pipe(map(currentTime => {
+    return this._timeChangedBehaviourSubject$.pipe(
+      map(currentTime => {
         if (this.duration === 0 || currentTime === 0) {
           return 0;
         }
 
         return (currentTime / this.duration) * 100;
-      }));
+      })
+    );
   }
 
   public get audioControlsDisabled$(): Observable<boolean> {
-    return combineLatest(
-      [
-        this._playbackDeviceService.requestPlaybackDevice$,
-        this._authenticationService.connected$,
-        this._loadingRepository.status$()
-      ])
-      .pipe(map(([device, connected, loadingStatus]) => {
+    return combineLatest([
+      this._playbackDeviceService.requestPlaybackDevice$,
+      this._authenticationService.connected$,
+      this._loadingRepository.status$()
+    ]).pipe(
+      map(([device, connected, loadingStatus]) => {
         return !connected || (!!device && !(device.interactedWith || device.isCurrentDevice)) || loadingStatus.loading;
-      }));
+      })
+    );
   }
 
   public get playbackDisabled$(): Observable<boolean> {
@@ -155,38 +136,35 @@ export class AudioPlayerService {
       this.audioControlsDisabled$,
       this._playbackSessionRepository.currentSession$,
       this._playbackDeviceService.requestPlaybackDevice$
-    ])
-      .pipe(map(([disabled, session, device]) => {
+    ]).pipe(
+      map(([disabled, session, device]) => {
         return disabled || !session || !device || !device.canPlay(session.currentNode);
-      }));
+      })
+    );
   }
 
   public get previousItemDisabled$(): Observable<boolean> {
-    return this.audioControlsDisabled$
-      .pipe(combineLatestWith(this._queueRepository.queue$()))
-      .pipe(map(([disabled, queue]) => {
-        return disabled ||
-          !queue ||
-          !queue.previousQueuePosition;
-      }));
+    return this.audioControlsDisabled$.pipe(combineLatestWith(this._queueRepository.queue$())).pipe(
+      map(([disabled, queue]) => {
+        return disabled || !queue || !queue.previousQueuePosition;
+      })
+    );
   }
 
   public get nextItemDisabled$(): Observable<boolean> {
-    return this.audioControlsDisabled$
-      .pipe(combineLatestWith(this._queueRepository.queue$()))
-      .pipe(map(([disabled, queue]) => {
-        return disabled ||
-          !queue ||
-          !queue.nextQueuePosition;
-      }));
+    return this.audioControlsDisabled$.pipe(combineLatestWith(this._queueRepository.queue$())).pipe(
+      map(([disabled, queue]) => {
+        return disabled || !queue || !queue.nextQueuePosition;
+      })
+    );
   }
 
   public get isCurrentPlaybackDevice$(): Observable<boolean> {
-    return this._playbackSessionRepository.currentPlaybackDevice$
-      .pipe(combineLatestWith(this._deviceRepository.currentDevice$))
-      .pipe(map(([currentPlaybackDeviceId, device]) => {
+    return this._playbackSessionRepository.currentPlaybackDevice$.pipe(combineLatestWith(this._deviceRepository.currentDevice$)).pipe(
+      map(([currentPlaybackDeviceId, device]) => {
         return !!currentPlaybackDeviceId && !!device && currentPlaybackDeviceId === device.id;
-      }));
+      })
+    );
   }
 
   private get isCurrentPlaybackDevice(): boolean {
@@ -194,48 +172,48 @@ export class AudioPlayerService {
   }
 
   public get playing$(): Observable<boolean> {
-    return this.isCurrentPlaybackDevice$
-      .pipe(combineLatestWith(this._playbackSessionRepository.currentSessionPlaying$))
-      .pipe(map(([isCurrentPlaybackDevice, currentSessionPlaying]) => {
-        return isCurrentPlaybackDevice
-          ? this.playing
-          : currentSessionPlaying;
-      }));
+    return this.isCurrentPlaybackDevice$.pipe(combineLatestWith(this._playbackSessionRepository.currentSessionPlaying$)).pipe(
+      map(([isCurrentPlaybackDevice, currentSessionPlaying]) => {
+        return isCurrentPlaybackDevice ? this.playing : currentSessionPlaying;
+      })
+    );
   }
 
   public get currentCueIndex$(): Observable<number> {
     return this.sampleCurrentTime$(500, false)
       .pipe(combineLatestWith(this._playbackSessionRepository.currentSession$))
-      .pipe(map(([currentTime, session]) => {
-        if (session?.currentNode.metadata.mediaInfo) {
-          for (let i = session.currentNode.metadata.mediaInfo.tracklist.controls.cues.controls.length - 1; i >= 0; i--) {
-            const cue = session.currentNode.metadata.mediaInfo.tracklist.controls.cues.controls[i].value.cue;
-            if (!cue) {
-              continue;
-            }
+      .pipe(
+        map(([currentTime, session]) => {
+          if (session?.currentNode.metadata.mediaInfo) {
+            for (let i = session.currentNode.metadata.mediaInfo.tracklist.controls.cues.controls.length - 1; i >= 0; i--) {
+              const cue = session.currentNode.metadata.mediaInfo.tracklist.controls.cues.controls[i].value.cue;
+              if (!cue) {
+                continue;
+              }
 
-            const cueStartTimeSeconds = timespanToTotalSeconds(cue);
+              const cueStartTimeSeconds = timespanToTotalSeconds(cue);
 
-            if (cueStartTimeSeconds <= currentTime) {
-              return i;
+              if (cueStartTimeSeconds <= currentTime) {
+                return i;
+              }
             }
           }
-        }
 
-        return -1;
-      }));
+          return -1;
+        })
+      );
   }
 
   public get currentCue$() {
-    return this.currentCueIndex$
-      .pipe(combineLatestWith(this._playbackSessionRepository.currentSession$))
-      .pipe(map(([cueIndex, session]) => {
+    return this.currentCueIndex$.pipe(combineLatestWith(this._playbackSessionRepository.currentSession$)).pipe(
+      map(([cueIndex, session]) => {
         if (session?.currentNode.metadata.mediaInfo) {
           return session.currentNode.metadata.mediaInfo.tracklist.controls.cues.controls[cueIndex]?.value;
         }
 
         return null;
-      }));
+      })
+    );
   }
 
   public sampleCurrentTime$(ms: number, onlyPlaying = true): Observable<number> {
@@ -247,7 +225,7 @@ export class AudioPlayerService {
   }
 
   public get playing(): boolean {
-    return this._playbackGranted && this.audio.duration > 0 && !this.audio.paused
+    return this._playbackGranted && this.audio.duration > 0 && !this.audio.paused;
   }
 
   public get currentTime(): number {
@@ -296,14 +274,13 @@ export class AudioPlayerService {
   public requestPause(): void {
     this._playbackGranted = false;
 
-    firstValueFrom(this.isCurrentPlaybackDevice$)
-      .then(isCurrentPlaybackDevice => {
-        if (isCurrentPlaybackDevice) {
-          this.handlePauseRequested();
-        } else {
-          this._playbackSessionRepository.requestPause();
-        }
-      });
+    firstValueFrom(this.isCurrentPlaybackDevice$).then(isCurrentPlaybackDevice => {
+      if (isCurrentPlaybackDevice) {
+        this.handlePauseRequested();
+      } else {
+        this._playbackSessionRepository.requestPause();
+      }
+    });
   }
 
   public seek(time: number): void {
@@ -343,43 +320,45 @@ export class AudioPlayerService {
         .withSeekTo();
 
       if (this._nextFile) {
-        this._audioSession
-          .withNextTrackActionHandler(() => {
-            if (!this._nextFile) {
-              return
-            }
+        this._audioSession.withNextTrackActionHandler(() => {
+          if (!this._nextFile) {
+            return;
+          }
 
-            this._sessionService.skip();
-          })
+          this._sessionService.skip();
+        });
       } else {
-        this._audioSession
-          .withNextTrackActionHandler(null);
+        this._audioSession.withNextTrackActionHandler(null);
       }
 
       if (this._previousFile) {
-        this._audioSession
-          .withPreviousTrackActionHandler(() => {
-            if (!this._previousFile) {
-              return
-            }
+        this._audioSession.withPreviousTrackActionHandler(() => {
+          if (!this._previousFile) {
+            return;
+          }
 
-            this._sessionService.back();
-          })
+          this._sessionService.back();
+        });
       } else {
-        this._audioSession
-          .withPreviousTrackActionHandler(null);
+        this._audioSession.withPreviousTrackActionHandler(null);
       }
 
       this.setPlaying();
     } catch (err) {
       if (err instanceof DOMException) {
         if (err.name === 'NotSupportedError') {
-          this._toastService.error(`${this._playbackSessionRepository.currentSession?.currentNode?.path.fileName} unsupported`, 'Not Supported');
+          this._toastService.error(
+            `${this._playbackSessionRepository.currentSession?.currentNode?.path.fileName} unsupported`,
+            'Not Supported'
+          );
           this._sessionService.clearSession();
           this._loadingRepository.stopLoadingAction('RequestPlayback');
         } else {
           console.error(err);
-          this._toastService.error(`${this._playbackSessionRepository.currentSession?.currentNode?.path.fileName}: ${err.message}`, err.name);
+          this._toastService.error(
+            `${this._playbackSessionRepository.currentSession?.currentNode?.path.fileName}: ${err.message}`,
+            err.name
+          );
         }
       } else if (err instanceof Error) {
         console.error(err);
@@ -457,7 +436,7 @@ export class AudioPlayerService {
     this._playbackSessionRepository.updatePlaybackState(currentTime);
 
     if (this.isCurrentPlaybackDevice) {
-      this._playbackSessionRepository.setDevicePlayingStateCurrentTime(currentTime)
+      this._playbackSessionRepository.setDevicePlayingStateCurrentTime(currentTime);
     }
   }
 
@@ -494,10 +473,10 @@ export class AudioPlayerService {
   }
 
   private getSanitizedClientDuration(): number {
-    return !!this.audio && !isNaN(this.audio.duration) ? this.audio.duration : 0
+    return !!this.audio && !isNaN(this.audio.duration) ? this.audio.duration : 0;
   }
 
   private getDuration(serverDuration: number, clientDuration: number): number {
-    return Math.max(serverDuration, clientDuration, 0)
+    return Math.max(serverDuration, clientDuration, 0);
   }
 }

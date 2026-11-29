@@ -1,5 +1,5 @@
-import {FormArray, FormControl, FormGroup} from "@angular/forms";
-import {TracklistPlayerType} from "../../../generated-clients/mix-server-clients";
+import {FormArray, FormControl, FormGroup} from '@angular/forms';
+import {TracklistPlayerType} from '../../../generated-clients/mix-server-clients';
 
 export interface PlayersForm {
   type: FormControl<TracklistPlayerType>;

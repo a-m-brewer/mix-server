@@ -1,13 +1,12 @@
-import {Injectable} from "@angular/core";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {ApiException, ProblemDetails} from "../../generated-clients/mix-server-clients";
+import {Injectable} from '@angular/core';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {ApiException, ProblemDetails} from '../../generated-clients/mix-server-clients';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ToastService {
-  constructor(private _snackBar: MatSnackBar) {
-  }
+  constructor(private _snackBar: MatSnackBar) {}
 
   public warning(message?: string, title?: string): void {
     this.open(message, title, 'toast-warning');
@@ -31,15 +30,12 @@ export class ToastService {
     if (err instanceof ProblemDetails) {
       const problem = err as ProblemDetails;
       this.error(`${extraMessage}${problem.detail}`, `${problem.status}: ${problem.title}`);
-    }
-    else if (err instanceof ApiException) {
+    } else if (err instanceof ApiException) {
       const title = err.status === 0 ? 'Network Error' : err.status.toString();
       this.error(`${extraMessage}${err.message}`, title);
-    }
-    else if (err instanceof Error) {
+    } else if (err instanceof Error) {
       this.error(`${extraMessage}${err.message}`, 'Error');
-    }
-    else {
+    } else {
       this.error(`${extraMessage}check console output`, 'Unknown Error');
     }
   }

@@ -5,26 +5,27 @@ import {
   FileExplorerFolderResponse,
   FileExplorerNodeResponse,
   FolderSortDto,
-  FolderSortMode,
-} from "../../generated-clients/mix-server-clients";
-import {FolderSort} from "../../main-content/file-explorer/models/folder-sort";
-import {FileExplorerFolderSortMode} from "../../main-content/file-explorer/enums/file-explorer-folder-sort-mode";
-import {FileExplorerNode} from "../../main-content/file-explorer/models/file-explorer-node";
-import {FileExplorerFileNode} from "../../main-content/file-explorer/models/file-explorer-file-node";
-import {FileExplorerFolderNode} from "../../main-content/file-explorer/models/file-explorer-folder-node";
-import {FileExplorerFolder} from "../../main-content/file-explorer/models/file-explorer-folder";
-import {FileMetadataConverterService} from "./file-metadata-converter.service";
-import {AudioElementRepositoryService} from "../audio-player/audio-element-repository.service";
-import {NodePathConverterService} from "./node-path-converter.service";
+  FolderSortMode
+} from '../../generated-clients/mix-server-clients';
+import {FolderSort} from '../../main-content/file-explorer/models/folder-sort';
+import {FileExplorerFolderSortMode} from '../../main-content/file-explorer/enums/file-explorer-folder-sort-mode';
+import {FileExplorerNode} from '../../main-content/file-explorer/models/file-explorer-node';
+import {FileExplorerFileNode} from '../../main-content/file-explorer/models/file-explorer-file-node';
+import {FileExplorerFolderNode} from '../../main-content/file-explorer/models/file-explorer-folder-node';
+import {FileExplorerFolder} from '../../main-content/file-explorer/models/file-explorer-folder';
+import {FileMetadataConverterService} from './file-metadata-converter.service';
+import {AudioElementRepositoryService} from '../audio-player/audio-element-repository.service';
+import {NodePathConverterService} from './node-path-converter.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FileExplorerNodeConverterService {
-  constructor(private _fileMetadataConverter: FileMetadataConverterService,
-              private _nodePathConverter: NodePathConverterService,
-              private _audioElementRepository: AudioElementRepositoryService) {
-  }
+  constructor(
+    private _fileMetadataConverter: FileMetadataConverterService,
+    private _nodePathConverter: NodePathConverterService,
+    private _audioElementRepository: AudioElementRepositoryService
+  ) {}
 
   public fromFileExplorerFolder(dto: FileExplorerFolderResponse): FileExplorerFolder {
     return new FileExplorerFolder(

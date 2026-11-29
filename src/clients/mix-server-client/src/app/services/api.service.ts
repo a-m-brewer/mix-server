@@ -1,19 +1,24 @@
 import {Injectable, InjectionToken, Injector} from '@angular/core';
-import {ToastService} from "./toasts/toast-service";
-import {LoadingRepositoryService} from "./repositories/loading-repository.service";
-import {firstValueFrom, Observable} from "rxjs";
+import {ToastService} from './toasts/toast-service';
+import {LoadingRepositoryService} from './repositories/loading-repository.service';
+import {firstValueFrom, Observable} from 'rxjs';
 import {
-  DeviceClient, NodeClient, NodeManagementClient,
+  DeviceClient,
+  NodeClient,
+  NodeManagementClient,
   ProblemDetails,
   QueueClient,
-  SessionClient, TracklistClient,
-  TranscodeClient, UserClient
-} from "../generated-clients/mix-server-clients";
+  SessionClient,
+  TracklistClient,
+  TranscodeClient,
+  UserClient
+} from '../generated-clients/mix-server-clients';
 
 export class ApiResult<T> {
-  constructor(public err?: any,
-              public result?: T) {
-  }
+  constructor(
+    public err?: any,
+    public result?: T
+  ) {}
 
   public success(action: (result: T) => void): ApiResult<T> {
     if (this.result) {
@@ -38,24 +43,25 @@ export interface ApiRequestOptions {
 }
 
 export abstract class ApiService<TClient> {
+  protected constructor(
+    private _client: TClient,
+    private _loadingRepository: LoadingRepositoryService,
+    private _toastService: ToastService
+  ) {}
 
-  protected constructor(private _client: TClient,
-                        private _loadingRepository: LoadingRepositoryService,
-                        private _toastService: ToastService) {
-  }
-
-  public async request<TResponse>(action: string | Array<string>,
-                                  call: (client: TClient) => Observable<TResponse>,
-                                  message: string | undefined,
-                                  options: ApiRequestOptions = {}): Promise<ApiResult<TResponse>> {
+  public async request<TResponse>(
+    action: string | Array<string>,
+    call: (client: TClient) => Observable<TResponse>,
+    message: string | undefined,
+    options: ApiRequestOptions = {}
+  ): Promise<ApiResult<TResponse>> {
     const validStatusCodes = options.validStatusCodes ?? [];
     const includeLoading = options.triggerLoading ?? true;
 
     if (includeLoading) {
       if (Array.isArray(action)) {
         this._loadingRepository.startLoadingIds(action);
-      }
-      else {
+      } else {
         this._loadingRepository.startLoading(action);
       }
     }
@@ -73,8 +79,7 @@ export abstract class ApiService<TClient> {
       if (includeLoading) {
         if (Array.isArray(action)) {
           this._loadingRepository.stopLoadingItems(action);
-        }
-        else {
+        } else {
           this._loadingRepository.stopLoading(action);
         }
       }
@@ -86,9 +91,7 @@ export abstract class ApiService<TClient> {
   providedIn: 'root'
 })
 export class DeviceApiService extends ApiService<DeviceClient> {
-  constructor(_client: DeviceClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: DeviceClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }
@@ -97,9 +100,7 @@ export class DeviceApiService extends ApiService<DeviceClient> {
   providedIn: 'root'
 })
 export class NodeApiService extends ApiService<NodeClient> {
-  constructor(_client: NodeClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: NodeClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }
@@ -108,53 +109,43 @@ export class NodeApiService extends ApiService<NodeClient> {
   providedIn: 'root'
 })
 export class NodeManagementApiService extends ApiService<NodeManagementClient> {
-  constructor(_client: NodeManagementClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: NodeManagementClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class SessionApiService extends ApiService<SessionClient> {
-    constructor(_client: SessionClient,
-                _toastService: ToastService,
-                _loadingRepository: LoadingRepositoryService) {
-        super(_client, _loadingRepository, _toastService);
-    }
+  constructor(_client: SessionClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
+    super(_client, _loadingRepository, _toastService);
+  }
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class TracklistApiService extends ApiService<TracklistClient> {
-  constructor(_client: TracklistClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: TracklistClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class QueueApiService extends ApiService<QueueClient> {
-    constructor(_client: QueueClient,
-                _toastService: ToastService,
-                _loadingRepository: LoadingRepositoryService) {
-        super(_client, _loadingRepository, _toastService);
-    }
+  constructor(_client: QueueClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
+    super(_client, _loadingRepository, _toastService);
+  }
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class TranscodeApiService extends ApiService<TranscodeClient> {
-  constructor(_client: TranscodeClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: TranscodeClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }
@@ -163,9 +154,7 @@ export class TranscodeApiService extends ApiService<TranscodeClient> {
   providedIn: 'root'
 })
 export class UserApiService extends ApiService<UserClient> {
-  constructor(_client: UserClient,
-              _toastService: ToastService,
-              _loadingRepository: LoadingRepositoryService) {
+  constructor(_client: UserClient, _toastService: ToastService, _loadingRepository: LoadingRepositoryService) {
     super(_client, _loadingRepository, _toastService);
   }
 }

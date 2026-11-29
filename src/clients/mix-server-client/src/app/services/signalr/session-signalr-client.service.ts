@@ -1,17 +1,18 @@
 import {Injectable} from '@angular/core';
-import {ISignalrClient} from "./signalr-client.interface";
-import {HubConnection, HubConnectionState} from "@microsoft/signalr";
+import {ISignalrClient} from './signalr-client.interface';
+import {HubConnection, HubConnectionState} from '@microsoft/signalr';
 import {
-  CurrentSessionUpdatedEventDto, PlaybackGrantedDto,
+  CurrentSessionUpdatedEventDto,
+  PlaybackGrantedDto,
   PlaybackStateDto,
   SignalRUpdatePlaybackStateCommand
-} from "../../generated-clients/mix-server-clients";
-import {Observable, Subject} from "rxjs";
-import {PlaybackSession} from "../repositories/models/playback-session";
-import {PlaybackSessionConverterService} from "../converters/playback-session-converter.service";
-import {PlaybackState} from "../repositories/models/playback-state";
-import {SignalrClientBase} from "./signalr-client-base";
-import {PlaybackGranted} from "../repositories/models/playback-granted";
+} from '../../generated-clients/mix-server-clients';
+import {Observable, Subject} from 'rxjs';
+import {PlaybackSession} from '../repositories/models/playback-session';
+import {PlaybackSessionConverterService} from '../converters/playback-session-converter.service';
+import {PlaybackState} from '../repositories/models/playback-state';
+import {SignalrClientBase} from './signalr-client-base';
+import {PlaybackGranted} from '../repositories/models/playback-granted';
 
 @Injectable({
   providedIn: 'root'
@@ -44,24 +45,15 @@ export class SessionSignalrClientService extends SignalrClientBase implements IS
 
   public registerMethods(connection: HubConnection): void {
     this.connection = connection;
-    connection.on(
-      'CurrentSessionUpdated',
-      (currentSessionResponse: object) => this.handleCurrentSessionUpdated(CurrentSessionUpdatedEventDto.fromJS(currentSessionResponse)));
-
-    connection.on(
-      'PlaybackStateUpdated',
-      (obj: object) => this.handlePlaybackStateUpdated(PlaybackStateDto.fromJS(obj))
+    connection.on('CurrentSessionUpdated', (currentSessionResponse: object) =>
+      this.handleCurrentSessionUpdated(CurrentSessionUpdatedEventDto.fromJS(currentSessionResponse))
     );
 
-    connection.on(
-      'PauseRequested',
-      () => this.handlePauseRequested()
-    )
+    connection.on('PlaybackStateUpdated', (obj: object) => this.handlePlaybackStateUpdated(PlaybackStateDto.fromJS(obj)));
 
-    connection.on(
-      'PlaybackGranted',
-      (obj: object) => this.handlePlaybackGranted(PlaybackGrantedDto.fromJS(obj))
-    )
+    connection.on('PauseRequested', () => this.handlePauseRequested());
+
+    connection.on('PlaybackGranted', (obj: object) => this.handlePlaybackGranted(PlaybackGrantedDto.fromJS(obj)));
   }
 
   private handleCurrentSessionUpdated(playbackSessionDto: CurrentSessionUpdatedEventDto): void {
@@ -85,8 +77,11 @@ export class SessionSignalrClientService extends SignalrClientBase implements IS
   }
 
   public updatePlaybackState(currentTime: number): void {
-    this.send("UpdatePlaybackState", new SignalRUpdatePlaybackStateCommand({
-      currentTime
-    }).toJSON())
+    this.send(
+      'UpdatePlaybackState',
+      new SignalRUpdatePlaybackStateCommand({
+        currentTime
+      }).toJSON()
+    );
   }
 }
