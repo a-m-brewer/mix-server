@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MixServer.Application.Sessions.Converters;
 using MixServer.Application.Sessions.Dtos;
@@ -22,11 +23,14 @@ public class RequestPlaybackCommandHandler(
     IDeviceTrackingService deviceTrackingService,
     IFolderCacheService folderCacheService,
     ILogger<RequestPlaybackCommandHandler> logger,
-    IPlaybackTrackingAccessor playbackTrackingAccessor)
+    IPlaybackTrackingAccessor playbackTrackingAccessor,
+    IValidator<RequestPlaybackCommand> validator)
     : ICommandHandler<RequestPlaybackCommand, PlaybackGrantedDto>
 {
     public async Task<PlaybackGrantedDto> HandleAsync(RequestPlaybackCommand request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         var playbackState = await playbackTrackingAccessor.GetPlaybackStateAsync(cancellationToken);
 
         var requestDeviceId = request.DeviceId ?? currentDeviceRepository.DeviceId;

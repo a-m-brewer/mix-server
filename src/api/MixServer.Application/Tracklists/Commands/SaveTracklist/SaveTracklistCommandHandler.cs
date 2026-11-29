@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Interfaces;
@@ -11,11 +12,14 @@ namespace MixServer.Application.Tracklists.Commands.SaveTracklist;
 
 public class SaveTracklistCommandHandler(
     ICurrentUserRepository currentUserRepository,
-    ITracklistTagService tracklistTagService)
+    ITracklistTagService tracklistTagService,
+    IValidator<SaveTracklistCommand> validator)
     : ICommandHandler<SaveTracklistCommand, SaveTracklistResponse>
 {
     public async Task<SaveTracklistResponse> HandleAsync(SaveTracklistCommand request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         var user = await currentUserRepository.GetCurrentUserAsync();
         await currentUserRepository.LoadCurrentPlaybackSessionAsync(cancellationToken);
 

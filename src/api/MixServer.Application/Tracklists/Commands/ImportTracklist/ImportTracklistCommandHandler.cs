@@ -1,3 +1,4 @@
+using FluentValidation;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Interfaces;
 using MixServer.Domain.Tracklists.Dtos.Import;
@@ -5,10 +6,12 @@ using Newtonsoft.Json;
 
 namespace MixServer.Application.Tracklists.Commands.ImportTracklist;
 
-public class ImportTracklistCommandHandler : ICommandHandler<ImportTracklistCommand, ImportTracklistResponse>
+public class ImportTracklistCommandHandler(IValidator<ImportTracklistCommand> validator) : ICommandHandler<ImportTracklistCommand, ImportTracklistResponse>
 {
     public async Task<ImportTracklistResponse> HandleAsync(ImportTracklistCommand request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         await using var stream = request.File.OpenReadStream();
         using var reader = new StreamReader(stream);
         await using var jsonReader = new JsonTextReader(reader);
