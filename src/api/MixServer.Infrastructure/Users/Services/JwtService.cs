@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MixServer.Domain.Exceptions;
 using MixServer.Domain.Sessions.Models;
+using MixServer.Domain.Utilities;
 using MixServer.Infrastructure.Server.Settings;
 using MixServer.Infrastructure.Users.Settings;
 
@@ -15,7 +16,8 @@ namespace MixServer.Infrastructure.Users.Services;
 
 public class JwtService(
     IOptions<HostSettings> hostSettings,
-    IOptions<JwtSettings> jwtSettings)
+    IOptions<JwtSettings> jwtSettings,
+    IDateTimeProvider dateTimeProvider)
     : IJwtService
 {
     public SigningCredentials GetSigningCredentials()
@@ -41,7 +43,7 @@ public class JwtService(
             issuer: jwtSettings.Value.ValidIssuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.Now.AddMinutes(Convert.ToDouble(jwtSettings.Value.ExpiryInMinutes)),
+            expires: dateTimeProvider.UtcNow.AddMinutes(Convert.ToDouble(jwtSettings.Value.ExpiryInMinutes)),
             signingCredentials: signingCredentials);
 
         return tokenOptions;
