@@ -31,6 +31,7 @@ describe('MixServerSignalrConnectionServiceService', () => {
   let connections: FakeHubConnection[];
   let factory: { buildConnection: Mock };
   let auth: { setServerConnectionStatus: Mock };
+  let folderClient: FolderSignalrClientService;
   let service: MixServerSignalrConnectionServiceService;
 
   beforeEach(() => {
@@ -44,12 +45,13 @@ describe('MixServerSignalrConnectionServiceService', () => {
       })
     };
     auth = { setServerConnectionStatus: vi.fn() };
+    folderClient = new FolderSignalrClientService({} as FileMetadataConverterService, {} as FileExplorerNodeConverterService, {} as NodePathConverterService);
 
     service = new MixServerSignalrConnectionServiceService(
       auth as unknown as AuthenticationService,
       factory as unknown as SignalrConnectionFactoryService,
       new DevicesSignalrClientService({} as DeviceConverterService),
-      new FolderSignalrClientService({} as FileMetadataConverterService, {} as FileExplorerNodeConverterService, {} as NodePathConverterService),
+      folderClient,
       new LogSignalrClientService(),
       new QueueSignalrClientService({} as QueueConverterService),
       new SessionSignalrClientService({} as PlaybackSessionConverterService),
@@ -121,13 +123,16 @@ describe('MixServerSignalrConnectionServiceService', () => {
   it('connect_Started_EmitsConnected', async () => {
     // Arrange
     const connected = vi.fn();
+    const folderClientConnected = vi.fn();
     service.connected$.subscribe(connected);
+    folderClient.connected$().subscribe(folderClientConnected);
 
     // Act
     await service.connect();
 
     // Assert
     expect(connected).toHaveBeenCalledTimes(1);
+    expect(folderClientConnected).toHaveBeenCalledTimes(1);
   });
 
   it('connect_StartFails_DoesNotEmitConnected', async () => {
@@ -152,13 +157,16 @@ describe('MixServerSignalrConnectionServiceService', () => {
     // Arrange
     await service.connect();
     const connected = vi.fn();
+    const folderClientConnected = vi.fn();
     service.connected$.subscribe(connected);
+    folderClient.connected$().subscribe(folderClientConnected);
 
     // Act
     connections[0].fireReconnected('new-connection-id');
 
     // Assert
     expect(connected).toHaveBeenCalledTimes(1);
+    expect(folderClientConnected).toHaveBeenCalledTimes(1);
   });
 
   it('disconnect_Connected_StopsConnectionOnce', async () => {

@@ -17,7 +17,6 @@ import { NodePathConverterService } from "../converters/node-path-converter.serv
 import { LoadingRepositoryService } from "../repositories/loading-repository.service";
 import { PlaybackDeviceRepositoryService } from "../repositories/playback-device-repository.service";
 import { FolderSignalrClientService } from "../signalr/folder-signalr-client.service";
-import { MixServerSignalrConnectionServiceService } from "../signalr/mix-server-signalr-connection-service.service";
 import { MediaInfoRemovedEvent, MediaInfoUpdatedEvent } from "../signalr/models/media-info-event";
 import { NodeCacheService } from "./node-cache.service";
 
@@ -82,13 +81,13 @@ describe('NodeCacheService', () => {
         nodeUpdated$: () => new Subject(),
         nodeDeleted$: () => new Subject(),
         mediaInfoUpdated$: () => mediaInfoUpdated$,
-        mediaInfoRemoved$: () => mediaInfoRemoved$
+        mediaInfoRemoved$: () => mediaInfoRemoved$,
+        connected$: () => connected$
       } as unknown as FolderSignalrClientService,
       loading,
       nodeApi as unknown as NodeApiService,
       {} as NodePathConverterService,
-      { requestPlaybackDevice$: new Subject(), requestPlaybackDevice: null } as unknown as PlaybackDeviceRepositoryService,
-      { connected$ } as unknown as MixServerSignalrConnectionServiceService);
+      { requestPlaybackDevice$: new Subject(), requestPlaybackDevice: null } as unknown as PlaybackDeviceRepositoryService);
   });
 
   // A request whose response the test releases, to send events while it is in flight

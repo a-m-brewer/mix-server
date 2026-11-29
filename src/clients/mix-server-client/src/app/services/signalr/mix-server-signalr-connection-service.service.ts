@@ -49,11 +49,11 @@ export class MixServerSignalrConnectionServiceService {
       console.error(err);
       this._authService.setServerConnectionStatus(ServerConnectionState.Disconnected, 'SignalR connection reconnecting');
     });
-    this._connection.onreconnected(() => this._connected$.next());
+    this._connection.onreconnected(() => this.onConnected());
     this.registerClientMethods();
 
     await this._connection.start()
-      .then(() => this._connected$.next())
+      .then(() => this.onConnected())
       .catch(() => this._authService.setServerConnectionStatus(ServerConnectionState.Disconnected, 'Failed to start SignalR connection'));
   }
 
@@ -64,6 +64,11 @@ export class MixServerSignalrConnectionServiceService {
 
     await this._connection.stop();
     this._connection = undefined;
+  }
+
+  private onConnected(): void {
+    this._folderClient.handleConnected();
+    this._connected$.next();
   }
 
   private registerClientMethods(): void {

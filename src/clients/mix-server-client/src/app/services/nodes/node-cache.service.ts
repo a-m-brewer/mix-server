@@ -20,7 +20,6 @@ import {NodeApiService} from "../api.service";
 import {NodePath, NodePathHeader} from "../../main-content/file-explorer/models/node-path";
 import {NodePathConverterService} from "../converters/node-path-converter.service";
 import {MediaInfo} from "../../main-content/file-explorer/models/media-info";
-import {MixServerSignalrConnectionServiceService} from "../signalr/mix-server-signalr-connection-service.service";
 
 @Injectable({
   providedIn: 'root'
@@ -37,8 +36,7 @@ export class NodeCacheService {
               private _loadingRepository: LoadingRepositoryService,
               private _nodeClient: NodeApiService,
               private _nodePathConverter: NodePathConverterService,
-              private _playbackDeviceService: PlaybackDeviceRepositoryService,
-              private _signalRConnection: MixServerSignalrConnectionServiceService) {
+              private _playbackDeviceService: PlaybackDeviceRepositoryService) {
     this._playbackDeviceService.requestPlaybackDevice$
       .subscribe(device => {
         const folders: { [key: string]: FileExplorerFolder } = {};
@@ -51,7 +49,7 @@ export class NodeCacheService {
 
     // After a server restart the cached folders were answered before their media info was read, and what was
     // announced for them while SignalR was (re)connecting was never received, so they are requested again.
-    this._signalRConnection.connected$
+    this._folderSignalRClient.connected$()
       .subscribe(() => {
         this._pendingMediaInfo.clear();
         Object.values(this._folders$.value)

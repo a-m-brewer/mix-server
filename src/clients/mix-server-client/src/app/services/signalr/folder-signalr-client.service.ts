@@ -24,6 +24,7 @@ export class FolderSignalrClientService implements ISignalrClient {
   private _nodeDeletedSubject$ = new Subject<NodeDeletedEvent>();
   private _mediaInfoUpdatedSubject$ = new Subject<MediaInfoUpdatedEvent>();
   private _mediaInfoRemovedSubject$ = new Subject<MediaInfoRemovedEvent>();
+  private _connectedSubject$ = new Subject<void>();
 
   constructor(private _fileMetadataConverter: FileMetadataConverterService,
               private _folderNodeConverter: FileExplorerNodeConverterService,
@@ -52,6 +53,16 @@ export class FolderSignalrClientService implements ISignalrClient {
 
   public mediaInfoRemoved$(): Observable<MediaInfoRemovedEvent> {
     return this._mediaInfoRemovedSubject$.asObservable();
+  }
+
+  // Same as MixServerSignalrConnectionServiceService.connected$, for services the SignalR clients depend on
+  // (e.g. the node cache via the queue and session converters), which cannot depend on the connection service.
+  public connected$(): Observable<void> {
+    return this._connectedSubject$.asObservable();
+  }
+
+  public handleConnected(): void {
+    this._connectedSubject$.next();
   }
 
   registerMethods(connection: HubConnection): void {
