@@ -1,4 +1,4 @@
-import {Directive, ElementRef, inject} from '@angular/core';
+import {Directive} from '@angular/core';
 
 @Directive({
   selector: '[appNodeListItemTitle]',
@@ -6,9 +6,4 @@ import {Directive, ElementRef, inject} from '@angular/core';
     class: 'node-list-item-content-text-title'
   }
 })
-export class NodeListItemTitleDirective {
-  _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-
-  constructor(...args: unknown[]);
-  constructor() {}
-}
+export class NodeListItemTitleDirective {}
