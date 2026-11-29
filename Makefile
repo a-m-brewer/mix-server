@@ -31,6 +31,8 @@ lint: client-deps
 	./scripts/check-e2e.test.sh
 	./scripts/check-root-services.sh
 	./scripts/check-root-services.test.sh
+	./scripts/check-integration-test-sleeps.sh
+	./scripts/check-integration-test-sleeps.test.sh
 	./scripts/check-build-warnings.test.sh
 	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
