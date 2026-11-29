@@ -195,12 +195,14 @@ export class NodeCacheService {
     );
   }
 
-  public async loadDirectory(path: NodePathHeader): Promise<NodePathHeader> {
+  // background: a preload (e.g. the folders of the queue), not the user opening a folder. It must not set the
+  // app-wide loading state, which makes rows and controls ignore clicks; _fetching still guards it while in flight.
+  public async loadDirectory(path: NodePathHeader, background = false): Promise<NodePathHeader> {
     if (this._folders$.value[path.key]) {
       return path;
     }
 
-    return this.fetchDirectory(path);
+    return this.fetchDirectory(path, !background);
   }
 
   private async fetchDirectory(path: NodePathHeader, triggerLoading = true): Promise<NodePathHeader> {

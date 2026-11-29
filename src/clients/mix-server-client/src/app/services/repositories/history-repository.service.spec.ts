@@ -35,7 +35,9 @@ describe('HistoryRepositoryService', () => {
     // Assert
     expect(result).toEqual([session]);
     expect(sessionClient.request).toHaveBeenCalledTimes(1);
-    expect(sessionClient.request).toHaveBeenCalledWith('LoadHistoryRange-0-25', expect.any(Function), 'Failed to fetch history');
+    expect(sessionClient.request).toHaveBeenCalledWith('LoadHistoryRange-0-25', expect.any(Function), 'Failed to fetch history', {
+      triggerLoading: false
+    });
     expect(playbackSessionConverter.fromDto).toHaveBeenCalledTimes(1);
     expect(playbackSessionConverter.fromDto).toHaveBeenCalledWith(dto);
   });

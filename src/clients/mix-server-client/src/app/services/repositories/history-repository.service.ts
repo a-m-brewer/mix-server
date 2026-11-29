@@ -14,7 +14,11 @@ export class HistoryRepositoryService {
 
   public async fetchRange(startIndex: number, endIndex: number): Promise<PlaybackSession[]> {
     const loadingId = `LoadHistoryRange-${startIndex}-${endIndex}`;
-    const result = await this._sessionClient.request(loadingId, c => c.history(startIndex, endIndex), 'Failed to fetch history');
+    // In the background: the history page fetches on connect and while scrolling; HistoryDataSource guards against
+    // overlapping fetches itself.
+    const result = await this._sessionClient.request(loadingId, c => c.history(startIndex, endIndex), 'Failed to fetch history', {
+      triggerLoading: false
+    });
 
     const history = result.result;
     if (!history || !history.sessions) {

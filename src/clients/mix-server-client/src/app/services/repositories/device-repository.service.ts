@@ -20,10 +20,11 @@ export class DeviceRepositoryService {
     private _deviceClient: DeviceApiService,
     private _deviceSignalRClient: DevicesSignalrClientService
   ) {
+    // Fired on every login, so in the background: rows and controls ignore clicks while anything is loading.
     _authenticationService.connected$.subscribe(connected => {
       if (connected) {
         this._deviceClient
-          .request('GetDevices', c => c.devices(), 'Failed to fetch user devices')
+          .request('GetDevices', c => c.devices(), 'Failed to fetch user devices', {triggerLoading: false})
           .then(result =>
             result.success(dto => {
               const devices = _deviceConverter.fromDtoList(dto.devices);

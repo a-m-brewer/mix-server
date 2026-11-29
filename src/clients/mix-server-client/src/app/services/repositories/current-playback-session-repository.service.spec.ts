@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {HubConnectionState} from '@microsoft/signalr';
-import {BehaviorSubject, firstValueFrom, Observable, of, throwError} from 'rxjs';
+import {BehaviorSubject, firstValueFrom, NEVER, Observable, of, Subject, throwError} from 'rxjs';
 import {
   PlaybackGrantedDto,
   PlaybackSessionDto,
@@ -114,6 +114,65 @@ describe('CurrentPlaybackSessionRepositoryService', () => {
   });
 
   describe('sync on connect', () => {
+    it('connected_SyncInFlight_LeavesGlobalLoadingStateFalse', async () => {
+      // Arrange
+      // Fired on every login: rows and player controls ignore input while the app-wide loading state is set
+      sessionClient.syncPlaybackSession.mockReturnValue(NEVER);
+
+      // Act
+      status$.next(ServerConnectionState.Connected);
+      await flushPromises();
+
+      // Assert
+      expect(sessionClient.syncPlaybackSession).toHaveBeenCalledTimes(1);
+      expect(loading.status.loading).toBe(false);
+    });
+
+    it('connected_SessionChangedWhileSyncInFlight_KeepsTheNewerSession', async () => {
+      // Arrange
+      // The sync no longer blocks clicks, so a file can be played (or another device's session arrive) before it answers
+      const response$ = new Subject<SyncPlaybackSessionResponse>();
+      sessionClient.syncPlaybackSession.mockReturnValue(response$);
+      status$.next(ServerConnectionState.Connected);
+      await flushPromises();
+      const newer = await loadSession(sessionJson('newer'));
+
+      // Act
+      response$.next(syncResponse(false, sessionJson('stale')));
+      await flushPromises();
+
+      // Assert
+      expect(service.currentSession).toBe(newer);
+    });
+
+    it('connected_SessionChangedWhileSyncInFlight_404KeepsTheNewerSession', async () => {
+      // Arrange
+      const response$ = new Subject<SyncPlaybackSessionResponse>();
+      sessionClient.syncPlaybackSession.mockReturnValue(response$);
+      status$.next(ServerConnectionState.Connected);
+      await flushPromises();
+      const newer = await loadSession(sessionJson('newer'));
+
+      // Act
+      response$.error({status: 404});
+      await flushPromises();
+
+      // Assert
+      expect(service.currentSession).toBe(newer);
+    });
+
+    it('requestPlayback_UserAction_SetsGlobalLoadingStateWhileInFlight', async () => {
+      // Arrange
+      sessionClient.requestPlayback.mockReturnValue(NEVER);
+
+      // Act
+      void service.requestPlayback(thisDevice);
+      await flushPromises();
+
+      // Assert
+      expect(loading.status.isLoadingAction('RequestPlayback')).toBe(true);
+    });
+
     it('connected_WithoutLocalSession_SendsAudioStateAndLoadsServerSession', async () => {
       // Arrange
       audio.duration = 120;

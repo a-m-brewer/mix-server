@@ -60,10 +60,18 @@ export class CurrentPlaybackSessionRepositoryService {
               ),
             'Failed to sync playback session',
             {
-              validStatusCodes: [404]
+              validStatusCodes: [404],
+              // Fired on every login, so in the background: rows and controls ignore clicks while anything is loading.
+              triggerLoading: false
             }
           )
-          .then(result =>
+          .then(result => {
+            // Clicks are no longer blocked during the sync, so a file may have been played (or another device's
+            // session received) meanwhile: the sync answer is older than that and is dropped.
+            if (this.currentSession !== currentSession) {
+              return;
+            }
+
             result
               .success(dto => {
                 if (dto.useClientState) {
@@ -77,8 +85,8 @@ export class CurrentPlaybackSessionRepositoryService {
                 if (err?.status === 404) {
                   this.currentSession = null;
                 }
-              })
-          );
+              });
+          });
       }
 
       if (serverConnectionStatus === ServerConnectionState.Unauthorized) {
