@@ -56,6 +56,27 @@ public sealed class QueueFlowTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task user_items_after_the_same_folder_item_are_ordered_by_when_they_were_added_on_the_server_clock()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        var device = await _factory.CreateDeviceClientAsync(ct);
+        await device.PostAsync("api/session", new { nodePath = _first }, ct);
+        _factory.Clock.Offset = TimeSpan.FromHours(1);
+        await device.PostAsync<QueueDto>("api/queue", new { nodePath = _third }, ct);
+        _factory.Clock.Offset = TimeSpan.Zero;
+
+        // Act
+        var added = await device.PostAsync<QueueDto>("api/queue", new { nodePath = _second }, ct);
+
+        // Assert
+        added.Items.Select(i => (FileName(i), i.Type)).ShouldBe([
+            ("a-first.mp3", "Folder"), ("b-second.mp3", "User"), ("c-third.mp3", "User"),
+            ("b-second.mp3", "Folder"), ("c-third.mp3", "Folder")
+        ]);
+    }
+
+    [Fact]
     public async Task set_queue_position_moves_the_current_item_and_switches_the_session_to_its_file()
     {
         // Arrange

@@ -11,7 +11,7 @@ public sealed class UserQueueTests
 {
     private const string Root = "/music";
 
-    private readonly UserQueue _queue = new("user-1", new ReadWriteLock());
+    private readonly UserQueue _queue = new("user-1", new ReadWriteLock(), new DateTimeProvider());
 
     [Fact]
     public void regenerate_folder_queue_sort_items_queues_files_in_the_given_order_and_skips_files_without_a_path()

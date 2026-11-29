@@ -26,7 +26,10 @@ public class QueueRepository(IServiceProvider serviceProvider)
             return queue;
         }
 
-        var newQueue = new UserQueue(userId, serviceProvider.GetRequiredService<IReadWriteLock>());
+        var newQueue = new UserQueue(
+            userId,
+            serviceProvider.GetRequiredService<IReadWriteLock>(),
+            serviceProvider.GetRequiredService<IDateTimeProvider>());
         _queues[userId] = newQueue;
 
         return newQueue;

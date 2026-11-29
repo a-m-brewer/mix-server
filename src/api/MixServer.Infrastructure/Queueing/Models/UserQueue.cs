@@ -6,7 +6,7 @@ using MixServer.Domain.Utilities;
 
 namespace MixServer.Infrastructure.Queueing.Models;
 
-public class UserQueue(string userId, IReadWriteLock readWriteLock)
+public class UserQueue(string userId, IReadWriteLock readWriteLock, IDateTimeProvider dateTimeProvider)
 {
     private NodePath? _currentFolderPath;
 
@@ -127,7 +127,8 @@ public class UserQueue(string userId, IReadWriteLock readWriteLock)
             {
                 Id = Guid.NewGuid(),
                 NodePath = file.Path,
-                PreviousFolderItemId = CurrentFolderQueueItemPositionId
+                PreviousFolderItemId = CurrentFolderQueueItemPositionId,
+                Added = dateTimeProvider.UtcNow
             }));
     }
 
