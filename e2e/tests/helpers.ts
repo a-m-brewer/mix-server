@@ -35,7 +35,7 @@ export async function trackAudio(page: Page): Promise<void> {
 }
 
 /** The app's audio element state, or null if it never called play(). */
-export function audioState(page: Page): Promise<{paused: boolean, currentTime: number} | null> {
+export function audioState(page: Page): Promise<{paused: boolean; currentTime: number} | null> {
   return page.evaluate(() => {
     const audio = (window as unknown as {e2eAudio?: HTMLMediaElement}).e2eAudio;
     return audio ? {paused: audio.paused, currentTime: audio.currentTime} : null;
@@ -75,7 +75,7 @@ export const player = (page: Page) => ({
     const text = await page.locator('app-audio-progress-slider app-duration-display').first().innerText();
     const [hours, minutes, seconds] = text.trim().split(':').map(Number);
     return hours * 3600 + minutes * 60 + seconds;
-  },
+  }
 });
 
 /** Asserts this device is playing: pause button shown, its audio element playing and the shown position advancing. */
@@ -100,5 +100,8 @@ export async function addToQueue(page: Page, file: string): Promise<void> {
 }
 
 export async function navigateTo(page: Page, label: 'Files' | 'Queue' | 'History'): Promise<void> {
-  await page.locator('app-nav-bar').getByRole('button', {name: new RegExp(`${label}$`)}).click();
+  await page
+    .locator('app-nav-bar')
+    .getByRole('button', {name: new RegExp(`${label}$`)})
+    .click();
 }

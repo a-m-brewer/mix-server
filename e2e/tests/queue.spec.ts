@@ -13,8 +13,7 @@ test('a file added to the queue is shown on the queue page and plays next', asyn
   await navigateTo(page, 'Queue');
 
   // Assert
-  const userItem = page.locator('app-queue-page app-node-list-item')
-    .filter({has: page.getByText('person_add')});
+  const userItem = page.locator('app-queue-page app-node-list-item').filter({has: page.getByText('person_add')});
   await expect(userItem).toHaveCount(1);
   await expect(userItem).toContainText('03 High Tone');
 
