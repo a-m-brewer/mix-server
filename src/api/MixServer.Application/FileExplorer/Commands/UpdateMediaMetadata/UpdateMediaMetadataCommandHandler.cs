@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Threading.Tasks.Dataflow;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MixServer.Domain.Callbacks;
 using MixServer.Domain.FileExplorer.Models;
@@ -16,10 +17,13 @@ public class UpdateMediaMetadataCommandHandler(
     ILogger<UpdateMediaMetadataCommandHandler> logger,
     IMediaInfoCache mediaInfoCache,
     ITagBuilderFactory tagBuilderFactory,
-    ITracklistTagService tracklistTagService) : ICommandHandler<UpdateMediaMetadataRequest>
+    ITracklistTagService tracklistTagService,
+    IValidator<UpdateMediaMetadataRequest> validator) : ICommandHandler<UpdateMediaMetadataRequest>
 {
     public async Task HandleAsync(UpdateMediaMetadataRequest request, CancellationToken cancellationToken)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         var mediaInfos = new ConcurrentBag<MediaInfo>();
 
         var transformBlock = new TransformBlock<NodePath, MediaInfo?>(path =>

@@ -1,4 +1,5 @@
 using CliWrap;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MixServer.Domain.Interfaces;
@@ -15,10 +16,13 @@ public class ProcessTranscodeCommandHandler(
     ILogger<ProcessTranscodeCommandHandler> logger,
     ITranscodeCache transcodeCache,
     ITranscodeRepository transcodeRepository,
-    IOptions<TranscodeSettings> transcodeSettings) : ICommandHandler<TranscodeRequest>
+    IOptions<TranscodeSettings> transcodeSettings,
+    IValidator<TranscodeRequest> validator) : ICommandHandler<TranscodeRequest>
 {
     public async Task HandleAsync(TranscodeRequest request, CancellationToken cancellationToken)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         var transcode = await transcodeRepository.GetAsync(request.TranscodeId, cancellationToken);
 
         var transcodeIdString = transcode.Id.ToString();

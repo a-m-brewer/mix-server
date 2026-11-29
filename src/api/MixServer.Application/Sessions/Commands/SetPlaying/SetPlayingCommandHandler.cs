@@ -1,3 +1,4 @@
+using FluentValidation;
 using MixServer.Domain.Interfaces;
 using MixServer.Domain.Sessions.Services;
 using MixServer.Domain.Users.Repositories;
@@ -7,16 +8,17 @@ namespace MixServer.Application.Sessions.Commands.SetPlaying;
 
 public class SetPlayingCommandHandler(
     ICurrentUserRepository currentUserRepository,
-    IPlaybackTrackingService playbackTrackingService)
+    IPlaybackTrackingService playbackTrackingService,
+    IValidator<SetPlayingCommand> validator)
     : ICommandHandler<SetPlayingCommand>
 {
-    public Task HandleAsync(SetPlayingCommand request, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(SetPlayingCommand request, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
+
         playbackTrackingService.SetPlaying(
             currentUserRepository.CurrentUserId,
             request.Playing,
             TimeSpan.FromSeconds(request.CurrentTime));
-
-        return Task.CompletedTask;
     }
 }

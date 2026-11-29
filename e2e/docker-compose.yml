@@ -10,6 +10,9 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        # Empty locally (stock Ubuntu sources); CI sets a fallback mirror.
+        APT_MIRROR: ${APT_MIRROR:-}
     entrypoint: ["sh", "/e2e/start-server.sh"]
     volumes:
       - ./scripts/start-server.sh:/e2e/start-server.sh:ro

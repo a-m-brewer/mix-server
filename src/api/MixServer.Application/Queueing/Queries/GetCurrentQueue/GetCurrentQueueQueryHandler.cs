@@ -1,3 +1,4 @@
+using FluentValidation;
 using MixServer.Application.Queueing.Responses;
 using MixServer.Domain.Interfaces;
 using MixServer.Domain.Queueing.Entities;
@@ -8,11 +9,14 @@ namespace MixServer.Application.Queueing.Queries.GetCurrentQueue;
 public class GetCurrentQueueQueryHandler(
     IConverter<QueueSnapshot, QueueSnapshotDto> queueSnapshotDtoConverter,
     IConverter<QueueSnapshotItem, QueueSnapshotItemDto> queueSnapshotItemDtoConverter,
-    IQueueService queueService)
+    IQueueService queueService,
+    IValidator<GetCurrentQueueQuery> validator)
     : IQueryHandler<GetCurrentQueueQuery, QueueSnapshotDto>
 {
     public async Task<QueueSnapshotDto> HandleAsync(GetCurrentQueueQuery query, CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(query, cancellationToken);
+
         // If pagination parameters are provided, use range-based generation
         if (query.StartIndex.HasValue && query.EndIndex.HasValue)
         {
