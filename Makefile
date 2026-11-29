@@ -9,7 +9,7 @@ GENERATED_CLIENT_DIR := $(CLIENT_DIR)/src/app/generated-clients
 # The nswag CLI must match the NSwag.AspNetCore package the API references.
 NSWAG_VERSION := $(shell sed -n 's/.*"NSwag.AspNetCore" Version="\([^"]*\)".*/\1/p' $(API_PROJECT))
 
-.PHONY: bootstrap client-deps lint check-warnings verify-fast verify coverage verify-e2e check-generated-client test-unit test-image test-all
+.PHONY: bootstrap client-deps lint format check-warnings verify-fast verify coverage verify-e2e check-generated-client test-unit test-image test-all
 
 # Host dev environment setup (bash equivalent of scripts/dev-setup.ps1).
 bootstrap:
@@ -20,7 +20,7 @@ client-deps:
 	@test -d $(CLIENT_DIR)/node_modules || { echo "$(CLIENT_DIR)/node_modules is missing: run \`npm ci\` in $(CLIENT_DIR) (or \`make bootstrap\`)." >&2; exit 1; }
 
 # Repo guards, .NET formatting (whitespace, code style and analyzers) and the
-# Angular client's ESLint (same checks as CI). dotnet format needs restored
+# Angular client's ESLint and Prettier check (same checks as CI). dotnet format needs restored
 # projects (dotnet restore / make bootstrap).
 lint: client-deps
 	./scripts/check-tracked-files.sh
@@ -32,6 +32,11 @@ lint: client-deps
 	./scripts/check-build-warnings.test.sh
 	dotnet format MixServer.sln --verify-no-changes --no-restore
 	npm --prefix $(CLIENT_DIR) run lint
+	npm --prefix $(CLIENT_DIR) run format:check
+
+# Rewrites the client files that format:check covers with Prettier.
+format: client-deps
+	npm --prefix $(CLIENT_DIR) run format
 
 # Clean Release build of the solution; fails when the build fails or unless the
 # warning count equals EXPECTED_WARNINGS in scripts/check-build-warnings.sh (CI
