@@ -185,7 +185,7 @@ describe('NodeCacheService', () => {
     expect(await cachedMediaInfo('a.mp3')).toBeNull();
   });
 
-  it('mediaInfoUpdated_AppliedOnce_NotAppliedAgainToALaterResponse', async () => {
+  it('mediaInfoUpdated_AppliedToTheFirstResponse_NotToTheRefetchAfterReconnect', async () => {
     // Arrange
     mediaInfoUpdated$.next(updated('a.mp3'));
     await service.loadDirectory(folderPath);
