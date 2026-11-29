@@ -31,7 +31,15 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   private _sort$ = new BehaviorSubject<FolderSort>(FolderSort.Default);
 
   constructor(
-    private _fetchRange: (rootPath: string, relativePath: string, start: number, end: number) => Promise<FileExplorerFetchResult>
+    // background: a reload of the shown folder or a further page, not the user opening a folder. It must not set
+    // the app-wide loading state, which makes the rows ignore clicks.
+    private _fetchRange: (
+      rootPath: string,
+      relativePath: string,
+      start: number,
+      end: number,
+      background: boolean
+    ) => Promise<FileExplorerFetchResult>
   ) {
     super();
   }
@@ -72,10 +80,12 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
   }
 
   async loadFolder(path: NodePathHeader): Promise<void> {
+    // The same folder again (e.g. requested again once SignalR connects, right after login) is a reload.
+    const background = this._currentPath?.isEqual(path) ?? false;
     this._currentPath = path;
     this._pendingUpdates.clear();
     this._clearCache();
-    await this._fetchInitial();
+    await this._fetchInitial(background);
   }
 
   async reset(): Promise<void> {
@@ -84,7 +94,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
     }
 
     this._clearCache();
-    await this._fetchInitial();
+    await this._fetchInitial(true);
   }
 
   updateNodeMetadata(path: NodePath, updater: (node: FileExplorerNode) => void): void {
@@ -122,14 +132,14 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
     this._fetchingRanges.clear();
   }
 
-  private async _fetchInitial(): Promise<void> {
+  private async _fetchInitial(background: boolean): Promise<void> {
     if (!this._currentPath) {
       this._dataStream$.next([]);
       return;
     }
 
     try {
-      const result = await this._fetchRange(this._currentPath.rootPath, this._currentPath.relativePath, 0, 50);
+      const result = await this._fetchRange(this._currentPath.rootPath, this._currentPath.relativePath, 0, 50, background);
 
       // Check if folder changed during fetch
       if (!this._currentPath || this._currentPath.key !== (result.node.path?.key ?? '')) {
@@ -197,7 +207,7 @@ export class FileExplorerDataSource extends DataSource<FileExplorerNode | undefi
       const fetchStart = start;
       const fetchEnd = Math.min(end, start + 50);
 
-      const result = await this._fetchRange(fetchPath.rootPath, fetchPath.relativePath, fetchStart, fetchEnd);
+      const result = await this._fetchRange(fetchPath.rootPath, fetchPath.relativePath, fetchStart, fetchEnd, true);
 
       // Check if folder changed during fetch
       if (!this._currentPath || !this._currentPath.isEqual(fetchPath)) {
