@@ -19,6 +19,7 @@ import {MediaInfoUpdatedEventItem} from "../signalr/models/media-info-event";
 import {NodeApiService} from "../api.service";
 import {NodePath, NodePathHeader} from "../../main-content/file-explorer/models/node-path";
 import {NodePathConverterService} from "../converters/node-path-converter.service";
+import {MediaInfo} from "../../main-content/file-explorer/models/media-info";
 import {MixServerSignalrConnectionServiceService} from "../signalr/mix-server-signalr-connection-service.service";
 
 @Injectable({
@@ -26,6 +27,10 @@ import {MixServerSignalrConnectionServiceService} from "../signalr/mix-server-si
 })
 export class NodeCacheService {
   private _folders$ = new BehaviorSubject<{ [nodeKey: string]: FileExplorerFolder }>({});
+  // Media info announced for a folder that is not cached yet or is being requested (e.g. read in the background
+  // and announced before the folder response arrived), applied to the response. Latest per file name; dropped
+  // once applied and on (re)connect, when the cached folders are requested again.
+  private _pendingMediaInfo = new Map<string, Map<string, MediaInfo | null>>();
 
   constructor(private _fileExplorerNodeConverter: FileExplorerNodeConverterService,
               private _folderSignalRClient: FolderSignalrClientService,
@@ -48,6 +53,7 @@ export class NodeCacheService {
     // announced for them while SignalR was (re)connecting was never received, so they are requested again.
     this._signalRConnection.connected$
       .subscribe(() => {
+        this._pendingMediaInfo.clear();
         Object.values(this._folders$.value)
           .forEach(folder => void this.fetchDirectory(folder.node.path));
       });
@@ -107,6 +113,7 @@ export class NodeCacheService {
         const updatedFolders: { [absolutePath: string]: FileExplorerFolder } = {};
 
         Object.entries(groupedUpdates).forEach(([absolutePath, mediaInfos]) => {
+          this.holdMediaInfo(absolutePath, mediaInfos.map(f => [f.nodePath.fileName, f.info]));
           const parent = this._folders$.value[absolutePath];
           if (!parent) {
             return;
@@ -142,6 +149,7 @@ export class NodeCacheService {
         const updatedFolders: { [absolutePath: string]: FileExplorerFolder } = {};
 
         Object.entries(groupedUpdates).forEach(([absolutePath, mediaInfos]) => {
+          this.holdMediaInfo(absolutePath, mediaInfos.map(f => [f.fileName, null]));
           const parent = this._folders$.value[absolutePath];
           if (!parent) {
             return;
@@ -202,7 +210,7 @@ export class NodeCacheService {
   }
 
   private async fetchDirectory(path: NodePathHeader): Promise<NodePathHeader> {
-    const loadingKey = path.key === "" ? "root" : path.key;
+    const loadingKey = this.toLoadingKey(path.key);
 
     if (this._loadingRepository.isLoading(loadingKey)) {
       return path;
@@ -214,6 +222,7 @@ export class NodeCacheService {
     if (result.result) {
       const folder = this._fileExplorerNodeConverter.fromFileExplorerFolder(result.result);
 
+      this.applyPendingMediaInfo(folder);
       this.updateFolder(folder);
 
       return folder.node.path;
@@ -240,6 +249,34 @@ export class NodeCacheService {
         sortMode: this.toFolderSortMode(sortMode),
         descending: descending
       })), 'Failed to update folder sort');
+  }
+
+  private toLoadingKey(folderKey: string): string {
+    return folderKey === "" ? "root" : folderKey;
+  }
+
+  private holdMediaInfo(folderKey: string, updates: [string, MediaInfo | null][]): void {
+    if (this._folders$.value[folderKey] && !this._loadingRepository.isLoading(this.toLoadingKey(folderKey))) {
+      return;
+    }
+
+    const pending = this._pendingMediaInfo.get(folderKey) ?? new Map<string, MediaInfo | null>();
+    updates.forEach(([fileName, info]) => pending.set(fileName, info));
+    this._pendingMediaInfo.set(folderKey, pending);
+  }
+
+  private applyPendingMediaInfo(folder: FileExplorerFolder): void {
+    const pending = this._pendingMediaInfo.get(folder.node.path.key);
+    if (!pending) {
+      return;
+    }
+
+    this._pendingMediaInfo.delete(folder.node.path.key);
+    folder.children.forEach(node => {
+      if (node instanceof FileExplorerFileNode && pending.has(node.path.fileName)) {
+        node.metadata.mediaInfo = pending.get(node.path.fileName);
+      }
+    });
   }
 
   private copyOrCreateParentFromNode(node: FileExplorerNode) {
