@@ -19,6 +19,7 @@ import {MediaInfoUpdatedEventItem} from "../signalr/models/media-info-event";
 import {NodeApiService} from "../api.service";
 import {NodePath, NodePathHeader} from "../../main-content/file-explorer/models/node-path";
 import {NodePathConverterService} from "../converters/node-path-converter.service";
+import {MixServerSignalrConnectionServiceService} from "../signalr/mix-server-signalr-connection-service.service";
 
 @Injectable({
   providedIn: 'root'
@@ -31,7 +32,8 @@ export class NodeCacheService {
               private _loadingRepository: LoadingRepositoryService,
               private _nodeClient: NodeApiService,
               private _nodePathConverter: NodePathConverterService,
-              private _playbackDeviceService: PlaybackDeviceRepositoryService) {
+              private _playbackDeviceService: PlaybackDeviceRepositoryService,
+              private _signalRConnection: MixServerSignalrConnectionServiceService) {
     this._playbackDeviceService.requestPlaybackDevice$
       .subscribe(device => {
         const folders: { [key: string]: FileExplorerFolder } = {};
