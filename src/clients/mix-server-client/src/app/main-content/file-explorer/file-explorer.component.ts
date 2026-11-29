@@ -49,8 +49,8 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
-    this.dataSource = new FileExplorerDataSource((rootPath, relativePath, start, end) =>
-      this._fetchRange(rootPath, relativePath, start, end)
+    this.dataSource = new FileExplorerDataSource((rootPath, relativePath, start, end, background) =>
+      this._fetchRange(rootPath, relativePath, start, end, background)
     );
 
     this._audioPlayerStateService.state$.pipe(takeUntil(this._unsubscribe$)).subscribe(state => {
@@ -201,12 +201,12 @@ export class FileExplorerComponent implements OnInit, OnDestroy {
     this._sessionService.setFile(file);
   }
 
-  private async _fetchRange(rootPath: string, relativePath: string, start: number, end: number) {
+  private async _fetchRange(rootPath: string, relativePath: string, start: number, end: number, background: boolean) {
     const result = await this._nodeApiService.request(
       `file-explorer-${start}-${end}`,
       client => client.getNode(rootPath, relativePath, start, end),
       'Error loading directory',
-      {triggerLoading: start === 0}
+      {triggerLoading: !background}
     );
 
     if (!result.result) {
