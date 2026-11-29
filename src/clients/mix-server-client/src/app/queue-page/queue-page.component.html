@@ -1,5 +1,5 @@
 <cdk-virtual-scroll-viewport [itemSize]="56" class="queue-viewport ms-viewport">
-  <ng-container *cdkVirtualFor="let queueItem of dataSource; let last = last">
+  <ng-container *cdkVirtualFor="let queueItem of dataSource; trackBy: trackById; let last = last">
     @if (queueItem) {
       <app-node-list-item
         [key]="queueItem.id"
