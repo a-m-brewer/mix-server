@@ -6,9 +6,11 @@ This document provides a quick reference for setting up the Mix Server developme
 
 **Automatic Setup**: The environment is automatically configured when an agent starts.
 
-- **Setup Script**: `.github/copilot-setup.sh`
-- **What it does**: Installs .NET SDK, Node.js, Angular CLI, PowerShell, ffmpeg, creates directories, installs dependencies
+- **Setup workflow**: `.github/workflows/copilot-setup-steps.yml`
+- **What it does**: Installs .NET (from `global.json`), Node 24 and ffmpeg, then runs `make bootstrap`
 - **No action needed**: Just start working on your assigned task
+
+The dev container (`.devcontainer/`) runs `make bootstrap` as its `postCreateCommand`.
 
 ## For Local Development
 
@@ -161,8 +163,8 @@ pwsh scripts/migration-remove.ps1
 ### Quick Validation
 
 ```bash
-# Run automated tests
-bash scripts/test-setup.sh
+# Re-run the idempotent bootstrap; it checks prerequisites and fails on the first problem
+make bootstrap
 ```
 
 ### Manual Verification
@@ -221,8 +223,7 @@ dotnet run --project src/api/MixServer/MixServer.csproj
 ```
 mix-server/
 ├── .github/
-│   ├── copilot-setup.sh          # Copilot agent environment setup
-│   └── workflows/                 # CI/CD pipelines
+│   └── workflows/                 # CI/CD and Copilot setup-steps pipelines
 ├── src/
 │   ├── api/                       # .NET backend
 │   │   ├── MixServer/             # Web API
@@ -235,8 +236,7 @@ mix-server/
 │   ├── bootstrap.sh               # Local development setup (make bootstrap)
 │   ├── dev-setup.ps1              # PowerShell equivalent of bootstrap.sh
 │   ├── link_wwwroot.ps1           # Link Angular to .NET
-│   ├── regenerate_api_clients.ps1 # Generate TypeScript clients
-│   └── test-setup.sh              # Validate setup
+│   └── regenerate_api_clients.ps1 # Generate TypeScript clients
 ├── data/                          # Local data (gitignored)
 ├── CONTRIBUTING.md                # Detailed setup guide
 └── AGENTS.md                      # Coding-agent instructions

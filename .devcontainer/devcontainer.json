@@ -9,6 +9,7 @@
   "mounts": [
     "source=mix-server-nuget-cache,target=/root/.nuget/packages,type=volume"
   ],
+  "postCreateCommand": "make bootstrap",
   "customizations": {
     "vscode": {
       "extensions": [
