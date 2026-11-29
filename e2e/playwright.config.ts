@@ -20,21 +20,21 @@ export default defineConfig({
       args: [
         '--autoplay-policy=no-user-gesture-required',
         // The stack is plain http on a docker network host name; real deployments sit behind https.
-        '--unsafely-treat-insecure-origin-as-secure=http://mix-server:5225',
-      ],
-    },
+        '--unsafely-treat-insecure-origin-as-secure=http://mix-server:5225'
+      ]
+    }
   },
   projects: [
     {
       name: 'first-login',
       testMatch: /first-login\.setup\.ts/,
-      use: {...devices['Desktop Chrome']},
+      use: {...devices['Desktop Chrome']}
     },
     {
       name: 'chromium',
       testMatch: /\.spec\.ts/,
       dependencies: ['first-login'],
-      use: {...devices['Desktop Chrome']},
-    },
-  ],
+      use: {...devices['Desktop Chrome']}
+    }
+  ]
 });
