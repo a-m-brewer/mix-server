@@ -297,6 +297,10 @@ namespace MixServer.Infrastructure.Migrations
                     b.Property<string>("OsVersion")
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("UnreliableMimeTypes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("Devices");

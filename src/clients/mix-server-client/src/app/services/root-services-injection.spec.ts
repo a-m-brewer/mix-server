@@ -21,6 +21,7 @@ import {AudioPlayerCapabilitiesService} from './audio-player/audio-player-capabi
 import {AudioPlayerService} from './audio-player/audio-player.service';
 import {AudioPlayerStateService} from './audio-player/audio-player-state.service';
 import {AudioSessionService} from './audio-player/audio-session.service';
+import {BrowserDurationService} from './audio-player/browser-duration.service';
 import {PlaybackDeviceService} from './audio-player/playback-device.service';
 import {PlaybackDiagnosticsService} from './audio-player/playback-diagnostics.service';
 import {TranscodeService} from './audio-player/transcode.service';
@@ -45,7 +46,6 @@ import {HistoryRepositoryService} from './repositories/history-repository.servic
 import {InitializationRepositoryService} from './repositories/initialization-repository.service';
 import {LoadingRepositoryService} from './repositories/loading-repository.service';
 import {PlaybackDeviceRepositoryService} from './repositories/playback-device-repository.service';
-import {UnreliablePlaybackRepositoryService} from './repositories/unreliable-playback-repository.service';
 import {QueueEditFormRepositoryService} from './repositories/queue-edit-form-repository.service';
 import {QueueRepositoryService} from './repositories/queue-repository.service';
 import {RoleRepositoryService} from './repositories/role-repository.service';
@@ -84,6 +84,7 @@ const rootServices: Record<string, Type<unknown>> = {
   AudioPlayerService,
   AudioPlayerStateService,
   AudioSessionService,
+  BrowserDurationService,
   PlaybackDeviceService,
   PlaybackDiagnosticsService,
   TranscodeService,
@@ -108,7 +109,6 @@ const rootServices: Record<string, Type<unknown>> = {
   InitializationRepositoryService,
   LoadingRepositoryService,
   PlaybackDeviceRepositoryService,
-  UnreliablePlaybackRepositoryService,
   QueueEditFormRepositoryService,
   QueueRepositoryService,
   RoleRepositoryService,

@@ -9,6 +9,7 @@ namespace MixServer.Application.Devices.Commands.UpdateDevicePlaybackCapabilitie
 public class UpdateDevicePlaybackCapabilitiesCommandHandler(
     ICurrentUserRepository currentUserRepository,
     ICurrentDeviceRepository currentDeviceRepository,
+    IDeviceRepository deviceRepository,
     IDeviceTrackingService deviceTrackingService,
     IValidator<UpdateDevicePlaybackCapabilitiesCommand> validator)
     : ICommandHandler<UpdateDevicePlaybackCapabilitiesCommand>
@@ -17,9 +18,15 @@ public class UpdateDevicePlaybackCapabilitiesCommandHandler(
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
 
+        var device = await deviceRepository.SingleOrDefaultAsync(currentDeviceRepository.DeviceId, cancellationToken);
+        var unreliableMimeTypes = device?.UnreliableMimeTypes ?? [];
+
+        // What the browser claims it can play is not trusted for mime types it has been seen to misread.
+        var capabilities = request.Capabilities.ToDictionary(c => c.Key, c => c.Value && !unreliableMimeTypes.Contains(c.Key));
+
         deviceTrackingService.UpdateCapabilities(
             currentUserRepository.CurrentUserId,
             currentDeviceRepository.DeviceId,
-            request.Capabilities);
+            capabilities);
     }
 }

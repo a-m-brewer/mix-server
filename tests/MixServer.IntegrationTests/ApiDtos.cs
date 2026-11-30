@@ -24,7 +24,13 @@ public sealed record SessionUpdatedEvent(SessionDto? CurrentPlaybackSession);
 
 public sealed record PlaybackStateEvent(Guid? DeviceId, bool Playing, double CurrentTime, string UpdateType, bool? UseDeviceCurrentTime);
 
-public sealed record DeviceStateEvent(Guid DeviceId, bool Online, bool InteractedWith);
+public sealed record DeviceStateEvent(Guid DeviceId, bool Online, bool InteractedWith, Dictionary<string, bool> Capabilities);
+
+public sealed record DeviceDto(Guid Id, Dictionary<string, bool> Capabilities);
+
+public sealed record DevicesResponse(List<DeviceDto> Devices);
+
+public sealed record ReportBrowserDurationResponse(bool NewlyUnreliable);
 
 public sealed record NodeEvent(PathDto Path);
 

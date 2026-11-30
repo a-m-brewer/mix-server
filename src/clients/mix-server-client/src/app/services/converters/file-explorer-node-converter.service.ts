@@ -15,7 +15,7 @@ import {FileExplorerFolderNode} from '../../main-content/file-explorer/models/fi
 import {FileExplorerFolder} from '../../main-content/file-explorer/models/file-explorer-folder';
 import {FileMetadataConverterService} from './file-metadata-converter.service';
 import {AudioElementRepositoryService} from '../audio-player/audio-element-repository.service';
-import {UnreliablePlaybackRepositoryService} from '../repositories/unreliable-playback-repository.service';
+import {PlaybackDeviceRepositoryService} from '../repositories/playback-device-repository.service';
 import {NodePathConverterService} from './node-path-converter.service';
 
 @Injectable({
@@ -26,7 +26,7 @@ export class FileExplorerNodeConverterService {
     private _fileMetadataConverter: FileMetadataConverterService,
     private _nodePathConverter: NodePathConverterService,
     private _audioElementRepository: AudioElementRepositoryService,
-    private _unreliablePlayback: UnreliablePlaybackRepositoryService
+    private _playbackDeviceRepository: PlaybackDeviceRepositoryService
   ) {}
 
   public fromFileExplorerFolder(dto: FileExplorerFolderResponse): FileExplorerFolder {
@@ -51,12 +51,10 @@ export class FileExplorerNodeConverterService {
 
   public fromFileExplorerFileNode(dto: FileExplorerFileNodeResponse): FileExplorerFileNode {
     const metadata = this._fileMetadataConverter.fromResponse(dto.metadata);
-    const path = this._nodePathConverter.fromDto(dto.path);
-    const clientPlaybackSupported =
-      this._audioElementRepository.audio.canPlayType(metadata.mimeType) !== '' && !this._unreliablePlayback.fileKeys.has(path.key);
+    const clientPlaybackSupported = this._audioElementRepository.audio.canPlayType(metadata.mimeType) !== '';
 
-    return new FileExplorerFileNode(
-      path,
+    const node = new FileExplorerFileNode(
+      this._nodePathConverter.fromDto(dto.path),
       dto.type,
       dto.exists,
       dto.creationTimeUtc,
@@ -65,6 +63,15 @@ export class FileExplorerNodeConverterService {
       clientPlaybackSupported,
       this.fromFileExplorerFolderNode(dto.parent)
     );
+
+    // Nodes are updated when the playback device changes, so one made later would not know what the device can play
+    // (for instance a mime type the server found its browser misreads).
+    const device = this._playbackDeviceRepository.requestPlaybackDevice;
+    if (device) {
+      node.updateCanPlay(device);
+    }
+
+    return node;
   }
 
   public fromFileExplorerFolderNode(dto: FileExplorerFolderNodeResponse): FileExplorerFolderNode {

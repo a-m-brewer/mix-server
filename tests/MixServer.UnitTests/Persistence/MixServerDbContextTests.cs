@@ -81,6 +81,35 @@ public sealed class MixServerDbContextTests : IDisposable
         row.RefreshTokenExpiresAt.ShouldBeNull();
     }
 
+    [Fact]
+    public async Task migrating_a_database_with_devices_keeps_them_with_no_unreliable_mime_types_and_stores_them_afterwards()
+    {
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = _context.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261129074229_RefreshTokenExpiry", ct);
+        await _context.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO Devices (Id, ClientType, DeviceType, LastSeen)
+            VALUES ('6F1C1C39-2B4F-4C2E-9D0E-3C1F4A6E9B01', 0, 0, '2026-01-01 00:00:00');
+            """, ct);
+
+        // Act
+        await _context.Database.MigrateAsync(ct);
+
+        // Assert
+        var device = await _context.Devices.SingleAsync(ct);
+        device.UnreliableMimeTypes.ShouldBeEmpty();
+
+        // Act
+        device.MarkMimeTypeUnreliable("audio/ogg");
+        await _context.SaveChangesAsync(ct);
+        _context.ChangeTracker.Clear();
+
+        // Assert
+        (await _context.Devices.SingleAsync(ct)).UnreliableMimeTypes.ShouldBe(["audio/ogg"]);
+    }
+
     private sealed class MigratedCredentialRow
     {
         public string RefreshToken { get; init; } = string.Empty;
