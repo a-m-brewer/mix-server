@@ -19,6 +19,7 @@ import {AudioPlayerStateService} from './audio-player-state.service';
 import {AudioPlayerService} from './audio-player.service';
 import {AudioSessionService} from './audio-session.service';
 import {PlaybackDeviceService} from './playback-device.service';
+import {PlaybackDiagnosticsService} from './playback-diagnostics.service';
 
 const thisDevice = 'this-device';
 const otherDevice = 'other-device';
@@ -77,6 +78,7 @@ describe('AudioPlayerService', () => {
   let sessionService: Record<'skip' | 'back' | 'setSessionEnded' | 'clearSession', Mock>;
   let loading: {stopLoadingAction: Mock; status$: () => unknown};
   let toast: {error: Mock};
+  let diagnostics: {noteAppSeek: Mock};
 
   const createService = () =>
     new AudioPlayerService(
@@ -89,6 +91,7 @@ describe('AudioPlayerService', () => {
       {
         requestPlaybackDevice$: new BehaviorSubject({id: thisDevice, interactedWith: true, isCurrentDevice: true})
       } as unknown as PlaybackDeviceService,
+      diagnostics as unknown as PlaybackDiagnosticsService,
       repository as unknown as CurrentPlaybackSessionRepositoryService,
       {
         queuePosition$: () => new BehaviorSubject(null),
@@ -160,6 +163,7 @@ describe('AudioPlayerService', () => {
     sessionService = {skip: vi.fn(), back: vi.fn(), setSessionEnded: vi.fn(), clearSession: vi.fn()};
     loading = {stopLoadingAction: vi.fn(), status$: () => of({loading: false})};
     toast = {error: vi.fn()};
+    diagnostics = {noteAppSeek: vi.fn()};
   });
 
   afterEach(() => {
@@ -271,6 +275,30 @@ describe('AudioPlayerService', () => {
     expect(audio.pause).toHaveBeenCalled();
     expect(service.currentTime).toBe(70);
     expect(audio.currentTime).toBe(70);
+  });
+
+  it('currentTime_Set_NotesTheAppSeekBeforeMovingTheAudio', () => {
+    // Arrange
+    const service = createService();
+    diagnostics.noteAppSeek.mockImplementation(() => expect(audio.currentTime).not.toBe(70));
+
+    // Act
+    service.currentTime = 70;
+
+    // Assert
+    expect(diagnostics.noteAppSeek).toHaveBeenCalledWith('set-current-time');
+    expect(audio.currentTime).toBe(70);
+  });
+
+  it('play_Starting_NotesTheAppSeekAroundPlayFromTime', async () => {
+    // Arrange
+    createService();
+
+    // Act
+    await setSession(createSession(thisDevice, 10));
+
+    // Assert
+    expect(diagnostics.noteAppSeek.mock.calls.filter(([reason]) => reason === 'play-from-time')).toHaveLength(2);
   });
 
   it('play_CalledConcurrently_StartsPlaybackOnce', async () => {

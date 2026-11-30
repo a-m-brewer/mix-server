@@ -17,6 +17,7 @@ import {PlaybackGrantedEvent} from '../repositories/models/playback-granted-even
 import {Mutex} from 'async-mutex';
 import {timespanToTotalSeconds} from '../../utils/timespan-helpers';
 import {PlaybackDeviceService} from './playback-device.service';
+import {PlaybackDiagnosticsService} from './playback-diagnostics.service';
 
 @Injectable({
   providedIn: 'root'
@@ -44,6 +45,7 @@ export class AudioPlayerService {
     private _deviceRepository: DeviceRepositoryService,
     private _loadingRepository: LoadingRepositoryService,
     private _playbackDeviceService: PlaybackDeviceService,
+    private _playbackDiagnostics: PlaybackDiagnosticsService,
     private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
     private _queueRepository: QueueRepositoryService,
     private _sessionService: SessionService,
@@ -234,6 +236,7 @@ export class AudioPlayerService {
 
   public set currentTime(value: number) {
     this._timeChangedBehaviourSubject$.next(value);
+    this._playbackDiagnostics.noteAppSeek('set-current-time');
     this.audio.currentTime = value;
   }
 
@@ -306,7 +309,9 @@ export class AudioPlayerService {
   private async playInternal(): Promise<void> {
     try {
       this._playbackGranted = true;
+      this._playbackDiagnostics.noteAppSeek('play-from-time');
       await this._audioElementRepository.playFromTime(this.currentTime, this._streamUrl, this._transcode);
+      this._playbackDiagnostics.noteAppSeek('play-from-time');
       this.setDevicePlaying(true);
       this._audioSession
         .createMetadata()
