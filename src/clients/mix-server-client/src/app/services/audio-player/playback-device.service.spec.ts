@@ -7,6 +7,7 @@ import {DeviceRepositoryService} from '../repositories/device-repository.service
 import {Device} from '../repositories/models/device';
 import {PlaybackSession} from '../repositories/models/playback-session';
 import {PlaybackDeviceRepositoryService} from '../repositories/playback-device-repository.service';
+import {UnreliablePlaybackRepositoryService} from '../repositories/unreliable-playback-repository.service';
 import {PlaybackDeviceService} from './playback-device.service';
 
 describe('PlaybackDeviceService', () => {
@@ -27,7 +28,7 @@ describe('PlaybackDeviceService', () => {
       undefined
     );
   const session = {
-    currentNode: {hasCompletedTranscode: false, metadata: {mimeType: 'audio/mpeg'}} as FileExplorerFileNode
+    currentNode: {hasCompletedTranscode: false, metadata: {mimeType: 'audio/mpeg'}, path: {key: 'mix.mp3'}} as FileExplorerFileNode
   } as PlaybackSession;
 
   let devices$: BehaviorSubject<Device[]>;
@@ -43,7 +44,7 @@ describe('PlaybackDeviceService', () => {
     service = new PlaybackDeviceService(
       {deviceId: 'this'} as AuthenticationService,
       {devices$, onlineDevices$: devices$, currentDevice$} as unknown as DeviceRepositoryService,
-      new PlaybackDeviceRepositoryService(),
+      new PlaybackDeviceRepositoryService(new UnreliablePlaybackRepositoryService()),
       {currentPlaybackDevice$, currentSession$: new BehaviorSubject(session)} as unknown as CurrentPlaybackSessionRepositoryService
     );
   });

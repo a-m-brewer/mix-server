@@ -52,6 +52,15 @@ export class PlaybackDiagnosticsService {
     this._loggingService.info(`[playback] remote seekto seekTime=${seekTime} fast=${!!fastSeek} ${this.describe(this._lastPosition)}`);
   }
 
+  /** Browser and server disagree on how long a directly played file is, so seeking it would land in the wrong place. */
+  public logDurationMismatch(browserDuration: number, serverDuration: number, mimeType: string): void {
+    const difference = ((browserDuration - serverDuration) / serverDuration) * 100;
+    this._loggingService.warning(
+      `[playback] duration mismatch browser=${this.round(browserDuration)} server=${this.round(serverDuration)} ` +
+        `diff=${difference.toFixed(1)}% mime=${mimeType} ua="${navigator.userAgent}" t=${new Date().toISOString()}`
+    );
+  }
+
   private onMediaEvent(type: LoggedEvent): void {
     if (this.isRepeatedTooSoon(type)) {
       return;

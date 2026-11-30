@@ -19,6 +19,10 @@ export class Device {
     public osVersion: string | undefined
   ) {}
 
+  // Asks the repository of files this browser misreads (UnreliablePlaybackRepositoryService). A function, because lodash
+  // cloneDeep copies a set but keeps functions, and the device list is cloned on every update.
+  public isUnreliableFile: (fileKey: string) => boolean = () => false;
+
   public get displayName(): string {
     return `${this.brand ?? ''} ${this.model ?? ''} ${this.osName ?? ''} ${this.osVersion ?? ''} ${this.browserName ?? ''}`;
   }
@@ -28,7 +32,11 @@ export class Device {
   }
 
   canPlay(file?: FileExplorerFileNode | null): boolean {
-    return !!file && (file.hasCompletedTranscode || (this.capabilities[file.metadata.mimeType] ?? false));
+    return (
+      !!file &&
+      (file.hasCompletedTranscode ||
+        ((this.capabilities[file.metadata.mimeType] ?? false) && !(this.isCurrentDevice && this.isUnreliableFile(file.path.key))))
+    );
   }
 
   updateFromState(state: DeviceState, currentUserId: string | null | undefined) {

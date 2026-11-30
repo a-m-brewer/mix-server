@@ -12,6 +12,7 @@ import {PlaybackSession} from '../repositories/models/playback-session';
 import {PlaybackState} from '../repositories/models/playback-state';
 import {QueueItem} from '../repositories/models/queue-item';
 import {QueueRepositoryService} from '../repositories/queue-repository.service';
+import {UnreliablePlaybackRepositoryService} from '../repositories/unreliable-playback-repository.service';
 import {SessionService} from '../sessions/session.service';
 import {ToastService} from '../toasts/toast-service';
 import {AudioElementRepositoryService} from './audio-element-repository.service';
@@ -77,8 +78,9 @@ describe('AudioPlayerService', () => {
   let previousQueueItem$: BehaviorSubject<QueueItem | null>;
   let sessionService: Record<'skip' | 'back' | 'setSessionEnded' | 'clearSession', Mock>;
   let loading: {stopLoadingAction: Mock; status$: () => unknown};
-  let toast: {error: Mock};
-  let diagnostics: {noteAppSeek: Mock};
+  let toast: {error: Mock; warning: Mock};
+  let diagnostics: {noteAppSeek: Mock; logDurationMismatch: Mock};
+  let unreliable: {add: Mock};
 
   const createService = () =>
     new AudioPlayerService(
@@ -103,7 +105,8 @@ describe('AudioPlayerService', () => {
       {
         getStreamUrl: (id: string, key: string, expires: number) => `stream/${id}?key=${key}&expires=${expires}`
       } as unknown as StreamUrlService,
-      toast as unknown as ToastService
+      toast as unknown as ToastService,
+      unreliable as unknown as UnreliablePlaybackRepositoryService
     );
 
   const setSession = async (session: PlaybackSession | null) => {
@@ -162,8 +165,9 @@ describe('AudioPlayerService', () => {
     previousQueueItem$ = new BehaviorSubject<QueueItem | null>(null);
     sessionService = {skip: vi.fn(), back: vi.fn(), setSessionEnded: vi.fn(), clearSession: vi.fn()};
     loading = {stopLoadingAction: vi.fn(), status$: () => of({loading: false})};
-    toast = {error: vi.fn()};
-    diagnostics = {noteAppSeek: vi.fn()};
+    toast = {error: vi.fn(), warning: vi.fn()};
+    diagnostics = {noteAppSeek: vi.fn(), logDurationMismatch: vi.fn()};
+    unreliable = {add: vi.fn().mockReturnValue(true)};
   });
 
   afterEach(() => {
@@ -299,6 +303,163 @@ describe('AudioPlayerService', () => {
 
     // Assert
     expect(diagnostics.noteAppSeek.mock.calls.filter(([reason]) => reason === 'play-from-time')).toHaveLength(2);
+  });
+
+  describe('duration mismatch', () => {
+    const sessionWithServerDuration = (deviceId: string, duration: string | null, node = createNode()) => {
+      node.metadata = {isMedia: true, mimeType: 'audio/ogg', mediaInfo: duration ? {duration} : null} as FileExplorerFileNode['metadata'];
+      return createSession(deviceId, 30, node);
+    };
+    const browserReports = async (duration: number) => {
+      audio.duration = duration;
+      audio.ondurationchange?.();
+      await flushPromises();
+    };
+
+    it('durationChange_BrowserFarFromServer_ListsFileLogsPausesAndWarns', async () => {
+      // Arrange
+      const service = createService();
+      await setSession(sessionWithServerDuration(thisDevice, '01:08:06'));
+
+      // Act
+      await browserReports(3620.7);
+
+      // Assert
+      expect(unreliable.add).toHaveBeenCalledWith('root/mix.mp3');
+      expect(diagnostics.logDurationMismatch).toHaveBeenCalledWith(3620.7, 4086, 'audio/ogg');
+      expect(audio.pause).toHaveBeenCalled();
+      expect(repository.setDevicePlaying).toHaveBeenLastCalledWith(30, false);
+      expect(service.playing).toBe(false);
+      expect(toast.warning).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      ['longer than the server', 4086, 4086.4],
+      ['a second off', 180, 181],
+      ['just under one percent', 3600, 3635],
+      ['a short file just under two seconds off', 180, 181.9]
+    ])('durationChange_%s_IsLeftAlone', async (_, server, browser) => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(thisDevice, new Date(server * 1000).toISOString().substring(11, 19)));
+
+      // Act
+      await browserReports(browser);
+
+      // Assert
+      expect(unreliable.add).not.toHaveBeenCalled();
+      expect(diagnostics.logDurationMismatch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['just over one percent', 3600, 3640],
+      ['a short file over two seconds off', 180, 182.5],
+      ['the browser reading it too long', 4086, 4300]
+    ])('durationChange_%s_IsFlagged', async (_, server, browser) => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(thisDevice, new Date(server * 1000).toISOString().substring(11, 19)));
+
+      // Act
+      await browserReports(browser);
+
+      // Assert
+      expect(unreliable.add).toHaveBeenCalledOnce();
+    });
+
+    it('durationChange_ServerDoesNotKnowTheDuration_IsLeftAlone', async () => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(thisDevice, null));
+
+      // Act
+      await browserReports(1234);
+
+      // Assert
+      expect(unreliable.add).not.toHaveBeenCalled();
+    });
+
+    it('durationChange_PlayedFromATranscode_IsLeftAlone', async () => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(thisDevice, '01:08:06', createNode({hasCompletedTranscode: true})));
+
+      // Act
+      await browserReports(3620.7);
+
+      // Assert
+      expect(unreliable.add).not.toHaveBeenCalled();
+    });
+
+    it('durationChange_NotPlayingOnThisDevice_ListsFileButDoesNotPauseAnyonesPlayback', async () => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(otherDevice, '01:08:06'));
+
+      // Act
+      await browserReports(3620.7);
+
+      // Assert
+      expect(unreliable.add).toHaveBeenCalledWith('root/mix.mp3');
+      expect(diagnostics.logDurationMismatch).toHaveBeenCalledOnce();
+      expect(repository.setDevicePlaying).not.toHaveBeenCalled();
+      expect(toast.warning).not.toHaveBeenCalled();
+    });
+
+    it('durationChange_FileAlreadyListed_DoesNotLogOrPauseAgain', async () => {
+      // Arrange
+      createService();
+      await setSession(sessionWithServerDuration(thisDevice, '01:08:06'));
+      unreliable.add.mockReturnValue(false);
+      repository.setDevicePlaying.mockClear();
+
+      // Act
+      await browserReports(3620.7);
+
+      // Assert
+      expect(diagnostics.logDurationMismatch).not.toHaveBeenCalled();
+      expect(repository.setDevicePlaying).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('audio error', () => {
+    it('error_WhilePlaying_PausesSoTheUiOffersPlayAndPlayResumes', async () => {
+      // Arrange
+      const service = createService();
+      await setSession(createSession(thisDevice, 30));
+      audio.currentTime = 45;
+      audio.ontimeupdate?.();
+
+      // Act
+      audio.onerror?.();
+      await flushPromises();
+
+      // Assert
+      expect(service.playing).toBe(false);
+      expect(audio.pause).toHaveBeenCalled();
+      expect(repository.setDevicePlaying).toHaveBeenLastCalledWith(45, false);
+      expect(toast.error).toHaveBeenCalledOnce();
+
+      // Act
+      await service.play();
+
+      // Assert
+      expect(audioElementRepository.playFromTime).toHaveBeenLastCalledWith(45, expect.any(String), false);
+      expect(service.playing).toBe(true);
+    });
+
+    it('error_NotPlaying_IsIgnored', async () => {
+      // Arrange
+      createService();
+      await setSession(createSession(otherDevice, 30));
+
+      // Act
+      audio.onerror?.();
+
+      // Assert
+      expect(audio.pause).not.toHaveBeenCalled();
+      expect(toast.error).not.toHaveBeenCalled();
+    });
   });
 
   it('play_CalledConcurrently_StartsPlaybackOnce', async () => {

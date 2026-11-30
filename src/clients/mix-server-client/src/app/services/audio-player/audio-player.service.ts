@@ -18,6 +18,13 @@ import {Mutex} from 'async-mutex';
 import {timespanToTotalSeconds} from '../../utils/timespan-helpers';
 import {PlaybackDeviceService} from './playback-device.service';
 import {PlaybackDiagnosticsService} from './playback-diagnostics.service';
+import {UnreliablePlaybackRepositoryService} from '../repositories/unreliable-playback-repository.service';
+
+// A good file's browser and server durations differ by well under a second, but Safari reads Ogg Opus 6-12% off (WebKit
+// bug 293310) and then seeks to the wrong place. One percent is still 40 s at the end of a long mix and stays above
+// ordinary rounding; two seconds keeps short tracks from tripping it.
+const maxDurationGapRatio = 0.01;
+const maxDurationGapSeconds = 2;
 
 @Injectable({
   providedIn: 'root'
@@ -50,7 +57,8 @@ export class AudioPlayerService {
     private _queueRepository: QueueRepositoryService,
     private _sessionService: SessionService,
     private _streamUrlService: StreamUrlService,
-    private _toastService: ToastService
+    private _toastService: ToastService,
+    private _unreliablePlayback: UnreliablePlaybackRepositoryService
   ) {
     this.audio.ontimeupdate = () => {
       this.updateTimeChangedBehaviourSubject();
@@ -62,6 +70,11 @@ export class AudioPlayerService {
 
     this.audio.ondurationchange = () => {
       this._clientDurationBehaviourSubject$.next(this.getSanitizedClientDuration());
+      this.checkDurationMismatch();
+    };
+
+    this.audio.onerror = () => {
+      this.handleAudioError();
     };
 
     this._playbackSessionRepository.currentSession$.subscribe(session => {
@@ -451,6 +464,49 @@ export class AudioPlayerService {
 
   private updateTimeChangedBehaviourSubject() {
     this._timeChangedBehaviourSubject$.next(this.audio.currentTime);
+  }
+
+  private checkDurationMismatch(): void {
+    const file = this._playbackSessionRepository.currentSession?.currentNode;
+    const browserDuration = this.audio.duration;
+    const serverDuration = this._serverDurationBehaviourSubject$.value;
+
+    if (!file || this._transcode || !serverDuration || !Number.isFinite(browserDuration) || browserDuration <= 0) {
+      return;
+    }
+
+    if (Math.abs(browserDuration - serverDuration) <= Math.max(maxDurationGapSeconds, serverDuration * maxDurationGapRatio)) {
+      return;
+    }
+
+    if (!this._unreliablePlayback.add(file.path.key)) {
+      return;
+    }
+
+    this._playbackDiagnostics.logDurationMismatch(browserDuration, serverDuration, file.metadata.mimeType);
+
+    // Every device loads the session's file, so only the one playing it stops and says so.
+    if (this.playing) {
+      // Behind a play() that is still starting: pausing it first would reject that promise.
+      this._playMutex.runExclusive(async () => this.handlePauseRequested()).then();
+      this._toastService.warning(
+        `${file.path.fileName}: this browser reports the wrong length, so it cannot seek reliably. Request a transcode to play it here.`,
+        'Not playable here'
+      );
+    }
+  }
+
+  // After a decode error the element stays "playing" with a frozen clock. Pausing lets the UI offer Play, which reloads the stream.
+  private handleAudioError(): void {
+    if (!this.playing) {
+      return;
+    }
+
+    this.handlePauseRequested();
+    this._toastService.error(
+      `${this._playbackSessionRepository.currentSession?.currentNode?.path.fileName}: playback stopped (error ${this.audio.error?.code ?? 'unknown'}). Press play to resume.`,
+      'Playback error'
+    );
   }
 
   private handlePauseRequested(): void {
