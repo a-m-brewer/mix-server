@@ -15,6 +15,7 @@ import {FileExplorerFolderNode} from '../../main-content/file-explorer/models/fi
 import {FileExplorerFolder} from '../../main-content/file-explorer/models/file-explorer-folder';
 import {FileMetadataConverterService} from './file-metadata-converter.service';
 import {AudioElementRepositoryService} from '../audio-player/audio-element-repository.service';
+import {UnreliablePlaybackRepositoryService} from '../repositories/unreliable-playback-repository.service';
 import {NodePathConverterService} from './node-path-converter.service';
 
 @Injectable({
@@ -24,7 +25,8 @@ export class FileExplorerNodeConverterService {
   constructor(
     private _fileMetadataConverter: FileMetadataConverterService,
     private _nodePathConverter: NodePathConverterService,
-    private _audioElementRepository: AudioElementRepositoryService
+    private _audioElementRepository: AudioElementRepositoryService,
+    private _unreliablePlayback: UnreliablePlaybackRepositoryService
   ) {}
 
   public fromFileExplorerFolder(dto: FileExplorerFolderResponse): FileExplorerFolder {
@@ -49,10 +51,12 @@ export class FileExplorerNodeConverterService {
 
   public fromFileExplorerFileNode(dto: FileExplorerFileNodeResponse): FileExplorerFileNode {
     const metadata = this._fileMetadataConverter.fromResponse(dto.metadata);
-    const clientPlaybackSupported = this._audioElementRepository.audio.canPlayType(metadata.mimeType) !== '';
+    const path = this._nodePathConverter.fromDto(dto.path);
+    const clientPlaybackSupported =
+      this._audioElementRepository.audio.canPlayType(metadata.mimeType) !== '' && !this._unreliablePlayback.fileKeys.has(path.key);
 
     return new FileExplorerFileNode(
-      this._nodePathConverter.fromDto(dto.path),
+      path,
       dto.type,
       dto.exists,
       dto.creationTimeUtc,

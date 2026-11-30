@@ -17,6 +17,7 @@ export class FakeAudioElement {
   public ontimeupdate: (() => void) | null = null;
   public onended: (() => void) | null = null;
   public ondurationchange: (() => void) | null = null;
+  public onerror: (() => void) | null = null;
 
   public play = vi.fn(async () => {
     this.paused = false;

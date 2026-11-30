@@ -45,6 +45,7 @@ import {HistoryRepositoryService} from './repositories/history-repository.servic
 import {InitializationRepositoryService} from './repositories/initialization-repository.service';
 import {LoadingRepositoryService} from './repositories/loading-repository.service';
 import {PlaybackDeviceRepositoryService} from './repositories/playback-device-repository.service';
+import {UnreliablePlaybackRepositoryService} from './repositories/unreliable-playback-repository.service';
 import {QueueEditFormRepositoryService} from './repositories/queue-edit-form-repository.service';
 import {QueueRepositoryService} from './repositories/queue-repository.service';
 import {RoleRepositoryService} from './repositories/role-repository.service';
@@ -107,6 +108,7 @@ const rootServices: Record<string, Type<unknown>> = {
   InitializationRepositoryService,
   LoadingRepositoryService,
   PlaybackDeviceRepositoryService,
+  UnreliablePlaybackRepositoryService,
   QueueEditFormRepositoryService,
   QueueRepositoryService,
   RoleRepositoryService,

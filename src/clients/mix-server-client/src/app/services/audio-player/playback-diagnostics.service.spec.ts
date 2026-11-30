@@ -184,6 +184,16 @@ describe('PlaybackDiagnosticsService', () => {
     expect(lines('info')[1]).toContain('[playback] seeking src=app:remote-seekto pos=3100 prev=2090.6 ');
   });
 
+  it('logDurationMismatch_LogsBothDurationsDifferenceMimeAndUserAgentAsWarning', () => {
+    // Act
+    service.logDurationMismatch(3620.7, 4086.387, 'audio/ogg');
+
+    // Assert
+    expect(lines('warning')).toEqual([
+      `[playback] duration mismatch browser=3620.7 server=4086.387 diff=-11.4% mime=audio/ogg ua="${navigator.userAgent}" t=2026-11-30T10:53:12.345Z`
+    ]);
+  });
+
   it('logRemoteSeek_NoSeekTime_IsStillLogged', () => {
     // Act
     service.logRemoteSeek(undefined, undefined);
