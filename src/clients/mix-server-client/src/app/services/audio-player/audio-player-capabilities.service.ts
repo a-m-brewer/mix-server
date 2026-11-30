@@ -11,12 +11,18 @@ import {AuthenticationService} from '../auth/authentication.service';
 import sameCapabilities from './same-capabilities';
 import {DeviceApiService} from '../api.service';
 
+type CapabilitiesRequest = {deviceId: string | null | undefined; capabilities: {[mimeType: string]: boolean}};
+
+// Per device, so signing in again in the same page as a new device (cleared storage) registers it too.
+const sameRequest = (prev: CapabilitiesRequest, next: CapabilitiesRequest) =>
+  prev.deviceId === next.deviceId && sameCapabilities(prev.capabilities, next.capabilities);
+
 @Injectable({
   providedIn: 'root'
 })
 export class AudioPlayerCapabilitiesService {
   private _capabilitiesCache: {[mimeType: string]: boolean} = {};
-  private _requests$ = new Subject<{[mimeType: string]: boolean}>();
+  private _requests$ = new Subject<CapabilitiesRequest>();
 
   constructor(
     private _authenticationService: AuthenticationService,
@@ -29,7 +35,7 @@ export class AudioPlayerCapabilitiesService {
   ) {}
 
   public initialize() {
-    this._requests$.pipe(distinctUntilChanged((prev, next) => sameCapabilities(prev, next))).subscribe(capabilities => {
+    this._requests$.pipe(distinctUntilChanged(sameRequest)).subscribe(({capabilities}) => {
       this._devicesClient
         .request(
           'UpdateDevicePlaybackCapabilities',
@@ -85,6 +91,6 @@ export class AudioPlayerCapabilitiesService {
       return;
     }
 
-    this._requests$.next(this._capabilitiesCache);
+    this._requests$.next({deviceId: this._authenticationService.deviceId, capabilities: this._capabilitiesCache});
   }
 }

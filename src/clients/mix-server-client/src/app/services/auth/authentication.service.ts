@@ -228,6 +228,12 @@ export class AuthenticationService {
     }
   }
 
+  /** Which sign-in values are in storage, for diagnostics: never the values themselves. */
+  public get storedKeysSummary(): string {
+    const stored = (key: string) => !!localStorage.getItem(key);
+    return `accessToken=${stored(this._accessTokenKey)} refreshToken=${stored(this._refreshTokenKey)} deviceId=${stored(this._deviceIdKey)}`;
+  }
+
   public get deviceId(): string | null | undefined {
     return localStorage.getItem(this._deviceIdKey);
   }
