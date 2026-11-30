@@ -1,4 +1,6 @@
 import {Injectable} from '@angular/core';
+import {AuthenticationService} from './auth/authentication.service';
+import {ServerConnectionState} from './auth/enums/ServerConnectionState';
 import {LogSignalrClientService} from './signalr/log-signalr-client.service';
 import {MixServerSignalrConnectionServiceService} from './signalr/mix-server-signalr-connection-service.service';
 import {LogLevel} from '../generated-clients/mix-server-clients';
@@ -18,10 +20,21 @@ export class LoggingService {
   private _buffer: BufferedLog[] = [];
 
   constructor(
+    private _authenticationService: AuthenticationService,
     private _logClient: LogSignalrClientService,
     private _signalRConnection: MixServerSignalrConnectionServiceService
   ) {
     this._signalRConnection.connected$.subscribe(() => this.flush());
+
+    // Sent after the next login when the socket is gone: tells a deliberate logout from lost storage or a failed refresh.
+    this._authenticationService.serverConnectionStateEvent$.subscribe(event => {
+      if (event.state === ServerConnectionState.Unauthorized) {
+        this.warning(
+          `[auth] signed out reason="${event.reason}" ${this._authenticationService.storedKeysSummary} ` +
+            `vis=${document.visibilityState} t=${new Date().toISOString()}`
+        );
+      }
+    });
   }
 
   public debug(message: string) {

@@ -241,6 +241,22 @@ describe('AuthenticationService', () => {
     expect(userClient.refresh).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [{accessToken: 'a', refreshToken: 'r', deviceId: 'd'}, 'accessToken=true refreshToken=true deviceId=true'],
+    [{refreshToken: 'r', deviceId: 'd'}, 'accessToken=false refreshToken=true deviceId=true'],
+    [{}, 'accessToken=false refreshToken=false deviceId=false']
+  ])('storedKeysSummary_%j_NamesWhichKeysArePresentWithoutTheirValues', (stored, expected) => {
+    // Arrange
+    localStorage.clear();
+    Object.entries(stored).forEach(([key, value]) => localStorage.setItem(key, value));
+
+    // Act
+    const summary = service.storedKeysSummary;
+
+    // Assert
+    expect(summary).toBe(expected);
+  });
+
   it('logout_Connected_ClearsTokensCancelsRefreshAndNavigatesToLogin', async () => {
     // Arrange
     storeTokens();

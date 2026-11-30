@@ -16,7 +16,7 @@ import {AudioPlayerCapabilitiesService} from './audio-player-capabilities.servic
 
 describe('AudioPlayerCapabilitiesService', () => {
   let audio: FakeAudioElement;
-  let auth: {connected: boolean; connected$: Subject<boolean>};
+  let auth: {connected: boolean; connected$: Subject<boolean>; deviceId: string | null};
   let devicesClient: {request: Mock};
   let deviceClient: {updateDeviceCapabilities: Mock};
   let currentSession$: Subject<PlaybackSession | null>;
@@ -40,7 +40,7 @@ describe('AudioPlayerCapabilitiesService', () => {
   beforeEach(() => {
     audio = new FakeAudioElement();
     audio.canPlayType.mockImplementation(mimeType => (mimeType === 'audio/mpeg' ? 'probably' : ''));
-    auth = {connected: true, connected$: new Subject()};
+    auth = {connected: true, connected$: new Subject(), deviceId: 'device-1'};
     devicesClient = {request: vi.fn().mockResolvedValue(new ApiResult())};
     deviceClient = {updateDeviceCapabilities: vi.fn()};
     currentSession$ = new Subject();
@@ -72,6 +72,29 @@ describe('AudioPlayerCapabilitiesService', () => {
     queue$.next(queueOf('audio/mpeg'));
     queue$.next(queueOf('audio/mpeg'));
     currentSession$.next({currentNode: {metadata: {isMedia: true, mimeType: 'audio/mpeg'}}} as PlaybackSession);
+
+    // Assert
+    expect(devicesClient.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('login_NewDevice_ResendsUnchangedCapabilities', () => {
+    // Arrange
+    queue$.next(queueOf('audio/mpeg'));
+
+    // Act: signed out and in again in the same page as a new device (cleared storage)
+    auth.deviceId = 'device-2';
+    auth.connected$.next(true);
+
+    // Assert
+    expect(sentCapabilities()).toEqual([{'audio/mpeg': true}, {'audio/mpeg': true}]);
+  });
+
+  it('login_SameDevice_DoesNotResendUnchangedCapabilities', () => {
+    // Arrange
+    queue$.next(queueOf('audio/mpeg'));
+
+    // Act
+    auth.connected$.next(true);
 
     // Assert
     expect(devicesClient.request).toHaveBeenCalledTimes(1);
