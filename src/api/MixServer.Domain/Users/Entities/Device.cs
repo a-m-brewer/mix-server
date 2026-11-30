@@ -19,6 +19,13 @@ public class Device : IDevice
 
     public List<UserCredential> UserCredentials { get; set; } = [];
 
+    /// <summary>
+    /// Mime types this device's browser plays directly but reads wrongly (a duration far from the file's real one, so
+    /// seeking lands in the wrong place). They count as unsupported whatever the browser claims, and the flag outlives
+    /// the in-memory capabilities, which the client sends again on every connect.
+    /// </summary>
+    public List<string> UnreliableMimeTypes { get; set; } = [];
+
     [NotMapped]
     public Guid DeviceId => Id;
 
@@ -42,6 +49,19 @@ public class Device : IDevice
         }
 
         return Capabilities.TryGetValue(sessionFile.Metadata.MimeType, out var supported) && supported;
+    }
+
+    /// <summary>Returns false when the mime type was already marked.</summary>
+    public bool MarkMimeTypeUnreliable(string mimeType)
+    {
+        if (UnreliableMimeTypes.Contains(mimeType))
+        {
+            return false;
+        }
+
+        // Assigned rather than added to, so EF notices the change to the collection.
+        UnreliableMimeTypes = [.. UnreliableMimeTypes, mimeType];
+        return true;
     }
 
     public void Populate(IDeviceState state)

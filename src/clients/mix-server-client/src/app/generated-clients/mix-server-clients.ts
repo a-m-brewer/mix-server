@@ -18,6 +18,7 @@ export interface IDeviceClient {
     devices(): Observable<GetUsersDevicesQueryResponse>;
     deleteDevice(deviceId: string): Observable<void>;
     setDeviceInteracted(command: SetDeviceInteractionCommand): Observable<void>;
+    reportBrowserDuration(command: ReportBrowserDurationCommand): Observable<ReportBrowserDurationResponse>;
     updateDeviceCapabilities(command: UpdateDevicePlaybackCapabilitiesCommand): Observable<void>;
 }
 
@@ -182,6 +183,65 @@ export class DeviceClient implements IDeviceClient {
         if (status === 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    reportBrowserDuration(command: ReportBrowserDurationCommand): Observable<ReportBrowserDurationResponse> {
+        let url_ = this.baseUrl + "/api/device/browser-duration";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processReportBrowserDuration(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processReportBrowserDuration(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ReportBrowserDurationResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ReportBrowserDurationResponse>;
+        }));
+    }
+
+    protected processReportBrowserDuration(response: HttpResponseBase): Observable<ReportBrowserDurationResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ReportBrowserDurationResponse.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status === 404) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -2821,6 +2881,125 @@ export interface ISetDeviceInteractionCommand {
     interacted: boolean;
 }
 
+export class ReportBrowserDurationResponse implements IReportBrowserDurationResponse {
+    newlyUnreliable!: boolean;
+
+    constructor(data?: IReportBrowserDurationResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.newlyUnreliable = _data["newlyUnreliable"];
+        }
+    }
+
+    static fromJS(data: any): ReportBrowserDurationResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReportBrowserDurationResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["newlyUnreliable"] = this.newlyUnreliable;
+        return data;
+    }
+}
+
+export interface IReportBrowserDurationResponse {
+    newlyUnreliable: boolean;
+}
+
+export class ReportBrowserDurationCommand implements IReportBrowserDurationCommand {
+    nodePath!: NodePathRequestDto;
+    duration!: number;
+
+    constructor(data?: IReportBrowserDurationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.nodePath = new NodePathRequestDto();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.nodePath = _data["nodePath"] ? NodePathRequestDto.fromJS(_data["nodePath"]) : new NodePathRequestDto();
+            this.duration = _data["duration"];
+        }
+    }
+
+    static fromJS(data: any): ReportBrowserDurationCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReportBrowserDurationCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["nodePath"] = this.nodePath ? this.nodePath.toJSON() : undefined as any;
+        data["duration"] = this.duration;
+        return data;
+    }
+}
+
+export interface IReportBrowserDurationCommand {
+    nodePath: NodePathRequestDto;
+    duration: number;
+}
+
+export class NodePathRequestDto implements INodePathRequestDto {
+    rootPath?: string | undefined;
+    relativePath?: string | undefined;
+
+    constructor(data?: INodePathRequestDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.rootPath = _data["rootPath"];
+            this.relativePath = _data["relativePath"];
+        }
+    }
+
+    static fromJS(data: any): NodePathRequestDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new NodePathRequestDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["rootPath"] = this.rootPath;
+        data["relativePath"] = this.relativePath;
+        return data;
+    }
+}
+
+export interface INodePathRequestDto {
+    rootPath?: string | undefined;
+    relativePath?: string | undefined;
+}
+
 export class UpdateDevicePlaybackCapabilitiesCommand implements IUpdateDevicePlaybackCapabilitiesCommand {
     capabilities!: { [key: string]: boolean; };
 
@@ -3047,46 +3226,6 @@ export interface IFileExplorerFolderNodeResponse extends IFileExplorerNodeRespon
     belongsToRoot: boolean;
     belongsToRootChild: boolean;
     parent?: FileExplorerFolderNodeResponse | undefined;
-}
-
-export class NodePathRequestDto implements INodePathRequestDto {
-    rootPath?: string | undefined;
-    relativePath?: string | undefined;
-
-    constructor(data?: INodePathRequestDto) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.rootPath = _data["rootPath"];
-            this.relativePath = _data["relativePath"];
-        }
-    }
-
-    static fromJS(data: any): NodePathRequestDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new NodePathRequestDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["rootPath"] = this.rootPath;
-        data["relativePath"] = this.relativePath;
-        return data;
-    }
-}
-
-export interface INodePathRequestDto {
-    rootPath?: string | undefined;
-    relativePath?: string | undefined;
 }
 
 export class NodePathDto extends NodePathRequestDto implements INodePathDto {

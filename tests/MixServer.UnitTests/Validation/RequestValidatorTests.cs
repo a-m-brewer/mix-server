@@ -2,6 +2,7 @@ using FluentValidation.TestHelper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using MixServer.Application.Devices.Commands.DetectDevice;
+using MixServer.Application.Devices.Commands.ReportBrowserDuration;
 using MixServer.Application.Devices.Commands.UpdateDevicePlaybackCapabilities;
 using MixServer.Application.FileExplorer.Commands.RefreshFolder;
 using MixServer.Application.FileExplorer.Commands.RemoveMediaMetadata;
@@ -66,6 +67,32 @@ public class RequestValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(r => r.Capabilities);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void report_browser_duration_command_validator_rejects_a_duration_that_is_not_a_positive_number(double duration)
+    {
+        // Act
+        var result = new ReportBrowserDurationCommandValidator()
+            .TestValidate(new ReportBrowserDurationCommand { NodePath = new NodePathRequestDto(), Duration = duration });
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(r => r.Duration);
+    }
+
+    [Fact]
+    public void report_browser_duration_command_validator_accepts_a_positive_duration()
+    {
+        // Act
+        var result = new ReportBrowserDurationCommandValidator()
+            .TestValidate(new ReportBrowserDurationCommand { NodePath = new NodePathRequestDto(), Duration = 4086.4 });
+
+        // Assert
+        result.ShouldNotHaveAnyValidationErrors();
     }
 
     [Fact]

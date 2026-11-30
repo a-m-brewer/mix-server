@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MixServer.Application.Devices.Commands.DeleteDevice;
+using MixServer.Application.Devices.Commands.ReportBrowserDuration;
 using MixServer.Application.Devices.Commands.SetDeviceInteraction;
 using MixServer.Application.Devices.Commands.UpdateDevicePlaybackCapabilities;
 using MixServer.Application.Devices.Queries.GetUsersDevices;
@@ -13,6 +14,7 @@ namespace MixServer.Controllers;
 public class DeviceController(
     ICommandHandler<DeleteDeviceCommand> deleteDeviceCommandHandler,
     IQueryHandler<GetUsersDevicesQueryResponse> getUsersDevicesQueryHandler,
+    ICommandHandler<ReportBrowserDurationCommand, ReportBrowserDurationResponse> reportBrowserDurationCommandHandler,
     ICommandHandler<SetDeviceInteractionCommand> setDeviceInteractionCommandHandler,
     ICommandHandler<UpdateDevicePlaybackCapabilitiesCommand> updateDevicePlaybackCapabilitiesCommandHandler)
     : ControllerBase
@@ -46,6 +48,14 @@ public class DeviceController(
         await setDeviceInteractionCommandHandler.HandleAsync(command, cancellationToken);
 
         return NoContent();
+    }
+
+    [HttpPost("browser-duration")]
+    [ProducesResponseType(typeof(ReportBrowserDurationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ReportBrowserDuration([FromBody] ReportBrowserDurationCommand command, CancellationToken cancellationToken)
+    {
+        return Ok(await reportBrowserDurationCommandHandler.HandleAsync(command, cancellationToken));
     }
 
     [HttpPost("capabilities")]

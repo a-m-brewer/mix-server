@@ -2,7 +2,6 @@ import {Injectable} from '@angular/core';
 import {BehaviorSubject, Observable} from 'rxjs';
 import {Device} from './models/device';
 import sameCapabilities from '../audio-player/same-capabilities';
-import {UnreliablePlaybackRepositoryService} from './unreliable-playback-repository.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,10 +9,7 @@ import {UnreliablePlaybackRepositoryService} from './unreliable-playback-reposit
 export class PlaybackDeviceRepositoryService {
   private _requestPlaybackDevice$ = new BehaviorSubject<Device | null | undefined>(null);
 
-  constructor(unreliablePlayback: UnreliablePlaybackRepositoryService) {
-    // Nodes work out whether they can be played from the device: let them do it again when a file is added.
-    unreliablePlayback.changed$.subscribe(() => this._requestPlaybackDevice$.next(this._requestPlaybackDevice$.value));
-  }
+  constructor() {}
 
   public get requestPlaybackDevice(): Device | null | undefined {
     return this._requestPlaybackDevice$.value;
