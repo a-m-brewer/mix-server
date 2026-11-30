@@ -22,6 +22,7 @@ import {AudioPlayerService} from './audio-player/audio-player.service';
 import {AudioPlayerStateService} from './audio-player/audio-player-state.service';
 import {AudioSessionService} from './audio-player/audio-session.service';
 import {PlaybackDeviceService} from './audio-player/playback-device.service';
+import {PlaybackDiagnosticsService} from './audio-player/playback-diagnostics.service';
 import {TranscodeService} from './audio-player/transcode.service';
 import {AuthenticationService} from './auth/authentication.service';
 import {DeviceConverterService} from './converters/device-converter.service';
@@ -83,6 +84,7 @@ const rootServices: Record<string, Type<unknown>> = {
   AudioPlayerStateService,
   AudioSessionService,
   PlaybackDeviceService,
+  PlaybackDiagnosticsService,
   TranscodeService,
   AuthenticationService,
   DeviceConverterService,

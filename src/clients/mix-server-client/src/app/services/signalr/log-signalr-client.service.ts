@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {SignalrClientBase} from './signalr-client-base';
 import {ISignalrClient} from './signalr-client.interface';
-import {HubConnection} from '@microsoft/signalr';
+import {HubConnection, HubConnectionState} from '@microsoft/signalr';
 import {DebugMessageDto, LogLevel} from '../../generated-clients/mix-server-clients';
 
 @Injectable({
@@ -14,6 +14,10 @@ export class LogSignalrClientService extends SignalrClientBase implements ISigna
 
   registerMethods(connection: HubConnection): void {
     this.connection = connection;
+  }
+
+  public get connected(): boolean {
+    return this.connection?.state === HubConnectionState.Connected;
   }
 
   public log(level: LogLevel, message: string): void {

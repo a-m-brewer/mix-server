@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {CurrentPlaybackSessionRepositoryService} from '../repositories/current-playback-session-repository.service';
 import {AudioElementRepositoryService} from './audio-element-repository.service';
+import {PlaybackDiagnosticsService} from './playback-diagnostics.service';
 import {ToastService} from '../toasts/toast-service';
 
 @Injectable({
@@ -9,6 +10,7 @@ import {ToastService} from '../toasts/toast-service';
 export class AudioSessionService {
   constructor(
     private _audioElementRepository: AudioElementRepositoryService,
+    private _playbackDiagnostics: PlaybackDiagnosticsService,
     private _playbackSessionRepository: CurrentPlaybackSessionRepositoryService,
     private _toastService: ToastService
   ) {}
@@ -64,6 +66,7 @@ export class AudioSessionService {
   public withSeekTo(): AudioSessionService {
     try {
       this.session.setActionHandler('seekto', e => {
+        this._playbackDiagnostics.logRemoteSeek(e.seekTime, e.fastSeek);
         if (!e.seekTime) {
           return;
         }

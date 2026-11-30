@@ -199,6 +199,26 @@ describe('LogSignalrClientService', () => {
     expect(connection.send).toHaveBeenCalledWith('Log', {level: LogLevel.Warning, message: 'hello'});
   });
 
+  it.each([
+    [HubConnectionState.Connected, true],
+    [HubConnectionState.Reconnecting, false],
+    [HubConnectionState.Disconnected, false]
+  ])('connected_State%s_Is%s', (state, expected) => {
+    // Arrange
+    const connection = new FakeHubConnection();
+    connection.state = state;
+    const service = new LogSignalrClientService();
+    service.registerMethods(connection.asHubConnection());
+
+    // Act / Assert
+    expect(service.connected).toBe(expected);
+  });
+
+  it('connected_NotRegistered_IsFalse', () => {
+    // Act / Assert
+    expect(new LogSignalrClientService().connected).toBe(false);
+  });
+
   it('log_NotRegistered_SendsNothing', () => {
     // Arrange
     const service = new LogSignalrClientService();
