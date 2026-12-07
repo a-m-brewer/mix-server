@@ -5,24 +5,25 @@ description: Verify a change to mix-server, the web audio player for long DJ mix
 
 # Verify mix-server
 
-Read `AGENTS.md` first: it is the source of truth for build, test and style
-rules. This skill says which checks to run, how far to go, how to drive the
-running app and what counts as proof. Paths are relative to the repo root.
+`AGENTS.md` (already loaded through `CLAUDE.md`) is the source of truth for
+build, test and style rules. This skill says which checks to run, how far to
+go, how to drive the running app and what counts as proof. Paths are relative
+to the repo root.
 
 ## Pick a tier, stop when it is enough
 
 | Tier | Command | Covers | Time (agent host) |
 | --- | --- | --- | --- |
-| 1 | `make verify-fast` | `make lint`, backend unit + integration tests, client Vitest specs (host-native) | ~70 s |
-| 2 | `make verify` | tier 1 + `check-generated-client` + `test-unit` (Release build, tests, client lint/specs and production build in Docker) + `test-image` | ~2.5 min warm cache, longer cold |
+| 1 | `make verify-fast` | `make lint`, backend unit + integration tests, client Vitest specs, `check-generated-client` (host-native) | ~70 s |
+| 2 | `make verify` | tier 1 + `test-unit` (Release build, tests, client lint/specs and production build in Docker) + `test-image` | ~2.5 min warm cache, longer cold |
 | 3 | `make verify-e2e` | production image + Playwright specs in Docker with generated sine-tone mp3s | ~30 s after tier 2, minutes cold |
 | 4 | `scripts/smoke-real-media.sh` (this skill) | read-only browse + short play of real media | ~60 s incl. the `find` |
 
-- **Tier 1** for any change. Stop here for a backend-only or client-only logic
-  change with specs, docs, or test-only changes.
+- **Tier 1** for any change, and the loop to rerun while you iterate. It is
+  not enough on its own at hand-off: AGENTS.md asks for tier 2 then.
 - **Tier 2** before handing off any code change (AGENTS.md "Always" asks for
-  `make test-unit`), and always after touching controllers/DTOs (generated
-  client), the Dockerfile, packages or the production build. Stop here when
+  `make test-unit`), and always after touching controllers/DTOs, the
+  Dockerfile, packages or the production build. Stop here when
   nothing user-visible changed.
 - **Tier 3** when the change is user-visible: UI, playback, auth, SignalR,
   queue, routing, static file serving or the production image entrypoint.

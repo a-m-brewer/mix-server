@@ -107,7 +107,7 @@ and prints line % per project.
 ## Verify on the host
 ```bash
 dotnet build MixServer.sln
-dotnet test --solution MixServer.sln   # backend unit tests (MTP, via global.json)
+dotnet test --solution MixServer.sln   # backend unit + integration tests (MTP, via global.json)
 cd src/clients/mix-server-client
 npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
@@ -124,7 +124,7 @@ Prettier (`npm run format:check`) is enforced by `make lint` and the CI
 
 ## Verify in isolation (CI-style, Docker + Make only)
 - `make test-unit` — builds `Dockerfile.test`: restores and builds
-  `MixServer.sln` in Release and runs the backend unit tests (`dotnet test`),
+  `MixServer.sln` in Release and runs the backend unit and integration tests (`dotnet test`),
   runs `npm ci`, the client lint, the Angular unit tests (`npm test -- --watch=false`) and
   `npx ng build --configuration production`, then runs the container, which
   reports that the tests and builds passed. A failing test fails the build.
@@ -217,7 +217,7 @@ the snapshot.
 ## Always
 - Run the "Verification" tiers your change needs: at least `make
   verify-fast`, and `make test-unit` (or `make verify`) before handing off.
-- Follow the patterns of neighbouring files over anything written here.
+- Where this file says nothing, follow the patterns of neighbouring files.
 
 ## Never
 - Commit, mount, or copy `data/`, media files, SQLite databases, or
