@@ -32,6 +32,7 @@ export class AuthenticationService {
   private _accessTokenKey: string = 'accessToken';
   private _refreshTokenKey: string = 'refreshToken';
   private _deviceIdKey: string = 'deviceId';
+  private _refreshLockName: string = 'mix-server-token-refresh';
 
   constructor(
     private _rolesRepository: RoleRepositoryService,
@@ -260,8 +261,34 @@ export class AuthenticationService {
   // One refresh in flight at a time, shared by every caller: the server rotates the refresh token, so a second
   // concurrent refresh with the same token would be rejected.
   private performTokenRefresh(): Promise<ServerConnectionStateEvent> {
-    this._tokenRefresh ??= this.requestTokenRefresh().finally(() => (this._tokenRefresh = null));
+    this._tokenRefresh ??= this.withRefreshLock(() => this.requestTokenRefresh()).finally(() => (this._tokenRefresh = null));
     return this._tokenRefresh;
+  }
+
+  // Tabs of this device share one stored refresh token, and their refresh timers fire together. Two refreshes with the
+  // same token both succeed, but the server keeps one rotated token and storage the other, so the next refresh signs
+  // out. Tabs take turns, each reading the stored token once it is its turn. A tab frozen while holding the lock (iOS
+  // backgrounding) must not block this one, so after ten seconds it refreshes without the lock.
+  private async withRefreshLock<T>(refresh: () => Promise<T>): Promise<T> {
+    if (!navigator.locks) {
+      return refresh();
+    }
+
+    const waiting = new AbortController();
+    const timeout = setTimeout(() => waiting.abort(), 10 * 1000);
+
+    try {
+      return await navigator.locks.request(this._refreshLockName, {signal: waiting.signal}, () => {
+        clearTimeout(timeout);
+        return refresh();
+      });
+    } catch (err) {
+      if (waiting.signal.aborted) {
+        return refresh();
+      }
+
+      throw err;
+    }
   }
 
   private async requestTokenRefresh(): Promise<ServerConnectionStateEvent> {
