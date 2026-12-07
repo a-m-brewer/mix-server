@@ -8,9 +8,9 @@ re-writing them.
 
 | Feature | File | e2e spec |
 | --- | --- | --- |
-| Login, first-login password reset, logout | [login.md](login.md) | `first-login.setup.ts` |
+| Login, first-login password reset, logout | [login.md](login.md) | `first-login.setup.ts`, `relogin.spec.ts` |
 | File explorer browse | [file-explorer.md](file-explorer.md) | `explorer.spec.ts` |
-| Playback: play, pause, seek | [playback.md](playback.md) | `playback.spec.ts` (seek: none) |
+| Playback: play, pause, seek | [playback.md](playback.md) | `playback.spec.ts`, `playback-guards.spec.ts` (seek: none) |
 | Queue | [queue.md](queue.md) | `queue.spec.ts` |
 | Two-device handover | [handover.md](handover.md) | `handover.spec.ts` |
 | Devices and sessions (history, clear, admin devices) | [devices-and-sessions.md](devices-and-sessions.md) | none |
