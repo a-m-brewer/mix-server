@@ -116,9 +116,8 @@ npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
 npm run lint                # ESLint (eslint.config.mjs)
 ```
-After a build or test run (wrap heavy ones in `heavy-build <cmd>` where that
-host helper exists), run `dotnet build-server shutdown` to free the MSBuild
-and Roslyn servers' memory.
+After a build or test run, run `dotnet build-server shutdown` to free the
+MSBuild and Roslyn servers' memory.
 
 `make check-generated-client` builds the API, regenerates the TypeScript
 client with the pinned nswag CLI (via `npx`) and fails if it differs from the
@@ -198,9 +197,9 @@ After changing controllers, DTOs, or SignalR DTOs:
 ```bash
 pwsh scripts/regenerate_api_clients.ps1
 ```
-It globally installs the `nswag` npm CLI at the version pinned in the script,
-builds the API (nswag reads its Debug output; the API does not need to be
-running), then runs `nswag run` in `src/clients/mix-server-client/nswag-configs/`,
+It globally installs the `nswag` npm CLI at the `NSwag.AspNetCore` version in
+`MixServer.csproj`, builds the API (nswag reads its Debug output; the API
+does not need to be running), then runs `nswag run` in `src/clients/mix-server-client/nswag-configs/`,
 which writes `src/app/generated-clients/mix-server-clients.ts`. Without pwsh:
 `dotnet build src/api/MixServer/MixServer.csproj` then
 `npx nswag@<NSwag.AspNetCore version in src/api/MixServer/MixServer.csproj> run
