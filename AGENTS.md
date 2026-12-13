@@ -53,7 +53,10 @@ it, rerun it, then go on. Prose in this file is only for what tooling cannot
 check; when a rule can be checked, add a guard or test rather than a sentence.
 
 1. **Deterministic checks.** `make lint` (seconds; needs client
-   `node_modules`) runs the guards in `scripts/`, each with a `.test.sh`
+   `node_modules`) runs `ci/guard.py` (Fleet ci-guard, copied unchanged from
+   Fleet/grokbot-scripts: every test skip or tolerated failure carries `issue=` and
+   `expires=`, or an allow entry with a reason in `.ci-guard.json`; no
+   `continue-on-error`), then the guards in `scripts/`, each with a `.test.sh`
    self-test: `check-tracked-files.sh` (git must not track `data/`,
    databases, `appsettings.Local.json`, `coverage/` output or mp3s outside
    `tests/**/Fixtures/`), `check-virtual-for-trackby.sh` (every
@@ -96,9 +99,9 @@ a test that fails without the fix, then the fix.
 
 CI (`.github/workflows/`): required `backend` (guards, `dotnet format`,
 Release build with the warning ratchet, tests) and `client` (ESLint, Prettier, Vitest,
-production build, `check-generated-client`); non-required `build`
-(`docker-image.yml`, multi-arch production image, pushed only from `main` and
-tags) and `e2e` (`make verify-e2e`). `backend` and `client` also upload line
+production build, `check-generated-client`) and `e2e` (`make
+verify-e2e`); non-required `build` (`docker-image.yml`, multi-arch production
+image, pushed only from `main` and tags). `backend` and `client` also upload line
 coverage (`coverage-backend` cobertura, `coverage-client` lcov/HTML
 artifacts) and print line % in the job summary: a report, never a gate.
 Locally, `make coverage` writes the same reports to `coverage/` (gitignored)
@@ -143,7 +146,7 @@ them on a private network with `e2e/docker-compose.yml`, runs the specs in
 `e2e/tests/` and always runs `docker compose down --volumes`. Failure traces,
 screenshots, the HTML report and `mix-server.log` land in `e2e/output/`
 (gitignored); open a trace with `npx playwright show-trace <trace.zip>`. CI runs
-it as the non-required `e2e` job and uploads `e2e/output/` on failure.
+it as the required `e2e` job and uploads `e2e/output/` on failure.
 - Test data: `e2e/scripts/start-server.sh` writes sine-tone mp3s with the
   image's ffmpeg into a tmpfs `/media` at container start; database and cache
   are tmpfs too. Never mount `data/`, real media or `appsettings.Local.json`,
