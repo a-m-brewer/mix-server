@@ -53,7 +53,10 @@ it, rerun it, then go on. Prose in this file is only for what tooling cannot
 check; when a rule can be checked, add a guard or test rather than a sentence.
 
 1. **Deterministic checks.** `make lint` (seconds; needs client
-   `node_modules`) runs the guards in `scripts/`, each with a `.test.sh`
+   `node_modules`) runs `ci/guard.py` (Fleet ci-guard, copied unchanged from
+   Fleet/grokbot-scripts: every test skip or tolerated failure carries `issue=` and
+   `expires=`, or an allow entry with a reason in `.ci-guard.json`; no
+   `continue-on-error`), then the guards in `scripts/`, each with a `.test.sh`
    self-test: `check-tracked-files.sh` (git must not track `data/`,
    databases, `appsettings.Local.json`, `coverage/` output or mp3s outside
    `tests/**/Fixtures/`), `check-virtual-for-trackby.sh` (every

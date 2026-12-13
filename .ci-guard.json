@@ -1,0 +1,8 @@
+{
+  "patterns": [
+    {"kind": "xunit", "files": ["*.cs"], "regex": "\\bAssert\\.Skip(When|Unless)?\\("}
+  ],
+  "allow": [
+    {"file": "tests/MixServer.IntegrationTests/StreamingTests.cs", "regex": "Assert\\.Skip\\(\"ffmpeg not found on PATH", "why": "Local-only: skips without ffmpeg on the dev host; in CI the same check calls Assert.Fail, so the transcode tests always run there."}
+  ]
+}

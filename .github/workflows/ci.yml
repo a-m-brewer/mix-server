@@ -24,6 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Fleet ci-guard (copied unchanged from Fleet/grokbot-scripts): every test
+      # skip needs issue= and expires=; no continue-on-error.
+      - name: ci-guard
+        run: python3 ci/guard.py
+
       - name: Repo guards
         run: |
           ./scripts/check-tracked-files.sh

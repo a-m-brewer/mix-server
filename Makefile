@@ -23,6 +23,7 @@ client-deps:
 # Angular client's ESLint and Prettier check (same checks as CI). dotnet format needs restored
 # projects (dotnet restore / make bootstrap).
 lint: client-deps
+	python3 ci/guard.py
 	./scripts/check-tracked-files.sh
 	./scripts/check-tracked-files.test.sh
 	./scripts/check-virtual-for-trackby.sh
