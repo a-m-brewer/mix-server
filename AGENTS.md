@@ -53,7 +53,10 @@ it, rerun it, then go on. Prose in this file is only for what tooling cannot
 check; when a rule can be checked, add a guard or test rather than a sentence.
 
 1. **Deterministic checks.** `make lint` (seconds; needs client
-   `node_modules`) runs the guards in `scripts/`, each with a `.test.sh`
+   `node_modules`) runs `ci/guard.py` (Fleet ci-guard, copied unchanged from
+   Fleet/grokbot-scripts: every test skip or tolerated failure carries `issue=` and
+   `expires=`, or an allow entry with a reason in `.ci-guard.json`; no
+   `continue-on-error`), then the guards in `scripts/`, each with a `.test.sh`
    self-test: `check-tracked-files.sh` (git must not track `data/`,
    databases, `appsettings.Local.json`, `coverage/` output or mp3s outside
    `tests/**/Fixtures/`), `check-virtual-for-trackby.sh` (every
@@ -96,9 +99,9 @@ a test that fails without the fix, then the fix.
 
 CI (`.github/workflows/`): required `backend` (guards, `dotnet format`,
 Release build with the warning ratchet, tests) and `client` (ESLint, Prettier, Vitest,
-production build, `check-generated-client`); non-required `build`
-(`docker-image.yml`, multi-arch production image, pushed only from `main` and
-tags) and `e2e` (`make verify-e2e`). `backend` and `client` also upload line
+production build, `check-generated-client`) and `e2e` (`make
+verify-e2e`); non-required `build` (`docker-image.yml`, multi-arch production
+image, pushed only from `main` and tags). `backend` and `client` also upload line
 coverage (`coverage-backend` cobertura, `coverage-client` lcov/HTML
 artifacts) and print line % in the job summary: a report, never a gate.
 Locally, `make coverage` writes the same reports to `coverage/` (gitignored)
@@ -113,6 +116,8 @@ npx ng build
 npm test -- --watch=false   # Vitest via @angular/build:unit-test
 npm run lint                # ESLint (eslint.config.mjs)
 ```
+After a build or test run, run `dotnet build-server shutdown` to free the
+MSBuild and Roslyn servers' memory.
 
 `make check-generated-client` builds the API, regenerates the TypeScript
 client with the pinned nswag CLI (via `npx`) and fails if it differs from the
@@ -143,7 +148,7 @@ them on a private network with `e2e/docker-compose.yml`, runs the specs in
 `e2e/tests/` and always runs `docker compose down --volumes`. Failure traces,
 screenshots, the HTML report and `mix-server.log` land in `e2e/output/`
 (gitignored); open a trace with `npx playwright show-trace <trace.zip>`. CI runs
-it as the non-required `e2e` job and uploads `e2e/output/` on failure.
+it as the required `e2e` job and uploads `e2e/output/` on failure.
 - Test data: `e2e/scripts/start-server.sh` writes sine-tone mp3s with the
   image's ffmpeg into a tmpfs `/media` at container start; database and cache
   are tmpfs too. Never mount `data/`, real media or `appsettings.Local.json`,
@@ -192,12 +197,13 @@ After changing controllers, DTOs, or SignalR DTOs:
 ```bash
 pwsh scripts/regenerate_api_clients.ps1
 ```
-It globally installs the `nswag` npm CLI at the version pinned in the script,
-builds the API (nswag reads its Debug output; the API does not need to be
-running), then runs `nswag run` in `src/clients/mix-server-client/nswag-configs/`,
+It globally installs the `nswag` npm CLI at the `NSwag.AspNetCore` version in
+`MixServer.csproj`, builds the API (nswag reads its Debug output; the API
+does not need to be running), then runs `nswag run` in `src/clients/mix-server-client/nswag-configs/`,
 which writes `src/app/generated-clients/mix-server-clients.ts`. Without pwsh:
 `dotnet build src/api/MixServer/MixServer.csproj` then
-`npx nswag@14.7.1 run mix-server-clients.nswag` in that folder. Commit the
+`npx nswag@<NSwag.AspNetCore version in src/api/MixServer/MixServer.csproj> run
+mix-server-clients.nswag` in that folder. Commit the
 regenerated file with the API change; `make check-generated-client` and CI
 fail otherwise.
 

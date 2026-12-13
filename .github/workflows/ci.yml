@@ -1,6 +1,6 @@
 name: CI
 
-# No paths filters: backend and client are required checks, and a filtered
+# No paths filters: backend, client and e2e are required checks, and a filtered
 # workflow never reports on docs-only pull requests.
 on:
   pull_request:
@@ -23,6 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # Fleet ci-guard (copied unchanged from Fleet/grokbot-scripts): every test
+      # skip needs issue= and expires=; no continue-on-error.
+      - name: ci-guard
+        run: python3 ci/guard.py
 
       - name: Repo guards
         run: |
@@ -134,10 +139,8 @@ jobs:
         working-directory: .
         run: make check-generated-client
 
-  # Playwright browser tests of the production image (make verify-e2e). Not a
-  # required check and independent of backend/client: it builds the production
-  # image and pulls the Playwright image, so a failure shows on the PR without
-  # blocking the merge.
+  # Playwright browser tests of the production image (make verify-e2e). A
+  # required check, independent of backend/client.
   e2e:
     name: e2e
     runs-on: ubuntu-latest
