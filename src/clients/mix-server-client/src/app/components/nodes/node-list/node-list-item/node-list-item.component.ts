@@ -67,8 +67,13 @@ export class NodeListItemComponent {
     return this.playingState !== FileExplorerPlayingState.None;
   }
 
+  /** Whether a click on the content is acted on; exposed as aria-disabled so users and tests can see when it is not. */
+  public get clickable(): boolean {
+    return !(this.loadingStatus.loading || this.isPlayingOrPaused || this.disabled || this.editing);
+  }
+
   public onContentClicked(): void {
-    if (this.loadingStatus.loading || this.isPlayingOrPaused || this.disabled || this.editing) {
+    if (!this.clickable) {
       return;
     }
 

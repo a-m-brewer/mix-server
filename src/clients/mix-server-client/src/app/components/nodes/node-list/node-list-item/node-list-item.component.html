@@ -16,6 +16,8 @@
       'file-explorer-node-selectable': !loadingStatus.loading && !editing && !isPlayingOrPaused && !disabled
     }"
     #rippleTrigger
+    role="button"
+    [attr.aria-disabled]="!clickable"
     (click)="onContentClicked()"
   >
     <div class="node-list-item-content-icon-container node-list-item">
