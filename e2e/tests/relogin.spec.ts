@@ -4,7 +4,7 @@ import {expectPlaying, login, password, playFile, player, username} from './help
 test('signing in again as a new device in the same page loads the stream and the duration', async ({page}) => {
   // Arrange
   await login(page);
-  await playFile(page, 'E2E Album', '01 Low Tone.mp3');
+  await playFile(page, 'E2E Album', '03 High Tone.mp3');
   await expectPlaying(page);
   await player(page).pause.click();
   const shownDuration = async (): Promise<number> => {

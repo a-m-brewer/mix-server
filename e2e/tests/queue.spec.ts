@@ -5,22 +5,22 @@ test('a file added to the queue is shown on the queue page and plays next', asyn
   // Arrange
   await login(page);
   const p = player(page);
-  await playFile(page, 'E2E Album', '01 Low Tone.mp3');
-  await expect(p.session).toContainText('01 Low Tone');
+  await playFile(page, 'E2E Album', '02 Mid Tone.mp3');
+  await expect(p.session).toContainText('02 Mid Tone');
 
   // Act
-  await addToQueue(page, '03 High Tone.mp3');
+  await addToQueue(page, '01 Low Tone.mp3');
   await navigateTo(page, 'Queue');
 
   // Assert
   const userItem = page.locator('app-queue-page app-node-list-item').filter({has: page.getByText('person_add')});
   await expect(userItem).toHaveCount(1);
-  await expect(userItem).toContainText('03 High Tone');
+  await expect(userItem).toContainText('01 Low Tone');
 
   // Act
   await p.next.click();
 
-  // Assert: the user's queue item plays before the folder's next file (02).
-  await expect(p.session).toContainText('03 High Tone');
+  // Assert: the user's queue item plays before the folder's next file (03).
+  await expect(p.session).toContainText('01 Low Tone');
   await expectPlaying(page);
 });
