@@ -99,8 +99,9 @@ A check counts only if it meets all of these:
   client uses, against a real server process (in-process `MixServerFactory`
   for integration tests, the production image for e2e). Calling a handler or
   setting component state directly is a unit test, not verification.
-- **Capture the action and the resulting state.** A screenshot or Playwright
-  trace of the click *and* of what changed (player shows the file, pause button
+- **Capture the action and the resulting state** (user-visible changes,
+  tier 3+; for other changes the tier 1-2 output is the evidence). A
+  screenshot or Playwright trace of the click *and* of what changed (player shows the file, pause button
   visible, position advancing), not just "no error".
 - **Verify side effects** where they land: the other device's player
   (handover), the queue page after adding, `GET /api/session/history`
