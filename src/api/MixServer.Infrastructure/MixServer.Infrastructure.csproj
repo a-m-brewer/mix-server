@@ -23,6 +23,8 @@
       <PackageReference Include="PasswordGenerator" Version="3.0.0" />
       <PackageReference Include="System.Threading.RateLimiting" Version="10.0.16" />
       <PackageReference Include="TagLibSharp" Version="2.3.0" />
+      <!-- Pins the transitive 18.1.0 from DeviceDetector.NET and NSwag (GHSA-r5w3-c3gf-w53h) -->
+      <PackageReference Include="YamlDotNet" Version="18.1.2" />
     </ItemGroup>
 
 </Project>
