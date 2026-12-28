@@ -63,7 +63,12 @@ public class FileNotificationService(
 
     private async Task TranscodeCacheOnTranscodeStatusUpdatedAsync(object? sender, IServiceProvider sp, TranscodeStatusUpdatedEventArgs e)
     {
-        var (parent, file) = await folderCacheService.GetFileAndFolderAsync(e.Path);
+        // A transcode outlives its source file when that is moved or deleted: there is no file to update on the clients then.
+        if (await folderCacheService.GetFileAndFolderOrDefaultAsync(e.Path) is not var (parent, file))
+        {
+            Logger.LogInformation("Transcode status updated for {Path}, which no longer exists", e.Path.AbsolutePath);
+            return;
+        }
 
         var expectedIndexes = await GetExpectedIndexesAsync(sp, parent, file);
 
