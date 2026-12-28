@@ -34,8 +34,8 @@ RUN dotnet build "src/api/MixServer/MixServer.csproj" -c Release -o /app/build -
 FROM build AS publish
 RUN dotnet publish "src/api/MixServer/MixServer.csproj" -c Release -o /app/publish -a "$TARGETARCH"
 
-# Use official node image as the base image
-FROM node:22-alpine AS build_client
+# Built on the native platform: the output is static files, and npm hangs under QEMU emulation
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build_client
 
 # Set the working directory
 WORKDIR /usr/local/app
