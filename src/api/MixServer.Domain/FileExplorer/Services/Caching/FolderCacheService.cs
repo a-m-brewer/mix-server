@@ -24,7 +24,7 @@ public interface IFolderCacheService
 
     Task<ICacheFolder> GetOrAddAsync(NodePath nodePath);
     Task<IFileExplorerFileNode> GetFileAsync(NodePath nodePath);
-    Task<(IFileExplorerFolder Parent, IFileExplorerFileNode File)> GetFileAndFolderAsync(NodePath nodePath);
+    Task<(IFileExplorerFolder Parent, IFileExplorerFileNode File)?> GetFileAndFolderOrDefaultAsync(NodePath nodePath);
     void InvalidateFolder(NodePath nodePath);
 }
 
@@ -116,18 +116,17 @@ public class FolderCacheService : IFolderCacheService
         return _fileExplorerConverter.Convert(new FileInfo(nodePath.AbsolutePath), dir.Folder.Node);
     }
 
-    public async Task<(IFileExplorerFolder Parent, IFileExplorerFileNode File)> GetFileAndFolderAsync(NodePath nodePath)
+    public async Task<(IFileExplorerFolder Parent, IFileExplorerFileNode File)?> GetFileAndFolderOrDefaultAsync(NodePath nodePath)
     {
         var folder = await GetOrAddAsync(nodePath.Parent);
 
         var file = folder
-                       .Folder
-                       .Children
-                       .OfType<IFileExplorerFileNode>()
-                       .SingleOrDefault(f => f.Path.RootPath == nodePath.RootPath && f.Path.RelativePath == nodePath.RelativePath) ??
-                   throw new NotFoundException(nodePath.Parent.AbsolutePath, nodePath.FileName);
+            .Folder
+            .Children
+            .OfType<IFileExplorerFileNode>()
+            .SingleOrDefault(f => f.Path.RootPath == nodePath.RootPath && f.Path.RelativePath == nodePath.RelativePath);
 
-        return (folder.Folder, file);
+        return file is null ? null : (folder.Folder, file);
     }
 
     public void InvalidateFolder(NodePath nodePath)
